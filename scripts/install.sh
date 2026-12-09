@@ -40,7 +40,7 @@ Install blue-skills plugins in Claude Code.
                                     local = this repo, only you
   --local                           use this checkout as the marketplace instead of github.com/bluefyn/blue-skills
                                     (to try changes before they're pushed)
-  --codex                           also link the picked plugins' skills into ~/.agents/skills (Codex, Gemini, Grok, Cursor)
+  --codex                           also link the picked plugins' skills into ~/.agents/skills (Codex, Gemini CLI)
   -y, --yes                         don't ask before removing plugins or older copies
   --dry-run                         print what would run, change nothing
   -h, --help                        this text
@@ -320,14 +320,14 @@ if [ "$blue_on" -eq 1 ] && ! printf '%s\n' "$INSTALLED_LIST" | grep -q '^fronten
   fi
 fi
 
-# ---------------------------------------------------------------- Codex and Cursor
+# ---------------------------------------------------------------- Codex and Gemini CLI
 
 if [ "$CODEX" -eq 1 ]; then
   linked=()
   for i in "${!NAMES[@]}"; do [ "${TICK[$i]}" -eq 1 ] && linked+=("${NAMES[$i]}"); done
   if [ ${#linked[@]} -gt 0 ]; then
     say ""
-    say "Linking skills for Codex, Gemini, Grok and Cursor"
+    say "Linking skills for Codex and Gemini CLI"
     old_ifs="$IFS"; IFS=','; list="${linked[*]}"; IFS="$old_ifs"
     run "$HERE/scripts/link-skills.sh" --plugins "$list"
   fi

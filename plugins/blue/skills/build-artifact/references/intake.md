@@ -62,7 +62,7 @@ architecture, docs index and glossary are always in.
 - Merge another artifact or doc (paste its link; it will be verified, not copied)
 - Include work on an unmerged branch (name it)
 
-When the session has no `AskUserQuestion` tool (Codex, Cursor), ask the same questions in one
+When the session has no `AskUserQuestion` tool (Codex, Gemini CLI), ask the same questions in one
 chat message with lettered options and the defaults marked, and end with: "Reply with letters,
 or say go to use the defaults."
 

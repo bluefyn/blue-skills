@@ -4,7 +4,7 @@
 
 # blue-skills
 
-Bluefyn's skills for AI agents, as a plugin marketplace. They work in Claude Code, Codex, Gemini CLI, Grok and Cursor.
+Bluefyn's skills for AI agents, as a plugin marketplace. They work in Claude Code, Grok Build, Codex and Gemini CLI.
 This repo is where they live: the backend repo, the films folder and the public design-skills repo now take their
 skills from here.
 
@@ -66,13 +66,25 @@ Start a new session after installing. Plugin skills carry the plugin's name: `/b
 repo's `.claude/settings.json` turns `blue@blue-skills` on there, and Claude Code offers to install it the first time
 you open the repo, so engineers don't need to tick it. Tick it only to have it in every project.
 
-**Codex, Gemini CLI, Grok and Cursor** read `~/.agents/skills/`. Link the skills there (add `--codex` to the installer,
-or run this). They get the skills; `blue`'s slash commands and hooks are Claude Code plugin features and stay there.
+### Other agents
+
+**Grok Build** (Cursor's new name since November 2026) reads Claude Code's plugins, marketplaces, skills and hooks
+with no setup. Install with the installer above, open Grok Build and type `/skills` to see them. Without Claude Code on
+the machine, link the skills into Grok Build's own folder instead (skills only, no hooks or commands):
+
+```bash
+scripts/link-skills.sh ~/.grok/skills
+```
+
+**Codex and Gemini CLI** read `~/.agents/skills/`. Link the skills there (add `--codex` to the installer, or run
+this). They get the skills; `blue`'s slash commands and hooks are Claude Code plugin features and stay there.
 
 ```bash
 scripts/link-skills.sh                     # every plugin
 scripts/link-skills.sh --plugins blue,writing
 ```
+
+Gemini CLI may need skills turned on in its settings while its version still marks them experimental.
 
 ## What they make
 
@@ -216,7 +228,7 @@ plugins/blue/commands/*.md            the /blue:* lifecycle commands
 plugins/blue/hooks/                   BLUE's hooks: plan gate, task line, Linear owner, review cap, shared memory
 plugins/marketing/src, dist           the film tools (a local MCP server and the bluefyn-film CLI)
 scripts/install.sh                    the checkbox installer
-scripts/link-skills.sh                links skills for Codex, Gemini CLI, Grok and Cursor
+scripts/link-skills.sh                links skills for Codex, Gemini CLI and Grok Build
 scripts/check.test.mjs                the marketplace rules
 docs/readme/                          the pictures on this page
 ```

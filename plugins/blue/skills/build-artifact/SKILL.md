@@ -147,7 +147,8 @@ mechanical ones.
 
 ## Outside Claude Code
 
-Codex and Cursor load this skill from `~/.agents/skills/` once blue-skills' `scripts/link-skills.sh` has linked it.
+Grok Build loads this skill from the installed Claude Code plugin. Codex and Gemini CLI load it from `~/.agents/skills/`
+once blue-skills' `scripts/link-skills.sh` has linked it.
 Where a tool is missing, degrade gracefully:
 
 - No `AskUserQuestion`: ask the interview questions in one chat message with lettered options
