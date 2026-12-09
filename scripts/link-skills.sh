@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Link skills from this repo into ~/.agents/skills, where Codex and Cursor look for them.
+# Link skills from this repo into ~/.agents/skills, where Codex, Gemini CLI, Grok and Cursor look for them.
 # Claude Code doesn't need this: install the plugins instead (scripts/install.sh, or see README.md).
 #
 # Usage: scripts/link-skills.sh [--plugins blue,marketing] [target dir]
