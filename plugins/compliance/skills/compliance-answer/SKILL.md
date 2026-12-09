@@ -62,7 +62,7 @@ Record each answer in `decisions.md`. If the user says "don't share that example
 
 ### 4. Draft
 
-**Split by question when there are more than three.** Spawn one agent per question (Agent tool, `general-purpose`, all in one message so they run in parallel); group two or three short questions that share records into one agent. Each agent gets:
+**Split by question when there are 20 or more.** Spawn one agent per question (Agent tool, `general-purpose`, all in one message so they run in parallel); group two or three short questions that share records into one agent. Each agent gets:
 
 - its question word for word, the period and the policy versions in force;
 - `references/company-facts.md`, `references/answer-rules.md` and `decisions.md`;
@@ -76,7 +76,7 @@ Then aggregate in the main session:
 - make the answers agree: each number, name, date and policy version the same everywhere (rule 8); one disclosure stated once and referred to after; cross-references between answers;
 - check the length budget and that no answer drifts into a neighbour's question.
 
-Why: an agent that holds only its own question and records doesn't wander into the next question, and the answers come back in parallel. The reviews in steps 6 and 7 still read the whole pack, because contradictions between answers are what they catch. With three questions or fewer, draft them yourself.
+Why: an agent that holds only its own question and records doesn't wander into the next question, and the answers come back in parallel. The reviews in steps 6 and 7 still read the whole pack, because contradictions between answers are what they catch. With fewer than 20 questions, draft them yourself: on a 12-question questionnaire (2026-12-09 test) the split and unsplit runs scored the same, and the split took about 55% longer.
 
 Read `references/answer-rules.md` and follow it. In short:
 
