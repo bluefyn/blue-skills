@@ -45,7 +45,7 @@ Each rule comes from a correction the user made more than once. The quote shows 
 
 19. **Attach the least evidence that proves the point.** Don't duplicate what another control already holds; MFA has its own control. ("too much evidence… mfa has it's own control", "auth0 already have the mfa screenshots")
 20. **Send existing records, not new exports,** unless the question can only be answered by a new one and the user agreed.
-21. **Name each file in the folder for its item,** and name it in the answer's `Record(s):` line.
+21. **Name each file in the folder for its item,** and name it in the answer's `Record(s):` line. Evidence, screenshots included, stays as files in the item's folder; never embed it in the reply PDF, which holds only the reply text. (user, 2026-12-09)
 22. **Never send a record that shows a different problem the reader didn't ask about** (for example, a screenshot showing MFA disabled for tenant admins). Pick another record, or tell the user why it is the only one.
 
 ## Style

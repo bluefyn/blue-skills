@@ -11,7 +11,7 @@
       "name": "compliance",
       "source": "./plugins/compliance",
       "description": "Draft and review Bluefyn's compliance answers: auditor follow-ups, Oneleet controls and evidence, client security questionnaires.",
-      "version": "0.1.1"
+      "version": "0.1.2"
     }
   ]
 }

@@ -92,7 +92,7 @@ Fill `claims.md` as you write. A claim with no record behind it gets cut, or rew
 
 Output by kind:
 
-- **Auditor follow-up:** `00-replies.md`, one section per item in the requester's order and wording. Each section ends with `Record(s):` naming files in `itemN/`. Then make the PDF with `scripts/md2pdf.sh <md> <pdf>` and check it opens.
+- **Auditor follow-up:** `00-replies.md`, one section per item in the requester's order and wording. Each section ends with `Record(s):` naming files in `itemN/`. Then make the PDF with `scripts/md2pdf.sh <md> <pdf>` and check it opens. The PDF is the reply text only: no images of records (rule 21).
 - **Oneleet control or evidence:** the narrative text, and the existing records to link (the Oneleet evidence IDs or files). A policy change goes as exact find/replace text against the current version. Use a minor version unless the user gives a reason for a major one: a major version means everyone re-signs and draws auditor attention.
 - **Questionnaire:** keep the answers in `answers.md`, one `## Qn` section per question with its `Record(s):` line, then fill the client's file (spreadsheet, CSV or form) from it with short answers in the client's format. Evidence goes in the email or a zip, not inside the answers. The Jev reply check reads `answers.md` (`jev_review.py reply <dir> --file answers.md`).
 
