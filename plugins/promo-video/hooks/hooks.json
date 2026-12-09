@@ -1,0 +1,7 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/node.sh\" \"${CLAUDE_PLUGIN_ROOT}/dist/sync-key.mjs\"", "timeout": 10 } ] }
+    ]
+  }
+}

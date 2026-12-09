@@ -1,0 +1,19 @@
+{
+  "name": "bluefyn-film",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Bluefyn product films: onetake composition, ElevenLabs narration, music and effects, mixed and rendered.",
+  "bin": { "bluefyn-film": "dist/cli.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "package": "npm run build && sh scripts/package.sh"
+  },
+  "devDependencies": {
+    "@elevenlabs/elevenlabs-js": "2.79.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "esbuild": "0.28.2",
+    "zod": "4.6.7"
+  }
+}

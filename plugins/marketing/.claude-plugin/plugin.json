@@ -1,0 +1,12 @@
+{
+  "name": "marketing",
+  "version": "2.0.0",
+  "description": "Bluefyn's brand and marketing design: the brand book and a design method (design), one pagers from any text (one-pager), three design options from one content file (dream) and a copywriter for the Bluefyn voice (copywriter).",
+  "author": {
+    "name": "Bluefyn"
+  },
+  "homepage": "https://bluefyn.ai",
+  "license": "MIT",
+  "keywords": ["bluefyn", "brand", "one-pager", "copywriting", "design"],
+  "dependencies": ["writing"]
+}

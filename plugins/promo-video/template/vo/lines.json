@@ -1,0 +1,15 @@
+[
+  {"id": "vo-01", "gap": 2.6, "text": "Meet Bluefyn Bots."},
+  {"id": "vo-02", "gap": 0.5, "text": "Each one does a single job for your team, on a schedule, or when a Slack channel asks."},
+  {"id": "vo-03", "gap": 0.9, "text": "Give it a name and a look. It starts read only."},
+  {"id": "vo-04", "gap": 0.8, "text": "Then tell it the job, the way you'd tell a colleague."},
+  {"id": "vo-05", "gap": 2.9, "text": "It asks what it needs to know, writes its own instructions, and proposes a routine for you to confirm."},
+  {"id": "vo-06", "gap": 2.3, "text": "Tell it a rule once, and it follows it on every run."},
+  {"id": "vo-07", "gap": 1.1, "text": "Then it works on its own. At eight thirty every morning, it checks reconciliation and posts what it found to Slack."},
+  {"id": "vo-08", "gap": 1.0, "text": "A message in a channel can start it too."},
+  {"id": "vo-09", "gap": 1.1, "text": "Before anything sensitive, like issuing an invoice, it stops and asks, in its chat or in Slack."},
+  {"id": "vo-09b", "gap": 1.2, "text": "It goes on only after a yes."},
+  {"id": "vo-10", "gap": 1.3, "text": "Every run is told in the chat: what started it, each step it took, and what it found."},
+  {"id": "vo-11", "gap": 1.2, "text": "Start from a blueprint for reconciliation, invoicing, collections, deals, or a weekly P&L."},
+  {"id": "vo-12", "gap": 1.5, "text": "Bluefyn Bots. One job each, done the way you asked."}
+]

@@ -1,0 +1,10 @@
+{
+  "name": "all",
+  "version": "1.0.0",
+  "description": "Every blue-skills plugin in one install: blue (coding and the BLUE lifecycle), promo-video, marketing, compliance and writing. It has no skills of its own; installing it installs the others, and updating it picks up plugins added later.",
+  "author": {
+    "name": "Bluefyn"
+  },
+  "license": "UNLICENSED",
+  "dependencies": ["blue", "promo-video", "marketing", "compliance", "writing"]
+}

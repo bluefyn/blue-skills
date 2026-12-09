@@ -1,17 +1,48 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "blue-skills",
   "owner": {
     "name": "Bluefyn"
   },
   "metadata": {
-    "description": "Bluefyn's agent skills that don't belong to one code repository."
+    "description": "Bluefyn's agent skills, one plugin per area: blue (coding and the BLUE lifecycle), promo-video, marketing, compliance, and writing, which the others share. Install the ones you need, or all."
   },
   "plugins": [
+    {
+      "name": "all",
+      "source": "./plugins/all",
+      "description": "Every blue-skills plugin in one install: blue (coding and the BLUE lifecycle), promo-video, marketing, compliance and writing. It has no skills of its own; installing it installs the others, and updating it picks up plugins added later.",
+      "version": "1.0.0"
+    },
+    {
+      "name": "blue",
+      "source": "./plugins/blue",
+      "description": "Bluefyn's coding skills and the BLUE lifecycle (formerly FLOW): /blue:start, /blue:plan, /blue:code, /blue:ship, /blue:babysit-pr and /blue:status take a task from Linear to a merged PR, plus the repo's engineering skills (spec, TDD, debugging, verify-all, review agent, UI, performance, releases). Built for the bluefyn/backend repo.",
+      "version": "1.0.0"
+    },
+    {
+      "name": "promo-video",
+      "source": "./plugins/promo-video",
+      "description": "Bluefyn promo and launch films in the house format (the Bots launch film): the product UI rebuilt in HTML on Bluefyn paper, a typed prompt in a giant pill, a pointing hand, a night pause, a burst of hits and the ledger lockup, always with an ElevenLabs voiceover (Bella), score and sound effects. Local tools (narration, sound, mix, render) run on your computer; includes the Stageshow skill for faux-UI craft.",
+      "version": "1.2.0"
+    },
+    {
+      "name": "marketing",
+      "source": "./plugins/marketing",
+      "description": "Bluefyn's brand and marketing design: the brand book and a design method (design), one pagers from any text (one-pager), three design options from one content file (dream) and a copywriter for the Bluefyn voice (copywriter).",
+      "version": "2.0.0"
+    },
     {
       "name": "compliance",
       "source": "./plugins/compliance",
       "description": "Draft and review Bluefyn's compliance answers: auditor follow-ups, Oneleet controls and evidence, client security questionnaires.",
-      "version": "0.1.3"
+      "version": "0.2.0"
+    },
+    {
+      "name": "writing",
+      "source": "./plugins/writing",
+      "description": "Shared writing helpers every blue-skills plugin can use: unslop cuts AI tells from prose, bro restates the last answer in plain words.",
+      "version": "1.0.0"
     }
   ]
 }

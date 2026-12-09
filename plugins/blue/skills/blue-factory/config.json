@@ -1,0 +1,21 @@
+{
+  "$comment": "BLUE defaults. Override per engineer in .blue/config.json (gitignored); flags in /blue command arguments override both. Meanings: SKILL.md and references/state.md next to this file.",
+  "taskSource": { "type": "linear", "team": "BLU" },
+  "autonomy": "standard",
+  "approvals": { "plan": "required" },
+  "retries": { "spec": 3, "task": 3, "verify": 3, "ship": 2, "babysit": 5 },
+  "review": {
+    "levelByTier": { "minor": "low", "mid": "medium", "critical": "medium" },
+    "maxLevel": "medium",
+    "repeatLevel": "low",
+    "maxRounds": 3
+  },
+  "waits": { "reviewMinutes": 30, "checkMinutes": 40, "ciWatchMinutes": 45, "prWatchMinutes": 480 },
+  "parallel": { "enabled": true, "maxAgents": 3 },
+  "linear": {
+    "assign": true,
+    "transitions": { "start": "In Progress", "prOpened": "Code review", "merged": "QA / Staging" }
+  },
+  "pr": { "base": "main", "draft": false, "titleSuffix": " ({key})" },
+  "memory": { "enabled": true, "repo": "bluefyn/agent-memory", "budget": { "task": 3000, "session": 1500 } }
+}

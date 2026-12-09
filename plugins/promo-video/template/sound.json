@@ -1,0 +1,27 @@
+{
+  "_": "The score and the recorded effects, made with ElevenLabs by `bluefyn-film sound`. Each music section starts at a narration line (its id, plus an offset in seconds) so the music changes where the picture does. `hold` is the near-silence the mix leaves between two lines (the held breath before a yes); `pause` names the two T keys of comp.html between which the music sinks under a low-pass.",
+  "music": {
+    "positive": ["modern minimal tech product launch underscore", "instrumental", "airy and bright", "clean electronic production", "plucked synths and soft marimba", "warm pads", "104 BPM", "F major"],
+    "negative": ["vocals", "lyrics", "epic orchestral", "dubstep", "heavy drums", "rock guitars", "lo-fi hiss"],
+    "sections": [
+      {"name": "Rise", "at": null, "positive": ["airy shimmering intro", "soft warm synth pad swelling", "glassy bell harmonics", "a single soft low note", "no drums"], "negative": ["drums", "busy"]},
+      {"name": "Groove", "at": ["vo-02", -0.1], "positive": ["light plucked synth arpeggio enters", "soft marimba", "gentle muted kick and soft clap", "bright, optimistic, modern", "steady 104 BPM"], "negative": ["heavy bass", "distortion"]},
+      {"name": "Conversation", "at": ["vo-05", -0.2], "positive": ["the same plucked groove continues, a little fuller", "soft shaker", "warm pad underneath", "playful and light"], "negative": ["loud", "aggressive"]},
+      {"name": "On its own", "at": ["vo-07", -0.15], "positive": ["fuller groove", "rounder bass line enters", "rhythmic plucks", "confident forward motion"], "negative": ["aggressive", "dark"]},
+      {"name": "Pause", "at": ["vo-09", -0.3], "positive": ["drums drop out", "sparse suspended pad", "gentle tension, a held breath", "single soft plucks", "very quiet in the middle", "then a soft rising swell at the end"], "negative": ["drums", "loud", "busy"]},
+      {"name": "Lift", "at": ["vo-10", -0.35], "positive": ["the full groove returns with a bright lift", "warm resolving chords", "uplifting"], "negative": ["aggressive", "harsh"]},
+      {"name": "Resolve", "at": ["vo-12", -0.6], "positive": ["groove falls away", "a warm final major chord that rings out", "soft bell on top", "gentle fade to silence"], "negative": ["drums", "abrupt ending"]}
+    ]
+  },
+  "sfx": {
+    "pop": ["a single soft rounded UI pop, like a bubble, clean, short, no reverb tail", 0.5],
+    "click": ["a single crisp soft mouse click on a trackpad, close, clean, very short", 0.5],
+    "whoosh": ["a short soft airy whoosh, smooth swish of air passing by, clean, subtle", 0.8],
+    "swell": ["a soft rising reversed shimmer swell that ends abruptly, airy, magical but subtle", 1.6],
+    "chime": ["a gentle two-note glass notification chime, soft and friendly, modern app", 1.2],
+    "slide": ["a soft quick paper slide swoosh, a panel sliding into place, clean", 0.6],
+    "logo": ["a warm deep soft low boom with a gentle glassy shimmer on top, tech logo reveal, elegant", 2.5]
+  },
+  "pause": ["STOP", "UNDIM"],
+  "hold": ["vo-09", "vo-09b"]
+}

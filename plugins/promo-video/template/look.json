@@ -1,0 +1,32 @@
+{
+  "name": "bluefyn-paper-bots",
+  "from": "Bluefyn brand guide (posters: text-wrapped solids, blue highlight blocks on ledger text; the page loader's ledger symbol) and the Bots screens",
+  "mood": "Bluefyn paper, lit by each bot's own colour; the night only while a bot waits for a yes",
+  "color": {
+    "ground": "#f5f5f5",
+    "deep": "#ebebeb",
+    "card": "#ffffff",
+    "line": "#e6e4e4",
+    "mute": "#6b6868",
+    "ink": "#1c1919",
+    "accent": "#0035a6",
+    "accent2": "#91cfff"
+  },
+  "type": {
+    "display": {
+      "face": "Geist",
+      "weight": 400,
+      "tracking": -0.035
+    },
+    "text": {
+      "face": "Geist",
+      "weight": 400,
+      "tracking": -0.01
+    },
+    "mono": {
+      "face": "Geist Mono",
+      "weight": 500,
+      "tracking": 0
+    }
+  }
+}

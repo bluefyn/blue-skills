@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<!-- Bluefyn film template, from the Bots launch ("Cut from the mark", accepted 2026-11-30).
+     The one file of the film: every beat is a pure function of time, keyed to a word of the narration (timing.js,
+     written by `bluefyn-film voiceover`). Section map and what to keep or replace: the bluefyn-film skill,
+     references/template-map.md. motion.js is onetake's move library (PolyForm Noncommercial 1.0.0; commercial use
+     needs a onetake licence), copied in by `bluefyn-film new` from the installed onetake skill. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bluefyn · Bots</title>
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#f5f5f5}
+body{font-family:var(--text);font-weight:400;color:#1c1919;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum";letter-spacing:-.005em}
+#ground,#grain{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#world{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#over{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#sting{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#sting canvas{width:auto;height:auto}
+.a{position:absolute;left:0;top:0;transform-origin:0 0}
+.c{transform-origin:50% 50%}
+.nw{white-space:nowrap}
+.mono{font-family:var(--mono);font-weight:500;letter-spacing:0}
+.disp{font-family:var(--display);font-weight:400;letter-spacing:-.035em}
+.mk{flex:none}
+.mk:not(.a){position:relative}
+.mk canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+svg.i{stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.ui{background:#fff;border-radius:22px;box-shadow:0 50px 110px -45px rgba(28,25,25,.30),0 0 0 1px rgba(28,25,25,.07)}
+.chip{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:10px 20px 10px 16px;font-size:22px;color:#3d3a3a;box-shadow:0 10px 30px -14px rgba(28,25,25,.25),0 0 0 1px rgba(28,25,25,.06);white-space:nowrap}
+/* the new-bot dialog */
+.field{position:absolute;border:1px solid #dcdada;border-radius:13px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:20px;background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #dcdada;border-radius:12px;padding:0 16px;height:44px;box-sizing:border-box;font-size:16.5px;background:#fff;color:#1c1919;white-space:nowrap}
+.btn.ink{background:#1c1919;color:#fff;border-color:#1c1919}
+.btn.sm{height:36px;font-size:15.5px;padding:0 13px;border-radius:10px}
+/* the bot's chat */
+#cw{display:flex;overflow:hidden;isolation:isolate}
+.rail{width:70px;flex:none;border-right:1px solid #ebe9e9;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:12px;position:relative;box-sizing:border-box}
+.ritem{width:55px;height:55px;border-radius:15px;display:grid;place-items:center;position:relative;flex:none}
+.rdiv{width:30px;height:1px;background:#e6e4e4;margin:2px 0}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.hdr{height:60px;flex:none;border-bottom:1px solid #ebe9e9;position:relative;font-size:17.5px;font-weight:500}
+.hname{position:absolute;left:0;right:0;top:0;height:60px;display:flex;align-items:center;justify-content:center;gap:10px}
+.view{flex:1;position:relative;overflow:hidden}
+.thread{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;padding:22px 0 40px}
+.slot{width:min(960px,calc(100% - 96px));overflow:hidden;flex:none}
+.inner{transform-origin:50% 100%}
+.cmpw{flex:none;padding:8px 0 20px;display:flex;flex-direction:column;align-items:center;position:relative}
+.composer{width:min(960px,calc(100% - 96px));height:66px;border:1px solid #dedcdc;border-radius:20px;background:#fff;box-shadow:0 2px 12px -6px rgba(0,0,0,.10);display:flex;align-items:center;gap:12px;padding:0 11px 0 12px;box-sizing:border-box;font-size:18px}
+.cplus{width:40px;height:40px;border-radius:999px;border:1px solid #e3e1e1;display:grid;place-items:center;color:#6b6868;flex:none}
+.ctext{flex:1;min-width:0;white-space:nowrap;overflow:hidden;color:#1c1919}
+.ctext .ph{color:#9b9898}
+.csend{width:42px;height:42px;border-radius:999px;background:#1c1919;color:#fff;display:grid;place-items:center;flex:none}
+.hint{font-size:14px;color:#8f8c8c;margin-top:9px}
+.panel{flex:none;width:0;overflow:hidden;border-left:1px solid #ebe9e9;position:relative}
+.pin{position:absolute;left:0;top:0;width:450px;height:100%}
+.msg-u{display:flex;justify-content:flex-end;padding:9px 0}
+.bub{background:#f0efef;border-radius:22px;padding:12px 19px;font-size:18px;line-height:1.45;max-width:72%}
+.msg-b{display:flex;gap:14px;padding:9px 0;align-items:flex-start}
+.mbody{flex:1;min-width:0;font-size:18px;line-height:1.55;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.marker{margin:10px auto;display:flex;align-items:center;gap:8px;background:#efeeee;border-radius:999px;padding:7px 15px;font-size:15px;color:#6b6868;width:fit-content;white-space:nowrap}
+.marker b{color:#1c1919;font-weight:500}
+.choices{display:flex;flex-direction:column;gap:9px;align-items:flex-start}
+.card{border:1px solid #e3e1e1;border-radius:16px;padding:16px 18px;background:#fff;box-sizing:border-box}
+.acth{display:flex;align-items:center;gap:9px;font-size:16px;color:#6b6868}
+.actl{display:flex;flex-direction:column;border-left:1.5px solid #ebe9e9;margin:6px 0 0 8px;padding-left:16px}
+.actr{display:flex;align-items:center;gap:11px;font-size:16.5px;color:#3d3a3a;height:34px;white-space:nowrap}
+.actr .d{color:#8f8c8c}
+.hl{position:absolute;left:-6px;top:3px;bottom:3px;border-radius:5px;background:#0035a6;transform-origin:0 50%}
+.focus{position:absolute;inset:-7px;border-radius:14px;border:2px solid #0035a6;background:rgba(145,207,255,.14);pointer-events:none}
+/* the panel */
+.ptabs{display:flex;gap:26px;padding:0 22px;border-bottom:1px solid #ebe9e9;font-size:16px;color:#8f8c8c;height:46px;align-items:flex-end;position:relative}
+.ptabs span{padding-bottom:12px}
+.lab{font-size:14.5px;color:#6b6868;margin:14px 0 6px}
+.inp{border:1px solid #dcdada;border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.4;background:#fff}
+/* Slack, drawn plainly */
+.slk{overflow:hidden}
+.shead{height:64px;border-bottom:1px solid #ebe9e9;display:flex;align-items:center;gap:10px;padding:0 24px;font-size:20px;font-weight:700}
+.smsg{display:flex;gap:14px;padding:12px 24px}
+.sav{width:46px;height:46px;border-radius:11px;flex:none;position:relative;overflow:hidden;display:grid;place-items:center}
+.sname{font-size:17px;font-weight:700}
+.app{display:inline-block;font-size:11px;font-weight:600;background:#ebebeb;color:#6b6868;border-radius:4px;padding:1px 5px;margin:0 6px;vertical-align:2px}
+.stime{font-size:14px;color:#8f8c8c}
+.stext{font-size:17.5px;line-height:1.5;color:#1c1919;margin-top:3px}
+.sbtns{display:flex;gap:10px;margin-top:12px}
+/* the approval card, as ToolApproval draws it */
+.appr{border-radius:14px;box-shadow:0 0 0 1px #e3e1e1;background:#fff;font-size:17px;overflow:hidden;width:620px}
+.apprh{display:flex;gap:14px;padding:16px 18px}
+.aicon{width:40px;height:40px;border-radius:8px;border:1px solid #e3e1e1;display:grid;place-items:center;color:#0035a6;flex:none}
+.aparams{margin:0 18px 16px;border:1px solid #efeeee;border-radius:8px;background:#fafafa;padding:12px 14px;display:grid;grid-template-columns:150px 1fr;row-gap:8px;font-size:15.5px}
+.afoot{border-top:1px solid #efeeee;padding:12px 18px;display:flex;gap:10px;align-items:center;position:relative}
+/* blueprint tiles */
+.tile{overflow:hidden;border-radius:24px}
+.tile canvas{position:absolute;left:0;top:0}
+#hand{position:absolute;left:0;top:0;width:44px;height:50px;filter:drop-shadow(0 4px 7px rgba(0,0,0,.28));transform-origin:12px 3px}
+.mask{overflow:hidden}
+#hud{position:absolute;right:14px;bottom:10px;font:14px var(--mono);color:#f33;display:none}
+</style>
+</head>
+<body>
+<canvas id="ground"></canvas>
+<div id="world"></div>
+<div id="over"></div>
+<div id="sting"></div>
+<svg id="hand" viewBox="0 0 34 40"><path d="M12.2 2.2c1.6 0 2.8 1.3 2.8 2.8v10.1l1.4-.2c1.3-.2 2.5.6 2.8 1.8l.1.4.9-.2c1.3-.3 2.6.5 3 1.7l.1.3.7-.1c1.5-.2 2.9.9 3.1 2.4l.7 5.8c.3 2.9-.4 5.8-1.9 8.2l-1.1 1.7H13l-5.1-7.3-4.6-6.7c-.9-1.2-.7-2.8.4-3.6 1-.8 2.4-.8 3.4.1l2.3 2.1V5c0-1.5 1.3-2.8 2.8-2.8z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>
+<canvas id="grain"></canvas>
+<div id="hud"></div>
+<script src="look.js"></script>
+<script src="motion.js"></script>
+<script src="timing.js"></script>
+<script src="marks.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// BEAT SHEET. Concept "Cut from the mark": every bot's face is cut from the Bluefyn mark (the fin is the logo's top-left
+// blade, the tower and the discs come from the brand posters) and filled with the page loader's running ledger text.
+// The film opens on the Bluefyn symbol, built blade by blade from the page loader's ledger text. Its top-left blade
+// turns Bluefyn blue and lifts off: the first bot. The other three blades fly out and become the cast. It is named, given a look, told its job in chat, and goes to work on its own; a second bot answers a Slack
+// channel; a third stops before issuing an invoice and the world goes dark around the question until someone says yes.
+// The blueprints line up as poster tiles, and the cast folds back into the four blades of the logo.
+// Taken from the brand book, and only this: the symbol's blades, shapes made of running text (the posters' tower, discs
+// and slab), blue highlight blocks on that text, the night (once, for the pause), the digit field (only in that night),
+// the lockup.
+// Taken from the references: Bluefyn paper with a pastel field per bot, oversized UI, the typed prompt in a giant pill,
+// a pointing hand that causes every reaction, short soft S-curve moves, a third of the film still.
+//
+//  words                                     picture                                               carries
+//  (music)  "Meet Bluefyn Bots"              the symbol builds from four ledger blades; the top-   the blue blade
+//                                            left one turns blue and lifts off; "Bluefyn Bots"
+//  "Each one does a single job …"            the other blades land around the title and each       the fin flies into the dialog
+//                                            becomes a bot; two more pop in; two chips
+//  "Give it a name and a look …"             New bot: the name is typed, the hand picks a shape    the dialog becomes the chat
+//                                            and a colour; "It starts read only." is marked blue
+//  "Then tell it the job …"                  the composer grows into a giant pill; the job typed   the pill shrinks into a bubble
+//  "It asks … proposes a routine …"          a question with choices; instructions saved; a        the panel slides in from the card
+//                                            routine card; the panel's form; Save
+//  "Tell it a rule once …"                   a rule typed; Saved to skills; the pill flies into    the marker becomes the skill
+//                                            the panel's Skills tab
+//  "Then it works on its own …"              the window steps back; the fin on a frost field next  the clock folds into the run's
+//                                            to an odometer clock rolling to 08:30; the run told   marker; the result flies to Slack
+//                                            in the chat; its result posted to #finance-ops
+//  "A message in a channel …"                #deals on a lilac field: a pricing request; Deal      the Slack card slides away
+//                                            Monitor answers in the thread
+//  "Before anything sensitive …"             Invoice Operations' run reaches Issuing invoice; it   the yes ripples the paper back
+//                                            stops: its text freezes, the world goes to night, the
+//                                            question stays lit; the same question in Slack; hold
+//  "It goes on only after a yes."            the hand: Allow. Paper ripples back; the text runs
+//  "Every run is told in the chat …"         close on the run: what started it, its steps, its     the tower flies to its tile
+//                                            result, each marked in turn
+//  "Start from a blueprint …"                five poster tiles, each on its word                   the marks gather
+//  "Bluefyn Bots. One job each …"            the marks fold into the ledger symbol; the lockup     (end, dead still)
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+const FPS = 30, DPR = window.devicePixelRatio || 1;
+const {clamp, lerp, seg, sstep, ssstep, spring, ease} = OM;
+const C = { paper: '#f5f5f5', white: '#ffffff', ink: '#1c1919', ink2: '#3d3a3a', mute: '#6b6868', faint: '#9b9898', rule: '#e6e4e4',
+  blue: '#0035a6', navy: '#00386d', sky: '#91cfff', frost: '#e9f1fc', lilac: '#efe9fc', night: '#141313', nightUi: '#262323',
+  green: '#00a83f', red: '#e8170c', warn: '#eb822a' };
+
+// ─────────────────────────────── timeline: every beat on a word ───────────────────────────────
+const LINE = Object.fromEntries(VO.lines.map(l => [l.id, l]));
+function W(id, key, n = 0) {
+  const w = LINE[id].words.filter(x => x.key === key)[n];
+  if (!w) throw new Error(`no word "${key}" in ${id}`);
+  return w.t0;
+}
+const T = {
+  MEET: W('vo-01', 'meet'), BOTS1: W('vo-01', 'bots'),
+  EACH: W('vo-02', 'each'), SINGLE: W('vo-02', 'single'), SCHED: W('vo-02', 'schedule'), SLACK2: W('vo-02', 'slack'),
+  GIVE: W('vo-03', 'give'), NAME: W('vo-03', 'name'), LOOK: W('vo-03', 'look'), STARTS: W('vo-03', 'starts'), ONLY3: W('vo-03', 'only'),
+  TELL4: W('vo-04', 'tell'), JOB4: W('vo-04', 'job'), COLL: W('vo-04', 'colleague'),
+  ASKS5: W('vo-05', 'asks'), KNOW: W('vo-05', 'know'), WRITES: W('vo-05', 'writes'), INSTR: W('vo-05', 'instructions'),
+  PROPOSES: W('vo-05', 'proposes'), ROUTINE: W('vo-05', 'routine'), CONFIRM: W('vo-05', 'confirm'),
+  TELL6: W('vo-06', 'tell'), RULE: W('vo-06', 'rule'), FOLLOWS: W('vo-06', 'follows'), EVERY6: W('vo-06', 'every'),
+  THEN7: W('vo-07', 'then'), OWN: W('vo-07', 'own'), EIGHT: W('vo-07', 'eight'), MORNING: W('vo-07', 'morning'), CHECKS: W('vo-07', 'checks'),
+  POSTS: W('vo-07', 'posts'), SLACK7: W('vo-07', 'slack'),
+  MESSAGE: W('vo-08', 'message'), START8: W('vo-08', 'start'),
+  BEFORE: W('vo-09', 'before'), ISSUING: W('vo-09', 'issuing'), STOPS: W('vo-09', 'stops'), ASKS9: W('vo-09', 'asks'), CHAT9: W('vo-09', 'chat'), SLACK9: W('vo-09', 'slack'),
+  GOES: W('vo-09b', 'goes'), AFTER: W('vo-09b', 'after'), YES: W('vo-09b', 'yes'),
+  EVERY10: W('vo-10', 'every'), STARTED: W('vo-10', 'started'), STEP: W('vo-10', 'step'), FOUND10: W('vo-10', 'found'),
+  START11: W('vo-11', 'start'), BLUEPRINT: W('vo-11', 'blueprint'),
+  TILES: ['reconciliation', 'invoicing', 'collections', 'deals', 'weekly'].map(k => W('vo-11', k)),
+  BF12: W('vo-12', 'bluefin'), ASKED: W('vo-12', 'asked'),
+  END: VO.dur,
+};
+// the hook: the symbol builds from 0.3; its top-left blade turns blue on "Meet" and lifts off on "Bots"
+T.SYM = 0.3; T.BLUE = T.MEET - 0.06; T.SPLIT = T.BOTS1 - 0.32; T.TITLE = T.SPLIT + 0.66;   // the title rises once the blades have cleared it
+T.CAST = T.EACH - 0.05; T.CHIP1 = T.SCHED - 0.12; T.CHIP2 = T.SLACK2 - 0.12;
+// the dialog grows out of the fin; the name, four picks (tower, violet, fin, blue), "read only", Create
+T.D0 = T.GIVE - 0.45; T.D1 = T.D0 + 0.7;
+T.TN = T.NAME - 0.02;
+T.K = [T.LOOK - 0.06, T.LOOK + 0.3, T.LOOK + 0.64, T.STARTS + 0.02];
+T.RO = T.STARTS + 0.12;
+T.CREATE = T.ONLY3 + 0.36;
+T.C0 = T.CREATE + 0.16; T.C1 = T.C0 + 0.72;
+// the job, typed into a giant pill
+const PROMPT = 'Watch reconciliation every morning and tell me about unmatched events';
+T.CCLICK = T.TELL4 + 0.22; T.GP0 = T.JOB4 + 0.12; T.GP1 = T.GP0 + 0.55; T.TYPE0 = T.GP0 + 0.5; const CPS = 24.5;
+T.SEND = T.TYPE0 + PROMPT.length / CPS + 0.28; T.GPO0 = T.SEND + 0.06; T.GPO1 = T.GPO0 + 0.5; T.UB1 = T.GPO0 + 0.22;
+// the interview
+T.R1 = T.ASKS5 - 0.28; T.PICK = T.KNOW - 0.14; T.UB2 = T.PICK + 0.16;
+T.R2 = T.WRITES - 0.06; T.M1 = T.INSTR + 0.28; T.R3 = T.PROPOSES - 0.12;
+T.REVIEW = T.ROUTINE + 0.45; T.PANEL = T.REVIEW + 0.04; T.SAVE = T.CONFIRM + 1.12;
+// the rule, then Saved to skills
+const RULE = 'From now on, ignore sandbox and test accounts.';
+T.SK0 = T.SAVE + 0.75; T.SKSEND = T.SK0 + RULE.length / 62 + 0.12; T.UB3 = T.SKSEND + 0.08;
+T.R4 = T.FOLLOWS - 0.32; T.M2 = T.EVERY6 - 0.12; T.SKFLY = T.M2 + 0.35; T.SKTAB = T.SKFLY + 0.05;
+// on its own: the window steps back, the clock rolls to 08:30, the window comes back with the run
+T.OWN0 = T.THEN7 - 0.08; T.CLK = T.EIGHT - 0.16; T.BACK5 = T.MORNING + 0.24;
+T.ROWS1 = [T.CHECKS - 0.3, T.CHECKS + 0.12, T.CHECKS + 0.54]; T.SUM1 = T.CHECKS + 1.25; T.RES1 = T.SUM1 + 0.08;
+T.SLK = T.POSTS - 0.36; T.PKT = T.SLK + 0.72; T.SMSG = T.PKT + 0.55;
+// a channel starts one
+T.S6 = T.MESSAGE - 0.5; T.CH6 = T.S6 + 0.12; T.HUMAN = T.MESSAGE - 0.05; T.DEAL = T.START8 + 0.1;
+// the pause
+T.S7 = T.BEFORE - 0.58; T.ISS = T.ISSUING - 0.16; T.STOP = T.STOPS; T.APPR = T.ASKS9 - 0.12; T.DM = T.SLACK9 - 0.5;
+T.ALLOW = T.AFTER + 0.04; T.UNDIM = T.YES - 0.1; T.DONE9 = T.UNDIM + 0.3;
+// the run, told
+T.S8 = T.EVERY10 - 0.2; T.FOLD8 = T.S8 + 0.3; T.F1 = T.STARTED - 0.16; T.F2 = T.STEP - 0.2; T.F3 = T.FOUND10 - 0.16;
+// the blueprints, then the lockup
+T.S9 = T.START11 - 0.3; T.BT = T.BLUEPRINT - 0.12;
+T.HITS = T.TILES.map(t => t - 0.1); T.HITEND = T.TILES[4] + 0.98; T.TL = [0, 1, 2, 3, 4].map(i => T.HITEND + i * 0.05);
+T.CLOSE = T.BF12 - 0.3; T.LOGO = T.CLOSE + 0.66;
+window.__meta = { dur: T.END, fps: FPS, w: 1920, h: 1080, cuts: [...T.HITS, T.HITEND], inFrame: [] };
+
+// ─────────────────────────────── layout ───────────────────────────────
+// the symbol's square in world px, and each blade's mark: a mark draws its outline at 94 % of its side
+const SYM = { x: 960 - 205, y: 520 - 205, u: 410 / 329 };
+const BLADE_UNITS = [[0, 0, 154.8, 152], [149, 0, 303.8, 152], [25.2, 168, 180, 320], [174.2, 168, 329, 320]];
+const BLADE_SHAPE = ['fin', 'keel', 'fin', 'keel'];
+const bladeRect = i => { const [x0, y0, x1, y1] = BLADE_UNITS[i], S = ((x1 - x0) * SYM.u) / 0.94, cx = SYM.x + ((x0 + x1) / 2) * SYM.u, cy = SYM.y + ((y0 + y1) / 2 + 4.5) * SYM.u; return { x: cx - S / 2, y: cy - S / 2, w: S, h: S }; };
+const TITLE = { fs: 92, y: 470 }, TMARK = 132;
+const D = { x: 680, y: 96, w: 560, h: 888 };
+const DMARK = { x: D.x + 200, y: D.y + 134, w: 160, h: 160 };
+const TILE0 = { x: D.x + 102.5, y: D.y + 412 }, TILE_S = 55, TILE_DX = 75, TILE_DY = 70;
+const COL0 = { x: D.x + 155, y: D.y + 646 }, COL_S = 30, COL_DX = 55, COL_DY = 45;
+const CW = { x: 150, y: 78, w: 1620, h: 924 };
+const GPR = { x: 100, y: 455, w: 1720, h: 170 };
+const SLK = { x: 1040, y: 150, w: 780, h: 690 };
+const SDM = { x: 1236, y: 512, w: 596, h: 292 };
+const TILE = { w: 300, h: 450, gap: 30, y: 318 }, TX0 = (1920 - (5 * TILE.w + 4 * TILE.gap)) / 2, TM = 176;
+const tileX = i => TX0 + i * (TILE.w + TILE.gap);
+
+// ─────────────────────────────── the logo, from the brand file (shared with "The leak") ───────────────────────────────
+const LOGO_H = 113.196;
+// ── from film/comp.html, lines 181–191 ──
+const SYMBOL = ['M 0 0 L 46.693 0 L 54.758 53.768 L 48.179 53.768 C 42.342 53.768 38.628 53.768 33.593 50.19 C 27.529 45.881 23.525 39.208 19.157 31.929 L 0 0 Z',
+  'M 107.465 53.768 L 60.772 53.768 L 52.707 0 L 59.286 0 C 65.123 0 68.837 0 73.872 3.578 C 79.936 7.887 83.94 14.56 88.308 21.839 L 107.465 53.768 Z',
+  'M 8.914 59.428 L 55.607 59.428 L 63.673 113.196 L 57.093 113.196 C 51.256 113.196 47.542 113.196 42.507 109.618 C 36.443 105.309 32.439 98.636 28.071 91.356 L 8.914 59.428 Z',
+  'M 116.379 113.196 L 69.686 113.196 L 61.621 59.428 L 68.2 59.428 C 74.037 59.428 77.751 59.428 82.786 63.006 C 88.851 67.314 92.855 73.988 97.223 81.267 L 116.379 113.196 Z'];
+const WORDMARK = ['M 172.977 94.33 L 172.977 18.866 L 210.386 18.866 C 225.802 18.866 233.888 26.305 233.888 38.379 C 233.888 47.434 228.929 52.825 221.598 54.873 C 231.408 57.245 236.152 64.468 236.152 73.2 C 236.152 86.244 227.311 94.33 209.092 94.33 L 172.977 94.33 M 209.416 84.843 C 218.148 84.843 224.94 80.746 224.94 72.553 C 224.94 64.791 219.442 60.695 209.631 60.695 L 183.974 60.695 L 183.974 84.843 L 209.416 84.843 M 209.308 50.453 C 217.825 50.453 222.891 46.572 222.891 39.133 C 222.891 32.234 217.501 28.353 208.877 28.353 L 183.974 28.353 L 183.974 50.453 L 209.308 50.453 Z',
+  'M 243.373 94.33 L 243.373 18.866 L 253.723 18.866 L 253.723 94.33 L 243.373 94.33 Z',
+  'M 277.622 95.624 C 266.303 95.624 260.05 87.969 260.05 74.709 L 260.05 40.427 L 270.4 40.427 L 270.4 71.152 C 270.4 81.932 273.849 86.244 280.856 86.244 C 288.403 86.244 296.272 79.021 296.272 67.378 L 296.272 40.427 L 306.622 40.427 L 306.622 94.33 L 296.38 94.33 L 296.38 83.334 C 292.391 89.91 285.708 95.624 277.622 95.624 Z',
+  'M 337.92 95.624 C 322.288 95.624 311.831 84.412 311.831 67.486 C 311.831 50.669 322.181 39.133 337.381 39.133 C 351.827 39.133 361.422 49.591 361.422 65.546 C 361.422 66.3 361.422 67.271 361.314 68.241 L 322.073 68.241 C 322.504 79.776 328.541 86.676 338.028 86.676 C 344.389 86.676 348.916 83.657 350.749 78.159 L 360.991 78.159 C 358.727 88.832 349.887 95.624 337.92 95.624 M 323.151 59.616 L 350.318 59.616 C 349.671 52.501 344.712 47.758 337.381 47.758 C 330.05 47.758 324.337 52.717 323.151 59.616 Z',
+  'M 375.616 33.204 C 375.616 23.825 380.683 18.866 389.954 18.866 L 401.921 18.866 L 401.921 27.814 L 391.463 27.814 C 387.69 27.814 385.965 29.97 385.965 33.635 L 385.965 40.427 L 398.147 40.427 L 398.147 49.052 L 385.965 49.052 L 385.965 94.33 L 375.616 94.33 L 375.616 49.052 L 365.051 49.052 L 365.051 40.427 L 375.616 40.427 L 375.616 33.204 Z',
+  'M 398.506 112.657 L 398.506 103.386 L 408.64 103.386 C 414.246 103.386 416.51 102.631 418.342 97.887 L 419.42 95.085 L 399.369 40.427 L 410.473 40.427 L 424.595 82.687 L 438.61 40.427 L 449.498 40.427 L 426.859 102.2 C 423.948 110.069 419.528 112.657 410.58 112.657 L 398.506 112.657 Z',
+  'M 457.007 94.33 L 457.007 40.427 L 467.248 40.427 L 467.248 51.423 C 471.237 44.847 477.921 39.133 486.006 39.133 C 497.326 39.133 503.579 46.788 503.579 60.048 L 503.579 94.33 L 493.229 94.33 L 493.229 63.605 C 493.229 52.825 489.78 48.512 482.772 48.512 C 475.226 48.512 467.356 55.735 467.356 67.378 L 467.356 94.33 L 457.007 94.33 Z'];
+
+// ─────────────────────────────── DOM helpers (shared with "The leak") ───────────────────────────────
+// ── from film/comp.html, lines 273–304 ──
+const $ = id => document.getElementById(id);
+const world = $('world');
+const px = v => `${v}px`;
+function mk(parent, css = {}, html = '', cls = '') {
+  const d = document.createElement('div');
+  d.className = `a ${cls}`;
+  Object.assign(d.style, css);
+  if (html) d.innerHTML = html;
+  parent.appendChild(d);
+  return d;
+}
+const at = (x, y, w, h) => Object.assign({ left: px(x), top: px(y) }, w != null && { width: px(w) }, h != null && { height: px(h) });
+function vis(e, op) { const o = clamp(op, 0, 1); e.style.opacity = o.toFixed(3); e.style.visibility = o > 0.002 ? '' : 'hidden'; }
+function place(e, r) { e.style.left = px(r.x.toFixed(2)); e.style.top = px(r.y.toFixed(2)); e.style.width = px(Math.max(0, r.w).toFixed(2)); e.style.height = px(Math.max(0, r.h).toFixed(2)); }
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * clamp(k))).join(',')})`; };
+function svgEl(parent, tag, attrs) { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+function svgBox(r, css = {}) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('class', 'a'); s.setAttribute('width', r.w); s.setAttribute('height', r.h); s.setAttribute('viewBox', `${r.x} ${r.y} ${r.w} ${r.h}`);
+  Object.assign(s.style, at(r.x, r.y, r.w, r.h), { overflow: 'visible' }, css);
+  world.appendChild(s);
+  return s;
+}
+// a ring that draws itself: a rounded rect stroke with a dash offset
+function strokeRect(svg, r, rad, attrs) {
+  const e = svgEl(svg, 'rect', Object.assign({ x: r.x, y: r.y, width: r.w, height: r.h, rx: rad, fill: 'none' }, attrs));
+  e.len = 2 * (r.w + r.h) - (8 - 2 * Math.PI) * rad;
+  e.setAttribute('stroke-dasharray', e.len);
+  return e;
+}
+function drawOn(e, k) { e.setAttribute('stroke-dashoffset', (e.len * (1 - clamp(k))).toFixed(1)); }
+const over = $('over');
+function el(parent, cls = '', html = '', css = null, tag = 'div') {
+  const d = document.createElement(tag);
+  if (cls) d.className = cls;
+  if (html) d.innerHTML = html;
+  if (css) Object.assign(d.style, css);
+  parent.appendChild(d);
+  return d;
+}
+const up = (t, a, d = 0.3) => sstep(a, a + d, t);
+const mixHex = (a, b, k) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * clamp(k)).toString(16).padStart(2, '0')).join('');
+const win = (t, a, b, fi = 0.25, fo = 0.25) => sstep(a, a + fi, t) * (1 - sstep(b - fo, b, t));
+function pose(e, x, y, s = 1, op = 1) { e.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(4)})`; vis(e, op); }
+function rectTo(e, r) { e.style.transform = `translate(${r.x.toFixed(2)}px,${r.y.toFixed(2)}px)`; e.style.width = px(r.w.toFixed(2)); e.style.height = px(r.h.toFixed(2)); }
+const rc = (x, y, w, h) => ({ x, y, w, h });
+const lerpRect = (A, B, k) => ({ x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k), w: lerp(A.w, B.w, k), h: lerp(A.h, B.h, k) });
+/** The transform that lays a card drawn at rect R over rect G: its width matched, centred on G. */
+const onto = (R, G) => { const s2 = G.w / R.w; return `translate(${(G.x - R.x).toFixed(2)}px,${(G.y + (G.h - R.h * s2) / 2 - R.y).toFixed(2)}px) scale(${s2.toFixed(4)})`; };
+const ICON = {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>', plus: '<path d="M12 5v14M5 12h14"/>', chev: '<path d="M6 9l6 6 6-6"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', side: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M15 4v16"/>',
+  hash: '<path d="M5 9h14M5 15h14M11 4L7 20M17 4l-4 16"/>', book: '<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6v13M12 6v13M21 6v13"/>',
+  file: '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/>',
+  shield: '<path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1-8.5 15a12 12 0 0 1-8.5-15a12 12 0 0 0 8.5-3"/><path d="M9 12l2 2 4-4"/>',
+  spin: '<path d="M12 3a9 9 0 1 0 9 9"/>', pause: '<path d="M9 6v12M15 6v12"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>', sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+};
+const ic = (name, size, css = '') => `<svg class="i" viewBox="0 0 24 24" style="width:${size}px;height:${size}px;${css}">${ICON[name]}</svg>`;
+const symbolSvg = (size, fill) => `<svg viewBox="0 0 116.379 113.196" style="width:${size}px;height:${(size * LOGO_H / 116.379).toFixed(1)}px;display:block">${SYMBOL.map(d => `<path d="${d}" fill="${fill}"/>`).join('')}</svg>`;
+const words = s => s.split(' ').map(w => `<span class="w">${w} </span>`).join('');
+/** Words of a reply appear in turn, as a stream does. */
+function streamWords(node, t, t0, dur) {
+  const ws = node._ws || (node._ws = [...node.querySelectorAll('.w')]);
+  ws.forEach((w, i) => { const k = sstep(t0 + (i / ws.length) * dur, t0 + (i / ws.length) * dur + 0.12, t); w.style.opacity = k.toFixed(3); });
+}
+
+// ─────────────────────────────── bot marks: LedgerShape, ported to the film's clock ───────────────────────────────
+// libs/ui ledger-shape.tsx + mark-loader/ledger-renderer.ts: an outline filled with running ledger text, rows drifting
+// left and right at 4–8 characters a second. A mark's clock is its own: text that holds still holds its place.
+const LTOKENS = ['TX-001', 'CT-001:4.2', 'FEE USD 28.00', 'RATE 35 BPS', 'INV 2214', 'IC++ 1.90%', 'PAYOUT', 'SEP 03', 'USD 7.00', 'CHECKING', 'MATCHED',
+  'FX 1.0842', 'VAR +0.30%', 'CLAUSE 4.2', 'BATCH 1284', 'ADYEN', 'SCHEME FEE', 'GBP 412.60'];
+const STREAMS = new Map();
+function ledgerStream(seed) {
+  if (STREAMS.has(seed)) return STREAMS.get(seed);
+  let s = seed, text = '';
+  const next = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+  while (text.length < 640) text += `${next() < 0.55 ? LTOKENS[Math.floor(next() * LTOKENS.length)] : String(Math.floor(next() * 1e10)).padStart(10, '0')} `;
+  STREAMS.set(seed, text);
+  return text;
+}
+const STRIPS = new Map(), CONDENSE = 0.86, PATHS = {};
+const pathOf = k => PATHS[k] || (PATHS[k] = new Path2D(MARKS.paths[k]));
+const mod = (n, m) => ((n % m) + m) % m;
+const MARKLIST = [];
+class Mark {
+  constructor(parent, o) {
+    this.o = o; this.size = o.size; this.rows = o.rows || 11; this.seed = o.seed || 7;
+    this.el = el(parent, `mk ${o.cls || ''}`, '', Object.assign({ width: px(o.size), height: px(o.size) }, o.css || {}));
+    this.cv = document.createElement('canvas'); this.el.appendChild(this.cv);
+    this.ctx = this.cv.getContext('2d');
+    this.res = DPR * (o.zmax || 1.8);
+    this.cv.width = this.cv.height = Math.max(8, Math.round(o.size * this.res));
+    this.clock = o.clock || (o.run === false ? (() => this.seed * 131) : (t => t * 1000));
+    this.look = o.look || (() => ({ shape: o.shape, color: o.color }));
+    this.on = o.on || (() => true);
+    MARKLIST.push(this);
+  }
+  build(shape, color) {
+    const col = MARKS.colors[color], unit = this.size / 100, scale = this.res * unit;
+    this.shape = shape; this.color = color; this.ground = col.ground; this.ink = col.ink; this.clip = pathOf(shape); this.scale = scale;
+    this.rowH = Math.max(2, this.size / this.rows) / unit;
+    this.nrows = Math.ceil(100 / this.rowH);
+    const font = `600 ${(this.rowH * 1.04).toFixed(2)}px ${LOOK.type.mono.stack}`, text = ledgerStream(this.seed);
+    const key = `${this.seed}|${col.ink}|${this.rowH.toFixed(3)}|${scale.toFixed(3)}`;
+    let st = STRIPS.get(key);
+    if (!st) {
+      const m = document.createElement('canvas').getContext('2d'); m.font = font;
+      const charW = (m.measureText('0'.repeat(40)).width / 40) * CONDENSE, full = text + text.slice(0, Math.ceil(100 / charW) + 2);
+      const cv = document.createElement('canvas'); cv.width = Math.ceil(full.length * charW * scale) + 2; cv.height = Math.ceil(this.rowH * scale) + 1;
+      const g = cv.getContext('2d'); g.setTransform(scale * CONDENSE, 0, 0, scale, 0, 0); g.font = font; g.textBaseline = 'middle'; g.fillStyle = col.ink; g.fillText(full, 0, this.rowH / 2);
+      st = { cv, charW, len: text.length };
+      STRIPS.set(key, st);
+    }
+    this.st = st;
+  }
+  draw(t) {
+    if (!this.on(t)) return;
+    const lk = this.look(t), now = this.clock(t), key = `${lk.shape}|${lk.color}|${now.toFixed(1)}`;
+    if (key === this._k) return;
+    this._k = key;
+    if (lk.shape !== this.shape || lk.color !== this.color) this.build(lk.shape, lk.color);
+    const g = this.ctx, s = this.scale, st = this.st, flow = r => (r % 2 ? 1 : -1) * (4 + ((r * 7 + this.seed) % 5));
+    g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, 100, 100);
+    g.save(); g.clip(this.clip); g.fillStyle = this.ground; g.fill(this.clip);
+    for (let r = 0; r < this.nrows; r++) {
+      const sx = mod(r * 17 - (flow(r) * now) / 1000, st.len) * st.charW * s;
+      g.drawImage(st.cv, sx, 0, 100 * s, this.rowH * s, 0, r * this.rowH, 100, this.rowH);
+    }
+    g.restore();
+  }
+}
+/** A clock that runs, and holds while `held` says so. */
+const heldClock = holds => t => { let h = 0; for (const [a, b] of holds) h += clamp(t - a, 0, b - a); return (t - h) * 1000; };
+
+// ─────────────────────────────── 0–1 · the hook and the cast ───────────────────────────────
+const hero = new Mark(world, { size: 205, seed: 211, zmax: 1.15, cls: 'a', css: { zIndex: 30 }, look: t => ({ shape: 'fin', color: t < T.BLUE ? 'ink' : 'blue' }),
+  on: t => t < T.D1 + 0.05 || (t >= T.C0 - 0.05 && t < T.C1 + 0.05) || (t >= T.OWN0 - 0.05 && t < T.BACK5 + 0.75) });
+const title = el(world, 'a disp nw', 'Bluefyn Bots', { fontSize: px(TITLE.fs), lineHeight: '1', color: C.ink });
+// the other three blades fly out and become a bot each (tower, layers, duo); two more join them
+const CAST = [
+  { shape: 'tower', color: 'navy', size: 112, x: 1310, y: 210, seed: 31, blade: 1 },
+  { shape: 'layers', color: 'teal', size: 96, x: 540, y: 660, seed: 57, blade: 2 },
+  { shape: 'duo', color: 'violet', size: 104, x: 1235, y: 655, seed: 61, blade: 3 },
+  { shape: 'step', color: 'amber', size: 86, x: 455, y: 255, seed: 43 },
+  { shape: 'notch', color: 'sky', size: 70, x: 1530, y: 450, seed: 73 },
+].map((c, i) => {
+  const tc = T.CAST + i * 0.13, look = c.blade == null ? undefined : t => (t < tc ? { shape: BLADE_SHAPE[c.blade], color: 'ink' } : { shape: c.shape, color: c.color });
+  return { ...c, tc, m: new Mark(world, { size: c.size, shape: c.shape, color: c.color, seed: c.seed, look, cls: 'a', zmax: c.blade == null ? 1.6 : 2.5, on: t => (c.blade == null ? t > tc - 0.1 : true) && t < T.D1 }) };
+});
+const chip1 = el(world, 'a chip', `${ic('clock', 24)}On a schedule`), chip2 = el(world, 'a chip', `${ic('hash', 24)}When a Slack channel asks`);
+const JOBS = ['Invoices', 'Collections', 'Deals', 'Weekly P&L', 'Reconciliation'];
+CAST.forEach((c, i) => { c.job = el(world, 'a nw', JOBS[i], { fontSize: '19px', color: C.mute, letterSpacing: '-.01em' }); });
+
+// ─────────────────────────────── 2 · the new-bot dialog (create-bot-dialog.tsx) ───────────────────────────────
+const SHAPES = ['fin', 'keel', 'duo', 'column', 'disc', 'notch', 'bite', 'discs', 'layers', 'block', 'step', 'plus', 'slab', 'tower'];
+const COLORS = ['blue', 'navy', 'sky', 'ink', 'graphite', 'teal', 'amber', 'orange', 'pink', 'violet'];
+const LOOKS = [{ t: -1, shape: 'fin', color: 'blue' }, { t: T.K[0], shape: 'tower', color: 'blue' }, { t: T.K[1], shape: 'tower', color: 'violet' },
+  { t: T.K[2], shape: 'fin', color: 'violet' }, { t: T.K[3], shape: 'fin', color: 'blue' }];
+const lookAt = t => LOOKS.filter(l => t >= l.t).pop();
+const dlgOn = t => t > T.D0 + 0.2 && t < T.C1;
+const dlg = el(world, 'a ui', '', Object.assign(at(D.x, D.y, D.w, D.h), { overflow: 'hidden' }));
+el(dlg, 'a', 'New bot', Object.assign(at(30, 28), { fontSize: '22px', fontWeight: 500 }));
+const dDesc = el(dlg, 'a', '', Object.assign(at(30, 62, 500), { fontSize: '16.5px', lineHeight: '1.5', color: C.mute }));
+const roWrap = el(dDesc, '', '', { position: 'relative', display: 'inline-block' }, 'span');
+const roHl = el(roWrap, 'hl', '', { position: 'absolute' }, 'span');
+const roText = el(roWrap, '', 'It starts read only.', { position: 'relative' }, 'span');
+el(dDesc, '', ' Tell it the job in chat and it sets itself up.', null, 'span');
+const dMark = new Mark(dlg, { size: 160, seed: 211, cls: 'a', css: { left: px(200), top: px(134) }, look: lookAt, on: dlgOn });
+const dName = el(dlg, 'field', '', Object.assign(at(30, 326, 500, 56), { position: 'absolute' }));
+const dTiles = SHAPES.map((s, i) => new Mark(dlg, { size: TILE_S, shape: s, seed: 300 + i, cls: 'a', zmax: 1.2, css: { left: px(102.5 + (i % 5) * TILE_DX), top: px(412 + Math.floor(i / 5) * TILE_DY) },
+  look: t => ({ shape: s, color: lookAt(t).color }), on: dlgOn }));
+const dCols = COLORS.map((c, i) => new Mark(dlg, { size: COL_S, shape: 'disc', color: c, seed: 400 + i, run: false, cls: 'a', zmax: 1.2,
+  css: { left: px(155 + (i % 5) * COL_DX), top: px(646 + Math.floor(i / 5) * COL_DY) }, on: dlgOn }));
+const shapeRing = el(dlg, 'a', '', { width: px(TILE_S + 8), height: px(TILE_S + 8), borderRadius: '16px', boxShadow: `0 0 0 2px ${C.ink}`, boxSizing: 'border-box' });
+const colRing = el(dlg, 'a', '', { width: px(COL_S + 8), height: px(COL_S + 8), borderRadius: '999px', boxShadow: `0 0 0 2px ${C.ink}` });
+el(dlg, 'a btn', `<span style="color:${C.mute}">Start from a blueprint</span>${ic('chev', 16, 'color:#8f8c8c;margin-left:auto')}`, Object.assign(at(30, 794, 250), { justifyContent: 'flex-start', gap: '12px' }));
+el(dlg, 'a btn', 'Cancel', at(316, 794, 100));
+const dCreate = el(dlg, 'a btn ink', 'Create', at(428, 794, 102));
+const tileXY = name => { const i = SHAPES.indexOf(name); return { x: D.x + 102.5 + (i % 5) * TILE_DX, y: D.y + 412 + Math.floor(i / 5) * TILE_DY }; };
+const colXY = name => { const i = COLORS.indexOf(name); return { x: D.x + 155 + (i % 5) * COL_DX, y: D.y + 646 + Math.floor(i / 5) * COL_DY }; };
+
+// ─────────────────────────────── 3 · the bot's chat (bots-shell, bot-rail, bot-chat) ───────────────────────────────
+const cw = el(world, 'a ui', '', Object.assign(at(CW.x, CW.y, CW.w, CW.h)));
+cw.id = 'cw';
+const rail = el(cw, 'rail');
+el(rail, 'ritem', symbolSvg(25, C.ink));
+el(rail, 'rdiv');
+const RAIL = [{ shape: 'fin', color: 'blue', seed: 211 }, { shape: 'tower', color: 'navy', seed: 31 }, { shape: 'duo', color: 'violet', seed: 61 }].map(b => {
+  const it = el(rail, 'ritem');
+  b.m = new Mark(it, { size: 45, shape: b.shape, color: b.color, seed: b.seed, clock: () => T.OWN0 * 1000, on: t => t > T.C0 && t < T.S9 + 0.8 });
+  b.it = it;
+  return b;
+});
+el(rail, 'ritem', ic('plus', 24, `color:${C.mute}`));
+const railRing = el(rail, 'a', '', { left: px(7), width: px(55), height: px(55), borderRadius: '15px', boxShadow: '0 0 0 1px #c9c7c7', background: 'rgba(0,0,0,.035)', zIndex: -1 });
+const mainEl = el(cw, 'main');
+const hdr = el(mainEl, 'hdr');
+const hName = [0, 1].map(i => {
+  const h = el(hdr, 'hname');
+  const m = new Mark(h, { size: 28, shape: i ? 'tower' : 'fin', color: i ? 'navy' : 'blue', seed: i ? 31 : 211, run: false, on: t => t > T.C0 && t < T.S9 + 0.8 });
+  el(h, '', i ? 'Invoice Operations' : 'Recon Watch', null, 'span'); el(h, '', ic('chev', 16, `color:${C.faint}`));
+  return h;
+});
+el(hdr, 'a', ic('side', 22, `color:${C.mute}`), { left: 'auto', right: '18px', top: '19px' });
+const view = el(mainEl, 'view');
+const cmpw = el(mainEl, 'cmpw');
+const composer = el(cmpw, 'composer');
+el(composer, 'cplus', ic('plus', 20));
+const ctext = el(composer, 'ctext');
+el(composer, 'csend', ic('up', 20));
+el(cmpw, 'hint', 'A bot can make mistakes. Verify important information.');
+const panel = el(cw, 'panel');
+const pin = el(panel, 'pin');
+
+// a thread: slots that open as their turn comes, the view following the newest line
+class Thread {
+  constructor(name) { this.root = el(view, 'thread'); this.root.dataset.name = name; this.items = []; }
+  add(t0, build, o = {}) {
+    const slot = el(this.root, 'slot', '', o.css || null), inner = el(slot, 'inner');
+    const it = Object.assign({ slot, inner, t0, t1: o.t1 ?? Infinity, dur: o.dur ?? 0.45, rise: o.rise ?? 16 }, o);
+    build(inner, it);
+    this.items.push(it);
+    return it;
+  }
+  update(t) {
+    for (const it of this.items) {
+      const kin = ease.expoOut(seg(t, it.t0, it.t0 + it.dur)), kout = ease.expoInOut(seg(t, it.t1, it.t1 + 0.4)), k = kin * (1 - kout);
+      if (k <= 0) { it.slot.style.height = '0px'; vis(it.inner, 0); continue; }
+      it.slot.style.height = k >= 1 ? '' : px((it.inner.offsetHeight * k).toFixed(2));
+      it.slot.style.overflow = k >= 1 ? 'visible' : '';
+      const p = OM.popIn(t, it.t0, { rise: it.rise, s0: 0.97, ds: 0.03 });
+      it.inner.style.transform = `translateY(${(t < it.t0 ? it.rise : p.dy).toFixed(2)}px) scale(${p.s.toFixed(4)})`;
+      vis(it.inner, Math.min(t < it.t0 ? 0 : p.op, 1 - kout));
+    }
+    const h = this.root.offsetHeight, y = Math.max(0, h - VIEW_H + 6);
+    this.root.style.transform = `translateY(${(-y).toFixed(2)}px)`;
+  }
+}
+let VIEW_H = 700;
+const botRow = (inner, mark, html = '') => {
+  const row = el(inner, 'msg-b'); const av = el(row, '', '', { width: '35px', height: '35px', flex: 'none', marginTop: '1px', position: 'relative' });
+  const m = new Mark(av, Object.assign({ size: 35 }, mark));
+  const body = el(row, 'mbody', html);
+  return { row, m, body };
+};
+const userRow = (inner, text) => { const r = el(inner, 'msg-u'); return el(r, 'bub', text); };
+const marker = (inner, html, icon) => el(inner, 'marker', `${icon ? ic(icon, 15) : ''}${html}`);
+
+// the Recon Watch thread
+const reconOn = t => t > T.C0 && t < T.S7 + 0.4;
+const RW = { shape: 'fin', color: 'blue', seed: 211 };
+const th1 = new Thread('recon');
+const greet = th1.add(-1, inner => {
+  const g = el(inner, '', '', { padding: '44px 0 10px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0' });
+  new Mark(g, Object.assign({ size: 70, clock: () => T.C1 * 1000, on: t => t > T.C0 && t < T.UB1 + 0.5 }, RW));
+  el(g, '', "Hi, I'm Recon Watch.", { fontSize: '23px', fontWeight: 500, marginTop: '22px' });
+  el(g, '', 'Tell me the job you want done. I will ask what I need to know, then set myself up.', { fontSize: '17.5px', color: C.mute, marginTop: '8px', maxWidth: '600px', lineHeight: '1.5' });
+  const st = el(g, 'choices', '', { marginTop: '22px' });
+  ['Watch reconciliation every morning and tell me about unmatched events', 'Prepare invoice drafts when a billing period is ready', 'Send me a weekly summary of billing and collections']
+    .forEach(s => el(st, 'btn sm', s));
+}, { t1: T.UB1 - 0.15 });
+const ub1 = th1.add(T.UB1, inner => userRow(inner, PROMPT));
+let chipPick = null;
+const r1 = th1.add(T.R1, (inner, it) => {
+  const b = botRow(inner, Object.assign({ clock: heldClock([[T.R1 + 0.9, 1e9]]), on: reconOn }, RW), `<div>${words('Happy to. How often should I run?')}</div>`);
+  it.body = b.body;
+  const ch = el(b.body, 'choices');
+  chipPick = el(ch, 'btn sm', 'Every day at 08:30.'); el(ch, 'btn sm', 'Every Monday at 09:00.'); el(ch, 'btn sm', 'Something else');
+});
+const ub2 = th1.add(T.UB2, inner => userRow(inner, 'Every day at 08:30.'));
+const r2 = th1.add(T.R2, (inner, it) => { it.body = botRow(inner, Object.assign({ clock: heldClock([[T.R2 + 0.9, 1e9]]), on: reconOn }, RW),
+  `<div>${words('Saved my instructions: each morning, check reconciliation for the last day and list any unmatched events.')}</div>`).body; });
+const m1 = th1.add(T.M1, inner => marker(inner, 'Instructions updated <b>View</b>'));
+let reviewBtn = null;
+const r3 = th1.add(T.R3, (inner, it) => {
+  const b = botRow(inner, Object.assign({ clock: heldClock([[T.R3 + 0.8, 1e9]]), on: reconOn }, RW), `<div>${words('Here is a routine for it. Nothing is saved until you confirm it in the panel.')}</div>`);
+  it.body = b.body;
+  const cd = el(b.body, 'card', '', { display: 'flex', alignItems: 'center', gap: '16px', width: '560px' });
+  el(cd, '', ic('clock', 22), { width: '42px', height: '42px', borderRadius: '10px', background: C.frost, color: C.blue, display: 'grid', placeItems: 'center', flex: 'none' });
+  el(cd, '', `<div style="font-weight:500">Morning reconciliation check</div><div style="color:${C.mute};font-size:16px">Every day at 08:30, London time</div>`, { flex: '1', lineHeight: '1.4' });
+  reviewBtn = el(cd, 'btn sm ink', 'Review routine');
+});
+const ub3 = th1.add(T.UB3, inner => userRow(inner, RULE));
+const r4 = th1.add(T.R4, (inner, it) => { it.body = botRow(inner, Object.assign({ clock: heldClock([[T.R4 + 0.8, 1e9]]), on: reconOn }, RW),
+  `<div>${words("Got it. I'll leave out sandbox and test accounts on every run.")}</div>`).body; });
+let m2el = null;
+const m2 = th1.add(T.M2, inner => { m2el = marker(inner, 'Saved to skills <b>View</b>', 'book'); });
+// the morning run, told in the chat (bot-run-story.tsx)
+let runMarker1 = null, runAv1 = null;
+const rs1m = th1.add(T.BACK5 - 0.12, inner => { runMarker1 = marker(inner, 'Morning reconciliation check, Nov 29, <span class="mono" style="font-size:14.5px">08:30</span>', 'clock'); });
+function activityBlock(body, rows) {
+  const a = el(body, '', '', { width: '100%' });
+  const head = el(a, 'acth'); const hIcon = el(head, '', ''); const hText = el(head, '', ''); el(head, '', ic('chev', 15), { color: C.faint });
+  const list = el(a, 'actl');
+  const R = rows.map(r => {
+    const s = el(list, '', '', { overflow: 'hidden' }); const row = el(s, 'actr'); const icn = el(row, '', '', { width: '18px', display: 'grid', placeItems: 'center', color: C.mute });
+    const lab = el(row, '', '', { position: 'relative' }, 'span'); const hl = el(lab, 'hl', '', { opacity: 0 }, 'span'); const lt = el(lab, '', r.label, { position: 'relative' }, 'span');
+    const det = el(row, 'd', r.detail || '', null, 'span');
+    return Object.assign({ s, row, icn, lab, hl, lt, det }, r);
+  });
+  return { a, head, hIcon, hText, list, R };
+}
+let act1 = null, res1 = null;
+const rs1 = th1.add(T.BACK5 - 0.06, (inner, it) => {
+  const b = botRow(inner, Object.assign({ clock: heldClock([[T.RES1 + 0.6, 1e9]]), on: reconOn }, RW));
+  runAv1 = b.row.firstChild;
+  act1 = activityBlock(b.body, [{ label: 'Reviewing reconciliation', t: T.ROWS1[0] }, { label: 'Finding leakages', detail: '2 rows', t: T.ROWS1[1] }, { label: 'Checking data coverage', t: T.ROWS1[2] }]);
+  res1 = el(b.body, '', words('2 unmatched events on Adyen since yesterday, USD 1,240.00 in total. Coverage is 98.6%. Sandbox and test accounts left out.'), { overflow: 'hidden' });
+});
+
+// the Invoice Operations thread
+const invOn = t => t > T.S7 - 0.2 && t < T.S9 + 0.8;
+const IO = { shape: 'tower', color: 'navy', seed: 31 };
+const IO_HOLD = [[T.STOP, T.UNDIM], [T.DONE9 + 1.4, 1e9]];
+const th2 = new Thread('inv');
+let runMarker2 = null, act2 = null, res2 = null, ioAv = null, apprCard = null, allowBtn = null, apprFoot = null, apprDone = null, logBtn = null;
+const rs2m = th2.add(T.S7 + 0.1, inner => { runMarker2 = marker(inner, 'Weekly invoice candidate sweep, Dec 1, <span class="mono" style="font-size:14.5px">09:00</span>', 'clock'); runMarker2.style.position = 'relative'; }, { dur: 0.01 });
+const rs2 = th2.add(T.S7 + 0.1, (inner, it) => {
+  const b = botRow(inner, Object.assign({ clock: heldClock(IO_HOLD), on: invOn }, IO));
+  ioAv = b.row.firstChild;
+  act2 = activityBlock(b.body, [{ label: 'Finding invoiceable periods', detail: '1 row, 0.8s', t: -1 }, { label: 'Drafting invoice', detail: '1.2s', t: -1 },
+    { label: 'Issuing invoice', t: T.ISS }, { label: 'Asked for a yes: issuing invoice', t: T.STOP + 0.15, note: 'run' }, { label: 'Approved', t: T.ALLOW + 0.2, note: 'run' }]);
+  act2.a.style.position = 'relative';
+}, { dur: 0.01 });
+const appr = th2.add(T.APPR, inner => {
+  const w = el(inner, '', '', { paddingLeft: '49px', paddingBottom: '6px' });
+  apprCard = el(w, 'appr');
+  const h = el(apprCard, 'apprh'); el(h, 'aicon', ic('shield', 22));
+  el(h, '', `<div style="font-weight:500;font-size:18px">Allow this?</div><div style="color:${C.mute};font-size:15.5px;margin-top:1px">Issuing invoice</div><div style="color:${C.mute};font-size:16px;margin-top:8px;line-height:1.45">Invoice Operations stopped here and runs it only on a yes.</div>`);
+  el(apprCard, 'aparams', [['Invoice number', 'INV-2214'], ['End client', 'Northwind Travel'], ['Total', 'USD 48,200.00']].map(([k, v]) => `<div style="color:${C.mute}">${k}</div><div class="mono" style="font-size:15px">${v}</div>`).join(''));
+  apprFoot = el(apprCard, 'afoot');
+  el(apprFoot, 'btn sm', 'Deny'); allowBtn = el(apprFoot, 'btn sm ink', 'Allow');
+  el(apprFoot, '', 'Open in Workbench', { marginLeft: 'auto', fontSize: '14.5px', color: C.mute, textDecoration: 'underline', textUnderlineOffset: '4px' });
+  apprDone = el(apprFoot, 'a', `${ic('check', 18)}<span>Approved</span>`, { left: '18px', top: '20px', display: 'flex', gap: '7px', alignItems: 'center', color: C.green, fontWeight: 500 });
+});
+const res2s = th2.add(T.DONE9 + 0.35, inner => { res2 = el(inner, '', words('Issued INV-2214 to Northwind Travel for USD 48,200.00.'), { paddingLeft: '49px', fontSize: '18px', lineHeight: '1.55', position: 'relative' }); });
+const log2 = th2.add(T.DONE9 + 0.55, inner => { logBtn = el(inner, '', `${ic('file', 16)}Log`, { marginLeft: '41px', display: 'inline-flex', gap: '6px', alignItems: 'center', fontSize: '15px', color: C.mute, padding: '8px' }); });
+
+// the panel: the bot's head, its tabs, then the routine form, the routine, the skill (panel/*.tsx)
+const pHead = el(pin, '', '', { display: 'flex', alignItems: 'center', gap: '14px', padding: '22px 22px 18px' });
+new Mark(pHead, Object.assign({ size: 46, run: false, on: t => t > T.PANEL - 0.1 && t < T.S7 + 0.6 }, RW));
+el(pHead, '', `<div style="font-size:19px;font-weight:500">Recon Watch</div><div style="font-size:14.5px;color:${C.mute}">Read only</div>`, { flex: '1' });
+el(pHead, '', ic('x', 20), { color: C.faint });
+const ptabs = el(pin, 'ptabs', '<span>Setup</span><span>Skills</span><span>Activity</span>');
+const tabLine = el(ptabs, 'a', '', { top: 'auto', bottom: '-1px', height: '2px', background: C.ink });
+const pRout = el(pin, 'a', '', at(0, 136, 450));
+el(pRout, '', `${ic('back', 16)}<span>Setup</span>`, { display: 'flex', gap: '4px', alignItems: 'center', color: C.mute, fontSize: '14.5px', padding: '0 22px' });
+el(pRout, '', 'Routines', { fontSize: '19px', fontWeight: 500, padding: '8px 22px 0' });
+const form = el(pRout, 'card', '', { margin: '14px 22px 0', padding: '4px 18px 18px', position: 'relative' });
+el(form, '', 'New routine', { fontWeight: 500, fontSize: '17px', marginTop: '12px' });
+[['Name', 'Morning reconciliation check'], ['What it should do', 'Check reconciliation for the last 24 hours and report any unmatched events.']].forEach(([l, v]) => { el(form, 'lab', l); el(form, 'inp', v); });
+const frow = el(form, '', '', { display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: '12px' });
+[['Starts', 'On a schedule'], ['How often', 'Every day'], ['Time', '08:30'], ['Timezone', 'Europe/London']].forEach(([l, v]) => { const c = el(frow); el(c, 'lab', l); el(c, 'inp', v); });
+const fbtns = el(form, '', '', { display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '18px' });
+el(fbtns, 'btn sm', 'Cancel'); const saveBtn = el(fbtns, 'btn sm ink', 'Save routine');
+const routRow = el(pRout, 'card', '', { margin: '14px 22px 0', display: 'flex', gap: '14px', alignItems: 'flex-start' });
+el(routRow, '', `<div style="font-weight:500;font-size:17px">Morning reconciliation check</div><div style="color:${C.mute};font-size:15.5px;margin-top:2px">Every day at 08:30, London time</div><div style="color:${C.blue};font-size:14.5px;margin-top:8px">Next run in 18 hours</div>`, { flex: '1', lineHeight: '1.4' });
+el(routRow, '', '<div style="width:22px;height:22px;border-radius:99px;background:#fff;margin:3px 3px 3px 23px"></div>', { width: '48px', height: '28px', borderRadius: '99px', background: C.ink, flex: 'none' });
+const pSkills = el(pin, 'a', '', at(0, 136, 450));
+el(pSkills, '', 'Skills', { fontSize: '19px', fontWeight: 500, padding: '0 22px' });
+el(pSkills, '', 'Standing rules it follows on every run.', { fontSize: '15px', color: C.mute, padding: '4px 22px 0' });
+const skillCard = el(pSkills, 'card', `<div style="display:flex;gap:10px;align-items:center;font-weight:500;font-size:17px">${ic('book', 18, `color:${C.blue}`)}Skip sandbox and test accounts</div><div style="color:${C.mute};font-size:14.5px;margin-top:10px">When it applies</div><div style="font-size:16px">Always</div><div style="color:${C.mute};font-size:14.5px;margin-top:8px">What to do</div><div style="font-size:16px;line-height:1.45">Leave out accounts whose name starts with Sandbox or Test.</div>`, { margin: '16px 22px 0' });
+const skFly = el(world, 'a marker', `${ic('book', 15)}Saved to skills <b>View</b>`, { margin: '0', zIndex: 25 });
+
+// the giant pill: the composer, grown to the frame (the references' typed prompt)
+const gp = el(over, 'a', '', { background: '#fff', borderRadius: '999px', boxShadow: '0 40px 100px -40px rgba(28,25,25,.35),0 0 0 1px rgba(28,25,25,.08)' });
+const gpIn = el(over, 'a', '', Object.assign(at(GPR.x, GPR.y, GPR.w, GPR.h), { display: 'flex', alignItems: 'center', gap: '28px', padding: '0 34px 0 34px', boxSizing: 'border-box' }));
+el(gpIn, '', ic('plus', 46), { width: '100px', height: '100px', borderRadius: '999px', border: '1.5px solid #e3e1e1', display: 'grid', placeItems: 'center', color: C.mute, flex: 'none' });
+const gpView = el(gpIn, '', '', { flex: '1', height: '120px', position: 'relative', overflow: 'hidden' });
+const gpText = el(gpView, 'a nw', '', { top: '19px', fontSize: '76px', lineHeight: '1', letterSpacing: '-.02em' });
+const gpCaret = el(gpView, 'a', '', { top: '16px', width: '4px', height: '86px', background: C.ink });
+const gpSend = el(gpIn, '', ic('up', 46), { width: '104px', height: '104px', borderRadius: '999px', background: C.ink, color: '#fff', display: 'grid', placeItems: 'center', flex: 'none' });
+const GP_TEXTW = { x0: GPR.x + 34 + 100 + 28, w: GPR.w - 34 - 100 - 28 - 28 - 104 - 34 };
+
+// ─────────────────────────────── 5 · on its own: the clock ───────────────────────────────
+const clock = el(world, 'a mono nw', '', { fontSize: '190px', lineHeight: '1', color: C.ink, display: 'flex', fontWeight: 400 });
+const CLOCK_DIGITS = [['0', 0], ['8', 8], [':', -1], ['3', 3], ['0', 0]].map(([ch, d], i) => {
+  const box = el(clock, '', '', { height: '190px', overflow: 'hidden', position: 'relative', width: ch === ':' ? '0.6em' : '0.62em' });
+  const strip = el(box, '', ch === ':' ? ':' : '0123456789'.split('').map(x => `<div style="height:190px">${x}</div>`).join(''), { position: 'absolute', left: 0, top: 0, width: '100%', textAlign: 'center' });
+  return { strip, d, i };
+});
+const clockCap = el(world, 'a nw', `${ic('clock', 26)}<span>Morning reconciliation check</span>`, { display: 'flex', gap: '10px', alignItems: 'center', fontSize: '26px', color: C.mute });
+
+// ─────────────────────────────── 5–7 · Slack, drawn plainly ───────────────────────────────
+const slk = el(world, 'a ui slk', '', at(SLK.x, SLK.y, SLK.w, SLK.h));
+const sHead = [el(slk, 'a shead', `${ic('hash', 22)}finance-ops`, { width: px(SLK.w), boxSizing: 'border-box' }), el(slk, 'a shead', `${ic('hash', 22)}deals`, { width: px(SLK.w), boxSizing: 'border-box' })];
+const sBody1 = el(slk, 'a', '', Object.assign(at(0, 80, SLK.w)));
+const sBody2 = el(slk, 'a', '', Object.assign(at(0, 80, SLK.w)));
+const avMark = (parent, b, on) => { const av = el(parent, 'sav', '', { background: MARKS.colors[b.color].ground }); new Mark(av, Object.assign({ size: 46, run: false, on, zmax: 1.4 }, b)); return av; };
+const slkOn = t => t > T.SLK - 0.1 && t < T.S7 + 0.7;
+el(sBody1, 'smsg', `<div class="sav" style="background:#e6e4e4;color:${C.mute};font-size:16px;font-weight:600">PS</div><div><span class="sname">Priya Shah</span><span class="stime" style="margin-left:8px">08:12</span><div class="stext">Morning all. Month-end close starts Monday.</div></div>`);
+const sRecon = el(sBody1, 'smsg');
+avMark(sRecon, RW, slkOn);
+el(sRecon, '', `<span class="sname">Recon Watch</span><span class="app">APP</span><span class="stime">08:31</span><div class="stext">2 unmatched events on Adyen since yesterday, USD 1,240.00 in total. Coverage is 98.6%. Sandbox and test accounts left out.</div>`, { flex: '1' });
+const sHuman = el(sBody2, 'smsg', `<div class="sav" style="background:#f6d9c4;color:#8a4a1f;font-size:16px;font-weight:600">MC</div><div><span class="sname">Maya Chen</span><span class="stime" style="margin-left:8px">11:02</span><div class="stext">New pricing request from Northwind Travel: EUR to GBP payouts, about 2M a month.</div><div class="sreps" style="font-size:14.5px;color:${C.blue};margin-top:6px;font-weight:500">1 reply</div></div>`);
+const sThread = el(sBody2, '', '', { margin: '4px 24px 0 84px', borderLeft: '2px solid #e6e4e4', paddingLeft: '6px' });
+const sDeal = el(sThread, 'smsg', '', { padding: '10px 12px' });
+const DM_ = { shape: 'duo', color: 'violet', seed: 61 };
+const dealAv = el(sDeal, 'sav', '', { background: MARKS.colors.violet.ground });
+new Mark(dealAv, Object.assign({ size: 46, clock: heldClock([[T.DEAL + 0.9, 1e9]]), on: slkOn, zmax: 1.4 }, DM_));
+el(sDeal, '', `<span class="sname">Deal Monitor</span><span class="app">APP</span><span class="stime">11:02</span><div class="stext">I checked Northwind Travel's current pricing and drafted a recommendation for review.</div>`, { flex: '1' });
+const sCompose = el(slk, 'a', '', Object.assign(at(24, SLK.h - 84, SLK.w - 48, 60), { border: '1px solid #dcdada', borderRadius: '12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', padding: '0 16px', fontSize: '16.5px', color: C.faint }));
+const sComposeT = [el(sCompose, 'a', 'Message #finance-ops', { left: '16px', top: '18px' }), el(sCompose, 'a', 'Message #deals', { left: '16px', top: '18px' })];
+const pkt = el(world, 'a', '', { background: '#fff', borderRadius: '16px', boxShadow: '0 24px 60px -24px rgba(28,25,25,.35),0 0 0 1px rgba(28,25,25,.07)', zIndex: 26, overflow: 'hidden' });
+const pktIn = el(pkt, 'a', '', Object.assign(at(0, 0, 560), { display: 'flex', gap: '12px', padding: '14px 16px', boxSizing: 'border-box', fontSize: '16px', lineHeight: '1.45' }));
+new Mark(pktIn, Object.assign({ size: 30, run: false, on: t => t > T.PKT - 0.1 && t < T.SMSG + 0.2 }, RW));
+el(pktIn, '', '2 unmatched events on Adyen since yesterday, USD 1,240.00 in total. Coverage is 98.6%.', { flex: '1' });
+// the same question, in Slack (work-item-slack-card: Approve, Reject, Review in Bluefyn)
+const sdm = el(world, 'a ui', '', Object.assign(at(SDM.x, SDM.y, SDM.w, SDM.h), { overflow: 'hidden' }));
+el(sdm, 'shead', `<span style="font-weight:700">Invoice Operations</span><span class="app" style="margin-left:2px">APP</span><span style="font-weight:400;font-size:15px;color:${C.faint}">Direct message</span>`, { height: '58px' });
+const sdmMsg = el(sdm, 'smsg', '', { paddingTop: '16px' });
+avMark(sdmMsg, IO, t => t > T.DM - 0.1 && t < T.S8 + 0.8);
+const sdmBody = el(sdmMsg, '', `<span class="sname">Invoice Operations</span><span class="app">APP</span><span class="stime">09:02</span><div class="stext">Approval needed: issuing invoice <span class="mono" style="font-size:16px">INV-2214</span> for Northwind Travel, <span class="mono" style="font-size:16px">USD 48,200.00</span>.</div>`, { flex: '1', position: 'relative' });
+const sdmBtns = el(sdmBody, 'sbtns', `<span class="btn sm" style="background:#1c1919;color:#fff;border-color:#1c1919">Approve</span><span class="btn sm">Reject</span><span class="btn sm">Review in Bluefyn</span>`);
+const sdmDone = el(sdmBody, 'a', `${ic('check', 18)}<span>Approved by you</span>`, { top: 'auto', bottom: '6px', display: 'flex', gap: '7px', alignItems: 'center', color: C.green, fontWeight: 500, fontSize: '16.5px' });
+
+// ─────────────────────────────── 9 · the blueprints (bot-starter-templates.ts) ───────────────────────────────
+const BLUE = [
+  { name: 'Reconciliation Watch Bot', desc: 'Watches daily fee reconciliation coverage and alerts Slack when new leakages or unmatched events appear.', when: 'Every day at 08:30', shape: 'notch', color: 'blue', tint: '#e3e9f6', seed: 501 },
+  { name: 'Invoice Operations Bot', desc: 'Finds ready billing periods, prepares AR invoice drafts, and routes sensitive actions to Slack for approval.', when: 'Every Monday at 09:00', shape: 'tower', color: 'navy', tint: '#e2e8f0', seed: 31 },
+  { name: 'AR Collections Bot', desc: 'Tracks issued end-client invoices, highlights aging balances, and posts a concise collections briefing.', when: 'Every Monday at 08:00', shape: 'layers', color: 'teal', tint: '#e0f3f2', seed: 57 },
+  { name: 'Slack Deal Monitor Bot', desc: 'Monitors a commercial Slack channel for new pricing requests or deal terms and prepares draft recommendations.', when: 'When #deals mentions pricing', shape: 'duo', color: 'violet', tint: '#eee8fb', seed: 61 },
+  { name: 'Weekly P&L Digest Bot', desc: 'Compiles a weekly summary of AR revenue, AP provider costs, and net margin by end client.', when: 'Every Friday at 16:00', shape: 'step', color: 'amber', tint: '#fbf1d8', seed: 43 },
+];
+// the burst: one full frame per blueprint, cut on its word, the bot huge on a field of its own colour
+const hitBg = el(world, 'a', '', Object.assign(at(-400, -300, 2720, 1680), { zIndex: 40 }));
+const hitMark = new Mark(world, { size: 470, seed: 777, cls: 'a', zmax: 1.05, css: { zIndex: 41 }, look: t => { const b = BLUE[hitAt(t)] || BLUE[0]; return { shape: b.shape, color: b.color }; },
+  on: t => t >= T.HITS[0] && t < T.HITEND });
+const hitName = el(world, 'a disp nw', '', { fontSize: '74px', lineHeight: '1', zIndex: 41, color: C.ink });
+const hitDesc = el(world, 'a', '', { fontSize: '27px', lineHeight: '1.4', width: '780px', color: C.mute, zIndex: 41 });
+const hitChip = el(world, 'a chip', '', { zIndex: 41, fontSize: '21px' });
+const hitAt = t => { let i = -1; T.HITS.forEach((h, j) => { if (t >= h) i = j; }); return i; };
+const btTitle = el(world, 'a disp nw', 'Start from a blueprint', { fontSize: '58px', lineHeight: '1', color: C.ink });
+const tilesOn = t => t > T.S9 && t < T.LOGO + 0.1;
+BLUE.forEach((b, i) => {
+  b.card = el(world, 'a tile', '', Object.assign(at(tileX(i), TILE.y, TILE.w, TILE.h), { background: b.tint }));
+  b.tex = document.createElement('canvas'); b.tex.width = Math.round(TILE.w * DPR); b.tex.height = Math.round(TILE.h * DPR); b.tex.style.width = px(TILE.w); b.tex.style.height = px(TILE.h); b.card.appendChild(b.tex);
+  el(b.card, 'a', `<div style="font-size:21px;font-weight:500;color:${C.ink}">${b.name}</div><div style="font-size:15px;line-height:1.45;color:${C.mute};margin-top:8px">${b.desc}</div>`, at(26, 238, TILE.w - 52));
+  el(b.card, 'a nw', `${ic(b.shape === 'duo' ? 'hash' : 'clock', 16)}<span>${b.when}</span>`, Object.assign(at(26, TILE.h - 56), { display: 'flex', gap: '8px', alignItems: 'center', background: 'rgba(255,255,255,.75)', borderRadius: '999px', padding: '7px 13px', fontSize: '14.5px', color: C.ink2 }));
+  // the tower takes over from the run's mark: its text carries on from where that one held
+  const clk = b.shape === 'tower' ? (t => heldClock(IO_HOLD)(T.S9) + Math.max(0, t - T.S9) * 1000) : undefined;
+  b.m = new Mark(world, { size: TM, shape: b.shape, color: b.color, seed: b.seed, cls: 'a', zmax: 1.2, clock: clk, css: { zIndex: 20 }, on: t => t > T.S9 && t < T.LOGO + 0.1 });
+});
+
+// ─────────────────────────────── the opening of "The leak", as the closing lockup ───────────────────────────────
+// ── from film/comp.html, lines 676–774 ──
+const ST = { d: 0.2, h: 150, grow: 2.3, settle: 2.3, open: 3.25 };
+const SU = ST.h / LOGO_H, S_TRIM = (56.598 - 28) * SU, S_LOCK = 503.579 * SU - S_TRIM, S_SYM = 116.379 * SU, S_BIG = S_SYM * ST.grow;
+const S_SQTOP = -((116.379 - LOGO_H) / 2) * SU, S_CENTRED = (S_LOCK - S_SYM) / 2, S_TUCKED = S_LOCK - S_SYM;
+const S_LEFT = (1920 - S_LOCK) / 2, S_TOP = (1080 - ST.h) / 2;
+const sting = $('sting');
+const stLock = mk(sting, at(S_LEFT, S_TOP, S_LOCK, ST.h));
+const stSym = mk(stLock, at(0, S_SQTOP, S_SYM, S_SYM));
+const stBig = mk(stSym, at((S_SYM - S_BIG) / 2, (S_SYM - S_BIG) / 2, S_BIG, S_BIG), '', 'c');
+const ledgerCv = document.createElement('canvas');
+Object.assign(ledgerCv.style, { left: 0, top: 0, width: px(S_BIG), height: px(S_BIG) });
+stBig.appendChild(ledgerCv);
+const stSymSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+stSymSvg.setAttribute('class', 'a'); stSymSvg.setAttribute('viewBox', `0 ${-(116.379 - LOGO_H) / 2} 116.379 116.379`);
+Object.assign(stSymSvg.style, at(0, 0, S_BIG, S_BIG), { overflow: 'visible' });
+stBig.appendChild(stSymSvg);
+const stBlades = SYMBOL.map(d => svgEl(stSymSvg, 'path', { d, fill: C.ink }));
+const stWmMask = mk(stLock, at(S_SYM, 0, S_TUCKED, ST.h), '', 'mask');
+const stWm = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+stWm.setAttribute('class', 'a'); stWm.setAttribute('viewBox', `0 0 503.579 ${LOGO_H}`);
+Object.assign(stWm.style, at(-S_SYM - S_TRIM, 0, 503.579 * SU, ST.h));
+WORDMARK.forEach(d => svgEl(stWm, 'path', { d, fill: C.ink }));
+stWmMask.appendChild(stWm);
+const stCap = mk(sting, Object.assign(at(0, 540 + ST.h / 2 + 69, 1920), { fontSize: '27px', color: C.mute, textAlign: 'center' }), 'Bots. Ask your Bluefyn contact to turn them on.');
+// a point inside the top-left blade of the finished lockup: the push ends with it at the centre of the frame
+const S_PUSH = { x: S_LEFT + 37 * SU, y: S_TOP + S_SQTOP + (20 + (116.379 - LOGO_H) / 2) * SU };
+
+// The platform's page loader (libs/ui mark-loader/ledger-renderer.ts, by way of bluefyn-video/src/parts/ledger.ts): each
+// blade a surface of running ledger text, findings flashing up red for a problem and green for a match. draw(ms)
+// depends only on ms.
+const LEDGER_BLADES = ['M0 0L132 0L154.8 152L136.2 152C119.7 152 109.2 152 94.966 141.886C77.823 129.705 66.504 110.84 54.156 90.261Z',
+  'M303.8 152L171.8 152L149 0L167.6 0C184.1 0 194.6 0 208.834 10.114C225.977 22.295 237.296 41.16 249.644 61.739Z',
+  'M25.2 168L157.2 168L180 320L161.4 320C144.9 320 134.4 320 120.166 309.886C103.023 297.705 91.704 278.84 79.356 258.261Z',
+  'M329 320L197 320L174.2 168L192.8 168C209.3 168 219.8 168 234.034 178.114C251.177 190.295 262.496 209.16 274.844 229.739Z'];
+const LEDGER_BOXES = [[0, 0, 154.8, 152], [149, 0, 303.8, 152], [25.2, 168, 180, 320], [174.2, 168, 329, 320]];
+function createLedger(ctx, sizePx, dpr, family) {
+  const SW = 329, OFF = (329 - 320) / 2, LIFE = 1400, PER = 2, CONDENSE = 0.86;
+  const TOKENS = ['TX-001', 'CT-001:4.2', 'FEE USD 28.00', 'RATE 35 BPS', 'INV 2214', 'IC++ 1.90%', 'PAYOUT', 'SEP 03', 'USD 7.00', 'CHECKING', 'MATCHED',
+    'FX 1.0842', 'VAR +0.30%', 'CLAUSE 4.2', 'BATCH 1284', 'ADYEN', 'SCHEME FEE', 'GBP 412.60'];
+  const FINDINGS = [[['OFF CONTRACT'], 'problem'], [['CHARGED', 'VARIANCE'], 'problem'], [['TX-001', 'OVERCHARGE'], 'problem'], [['FLAGGED'], 'problem'],
+    [['MID 1.1000', 'MATCH'], 'match'], [['FX-002', 'EXECUTED'], 'match'], [['MATCHED'], 'match']].map(([lines, tone]) => ({ lines, tone, longest: Math.max(...lines.map(l => l.length)) }));
+  const FLOW = [() => -6, r => (r % 2 ? 7 : -7), () => 5, r => -(3 + r * 1.6)];
+  const mod = (n, m) => ((n % m) + m) % m;
+  const position = (b, row, t) => row * 17 + b * 31 - (FLOW[b](row) * t) / 1000;
+  const lhash = (a, b, c) => { let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 974634521)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
+  const stream = seed => { let s = seed, text = ''; const next = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+    while (text.length < 640) text += `${next() < 0.55 ? TOKENS[Math.floor(next() * TOKENS.length)] : String(Math.floor(next() * 1e10)).padStart(10, '0')} `; return text; };
+  const STREAMS = [11, 23, 37, 51].map(stream);
+  const unit = sizePx / SW, scale = dpr * unit;
+  ctx.canvas.width = Math.round(sizePx * dpr); ctx.canvas.height = Math.round(sizePx * dpr);
+  const clips = LEDGER_BLADES.map(d => new Path2D(d));
+  const rowH = Math.max(2, sizePx / 15) / unit, font = `600 ${(rowH * 1.04).toFixed(2)}px ${family}`;
+  const rows = LEDGER_BOXES.map(([, top, , bottom]) => Math.ceil((bottom - top) / rowH));
+  const widest = Math.max(...LEDGER_BOXES.map(([l, , r]) => r - l));
+  let charW = 1, strips = [], labels = new Map(), builtFor = '';
+  function raster(text, fill) {
+    const strip = document.createElement('canvas'); strip.width = Math.ceil(text.length * charW * scale) + 2; strip.height = Math.ceil(rowH * scale) + 1;
+    const g = strip.getContext('2d'); g.setTransform(scale * CONDENSE, 0, 0, scale, 0, 0); g.font = font; g.textBaseline = 'middle'; g.fillStyle = fill; g.fillText(text, 0, rowH / 2);
+    return strip;
+  }
+  function build(col) {
+    const key = `${col.ink}|${col.label}`; if (key === builtFor) return; builtFor = key;
+    ctx.font = font; charW = (ctx.measureText('0'.repeat(40)).width / 40) * CONDENSE;
+    const extra = Math.ceil(widest / charW) + 2;
+    strips = STREAMS.map(s => raster(s + s.slice(0, extra), col.ink)); labels = new Map();
+  }
+  const label = (text, col) => { let s = labels.get(text); if (!s) { s = raster(text, col.label); labels.set(text, s); } return s; };
+  function block(text, tone, x, y, col) {
+    const w = text.length * charW; ctx.fillStyle = tone === 'problem' ? col.problem : col.match; ctx.fillRect(x, y, w + charW, rowH + 0.6);
+    ctx.drawImage(label(text, col), 0, 0, w * scale, rowH * scale, x + charW / 2, y, w, rowH);
+  }
+  return { draw(now, col) {
+    build(col);
+    ctx.setTransform(scale, 0, 0, scale, 0, OFF * scale); ctx.clearRect(0, -OFF, SW, SW); ctx.fillStyle = col.ink;
+    for (let b = 0; b < 4; b++) {
+      const [left, top, right] = LEDGER_BOXES[b], width = right - left, s = STREAMS[b];
+      ctx.save(); ctx.clip(clips[b]); ctx.globalAlpha = 0.2; ctx.fill(clips[b]); ctx.globalAlpha = 1;
+      for (let row = 0; row < rows[b]; row++) ctx.drawImage(strips[b], mod(position(b, row, now), s.length) * charW * scale, 0, width * scale, rowH * scale, left, top + row * rowH, width, rowH);
+      for (let slot = 0; slot < PER; slot++) {
+        const t = now + slot * (LIFE / PER) + b * 230, age = mod(t, LIFE), born = now - age, h = lhash(Math.floor(t / LIFE), b, slot);
+        const f = FINDINGS[(h >>> 16) % FINDINGS.length], firstRow = Math.max(0, Math.min(h % rows[b], rows[b] - f.lines.length));
+        const column = (h >>> 8) % Math.max(1, Math.floor(width / charW) - f.longest), x = left + (column + position(b, firstRow, born) - position(b, firstRow, now)) * charW;
+        ctx.globalAlpha = Math.min(1, age / 160, (LIFE - age) / 260);
+        f.lines.forEach((line, i) => block(line, f.tone, x, top + (firstRow + i) * rowH, col));
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    }
+  } };
+}
+let ledger = null;
+const LEDGER_COL = { ink: C.ink, problem: C.red, match: '#1f9d55', label: C.paper };
+// the walkthrough's curves (bluefyn-video/src/brand.ts and sting.tsx)
+const B_OUT = OM.bezier(0.16, 0.84, 0.24, 1), B_INOUT = OM.bezier(0.6, 0, 0.2, 1), B_IN = OM.bezier(0.42, 0, 1, 1), B_EOUT = OM.bezier(0, 0, 0.58, 1);
+const ivl = (t, t0, t1, v0, v1, f) => lerp(v0, v1, f(seg(t, t0, t1)));
+// the sting's transform for the push: zoom about S_PUSH, carrying it to the centre
+function stingPush(t) {
+  const u = seg(t, T.X0, T.SCENE), s = Math.exp(Math.log(160) * u * u), k = ease.cubicInOut(u);
+  return { s, qx: lerp(S_PUSH.x, 960, k), qy: lerp(S_PUSH.y, 540, k) };
+}
+
+// ─────────────────────────────── the hand: measured from the elements it touches ───────────────────────────────
+// Each target is read off the DOM at its own moment (camera at rest), so the hand lands where the button really is.
+const TARGETS = {};
+const TGT = [
+  ['tower', T.K[0], () => dTiles[SHAPES.indexOf('tower')].el], ['violet', T.K[1], () => dCols[COLORS.indexOf('violet')].el],
+  ['fin', T.K[2], () => dTiles[0].el], ['blue', T.K[3], () => dCols[0].el], ['create', T.CREATE, () => dCreate],
+  ['composer', T.CCLICK, () => composer, 0.35], ['pick', T.PICK, () => chipPick], ['review', T.REVIEW, () => reviewBtn], ['save', T.SAVE, () => saveBtn],
+  ['allow', T.ALLOW, () => allowBtn],
+];
+let HANDS = [];
+function buildHands() {
+  const P = k => TARGETS[k], off = (p, dx, dy) => ({ x: p.x + dx, y: p.y + dy });
+  const sendP = { x: GPR.x + GPR.w - 34 - 52, y: GPR.y + GPR.h / 2 };
+  HANDS = [
+    { t0: T.LOOK - 0.75, t1: T.SEND + 0.7, knots: [
+      { t: T.LOOK - 0.75, ...off(P('tower'), 380, 420) }, { t: T.K[0] - 0.1, ...P('tower') }, { t: T.K[0] + 0.08, ...P('tower') },
+      { t: T.K[1] - 0.1, ...P('violet') }, { t: T.K[1] + 0.06, ...P('violet') }, { t: T.K[2] - 0.1, ...P('fin') }, { t: T.K[2] + 0.06, ...P('fin') },
+      { t: T.K[3] - 0.1, ...P('blue') }, { t: T.K[3] + 0.12, ...P('blue') }, { t: T.CREATE - 0.32, ...off(P('create'), 40, 70) },
+      { t: T.CREATE - 0.08, ...P('create') }, { t: T.CREATE + 0.15, ...P('create') }, { t: T.CCLICK - 0.12, ...P('composer') }, { t: T.CCLICK + 0.2, ...P('composer') },
+      { t: T.GP1 + 0.2, ...off(sendP, 120, 260) }, { t: T.SEND - 0.6, ...off(sendP, 60, 150) }, { t: T.SEND - 0.08, ...sendP }, { t: T.SEND + 0.12, ...sendP },
+      { t: T.SEND + 0.7, ...off(sendP, 200, 400) }], clicks: [...T.K, T.CREATE, T.CCLICK, T.SEND] },
+    { t0: T.PICK - 0.7, t1: T.SAVE + 0.65, knots: [
+      { t: T.PICK - 0.7, ...off(P('pick'), 340, 300) }, { t: T.PICK - 0.08, ...P('pick') }, { t: T.PICK + 0.18, ...P('pick') },
+      { t: T.PICK + 0.9, ...off(P('pick'), 520, 220) }, { t: T.REVIEW - 0.6, ...off(P('review'), 200, 180) }, { t: T.REVIEW - 0.08, ...P('review') },
+      { t: T.REVIEW + 0.2, ...P('review') }, { t: T.SAVE - 0.55, ...off(P('save'), -60, -120) }, { t: T.SAVE - 0.08, ...P('save') }, { t: T.SAVE + 0.18, ...P('save') },
+      { t: T.SAVE + 0.65, ...off(P('save'), 200, 300) }], clicks: [T.PICK, T.REVIEW, T.SAVE] },
+    { t0: T.GOES - 0.3, t1: T.ALLOW + 1.0, knots: [
+      { t: T.GOES - 0.3, ...off(P('allow'), 420, 330) }, { t: T.ALLOW - 0.5, ...off(P('allow'), 90, 70) }, { t: T.ALLOW - 0.08, ...P('allow') },
+      { t: T.ALLOW + 0.25, ...P('allow') }, { t: T.ALLOW + 1.0, ...off(P('allow'), 300, 360) }], clicks: [T.ALLOW] },
+  ];
+}
+function handAt(t) {
+  const h = HANDS.find(h => t >= h.t0 && t < h.t1);
+  if (!h) return null;
+  const c = OM.cursor(t, h.knots, h.clicks);
+  return { x: c.x, y: c.y, s: c.s, op: sstep(h.t0, h.t0 + 0.2, t) * (1 - sstep(h.t1 - 0.2, h.t1, t)) };
+}
+
+// ─────────────────────────────── the camera: still, except where a beat needs a closer look ───────────────────────────────
+// Soft S-curves (the references' t80 ≈ 0.6), no drift and no shake. Keys aim at measured rects.
+let CAMK = [{ t: 0, x: 960, y: 540, zoom: 1 }];
+let MEASURING = false;
+const camAt = t => (MEASURING ? { x: 960, y: 540, zoom: 1, rot: 0 } : OM.camera(t, CAMK, { curve: ease.cubicInOut }));
+function buildCamera() {
+  const R = k => TARGETS[k], at2 = (t, r, zoom, dx = 0, dy = 0) => ({ t, x: r.cx + dx, y: r.cy + dy, zoom });
+  // a key that frames a measured rect with a margin, never closer than `maxZ`
+  const fit = (t, r, maxZ = 1.55, pad = 0.82, dy = 0) => ({ t, x: r.cx, y: r.cy + dy, zoom: Math.min(maxZ, pad * Math.min(1920 / r.w, 1080 / r.h)) });
+  const home = t => ({ t, x: 960, y: 540, zoom: 1 });
+  const hold = (t, k) => Object.assign({}, k, { t });
+  const q1 = fit(T.R1 + 0.85, R('q1'), 1.5), q2 = fit(T.UB2 + 0.75, R('q2'), 1.45), q3 = fit(T.R3 + 0.8, R('q3'), 1.45), q4 = fit(T.REVIEW + 0.85, R('q4'), 1.35);
+  const q5 = fit(T.SK0 + 0.5, R('q5'), 1.35), q6 = fit(T.M2 + 0.7, R('q6'), 1.3);
+  const r1 = fit(T.BACK5 + 1.0, R('run1'), 1.45), s1 = { t: T.SLK + 0.8, x: 1000, y: 520, zoom: 1.0 };
+  const sk = at2(T.S6 + 0.75, SLKR, 1.16, 0, -10);
+  const i1 = fit(T.ISSUING + 0.1, R('rs2'), 1.5), ap = fit(T.APPR + 0.95, R('appr'), 1.55), dm = fit(T.DM + 0.8, R('apprDm'), 1.25);
+  const v1 = fit(T.S8 + 0.85, R('run2top'), 1.5), v2 = fit(T.F3 + 0.5, R('run2bot'), 1.5);
+  const dz = { t: T.D1 + 0.9, x: 960, y: 548, zoom: 1.14 };
+  CAMK = [home(0), home(T.D1), dz, hold(T.C0, dz), home(T.C1 - 0.05), home(T.GPO1 + 0.1), q1, hold(T.UB2 - 0.05, q1), q2, hold(T.R3 - 0.05, q2), q3, hold(T.REVIEW + 0.05, q3), q4,
+    hold(T.SK0 - 0.35, q4), q5, hold(T.M2 - 0.1, q5), q6, hold(T.OWN0, q6), home(T.OWN0 + 0.8), home(T.BACK5 + 0.2), r1,
+    hold(T.SLK - 0.05, r1), s1, hold(T.S6, s1), sk, hold(T.S7, sk), home(T.S7 + 0.75), hold(T.ISSUING - 0.7, home(0)), i1,
+    hold(T.APPR + 0.1, i1), ap, hold(T.DM - 0.05, ap), dm, hold(T.S8, dm), v1, hold(T.F3 - 0.35, v1), v2, hold(T.S9, v2), home(T.S9 + 0.8)];
+  CAMK.forEach((k, i) => { if (i && k.t <= CAMK[i - 1].t) k.t = CAMK[i - 1].t + 0.01; });
+}
+const SLKR = { cx: SLK.x + SLK.w / 2, cy: SLK.y + SLK.h / 2 };
+
+// ─────────────────────────────── ground: paper, a field per bot, the night for the pause ───────────────────────────────
+const gc = $('ground'), g = gc.getContext('2d');
+gc.width = 1920 * DPR; gc.height = 1080 * DPR;
+let FIELD = null;
+function buildField() {
+  const fs = 15, rh = 25, cols = 112, rows = 40, sc = 2, r = OM.rng(19), font = `400 ${fs}px ${LOOK.type.mono.stack}`;
+  const TOK = ['tx-001', 'ct-001:4.2', 'fee usd 28.00', 'rate 35 bps', 'inv 2214', 'payout', 'usd 7.00', 'fx 1.0842', 'var +0.30%', 'batch 1284', 'gbp 412.60', 'clause 4.2'];
+  const m = document.createElement('canvas').getContext('2d'); m.font = font;
+  const Wd = Math.round(cols * m.measureText('0').width), H = rows * rh;
+  const lines = Array.from({ length: rows }, () => { let s = ''; while (s.length < cols) s += `${r() < 0.2 ? TOK[Math.floor(r() * TOK.length)] : String(Math.floor(r() * 1e10)).padStart(10, '0')} `; return s.slice(0, cols); });
+  const cv = document.createElement('canvas'); cv.width = Wd * sc; cv.height = H * sc;
+  const x = cv.getContext('2d'); x.scale(sc, sc); x.font = font; x.textBaseline = 'middle'; x.fillStyle = '#ebebeb';
+  lines.forEach((s, j) => x.fillText(s, 0, j * rh + rh / 2));
+  const p = g.createPattern(cv, 'repeat'); p.setTransform(new DOMMatrix().scale(1 / sc));
+  FIELD = p;
+}
+const fieldMix = t => {
+  const frost = win(t, T.OWN0, T.S6 + 0.3, 0.6, 0.5), lilac = win(t, T.S6, T.S7 + 0.4, 0.5, 0.5);
+  return mixHex(mixHex(C.paper, C.frost, frost), C.lilac, lilac);
+};
+const nightK = t => (t < T.STOP || t > T.UNDIM + 1.4 ? 0 : sstep(T.STOP, T.STOP + 0.55, t));
+function ground(t, M) {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.fillStyle = fieldMix(t); g.fillRect(0, 0, 1920, 1080);
+  const nk = nightK(t);
+  if (nk > 0) {
+    g.globalAlpha = nk; g.fillStyle = C.night; g.fillRect(0, 0, 1920, 1080);
+    if (FIELD) { g.globalAlpha = nk * 0.07; g.fillStyle = FIELD; g.fillRect(0, 0, 1920, 1080); }
+    g.globalAlpha = 1;
+    // the yes: paper ripples out from the button
+    if (t > T.UNDIM && TARGETS.allow) {
+      const p = OM.project(M, TARGETS.allow.x, TARGETS.allow.y), r = 2600 * ease.expoOut(seg(t, T.UNDIM, T.UNDIM + 1.3));
+      g.fillStyle = C.paper; g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI * 2); g.fill();
+    }
+  }
+}
+// fixed grain over everything, so the paper reads as paper and the night doesn't band
+// ── from film/comp.html, lines 877–884 ──
+// fixed grain over everything, so the dark gradient doesn't band and the paper reads as paper; fixed, so holds stay still
+(function grain() {
+  const gr = $('grain'); gr.width = 1920 * DPR; gr.height = 1080 * DPR;
+  const x = gr.getContext('2d'), tile = document.createElement('canvas'); tile.width = tile.height = 256;
+  const tx = tile.getContext('2d'), img = tx.createImageData(256, 256), r = OM.rng(7);
+  for (let i = 0; i < 256 * 256; i++) { const v = r() < 0.5 ? 0 : 255; img.data.set([v, v, v, Math.floor(r() * 8)], i * 4); }
+  tx.putImageData(img, 0, 0); x.fillStyle = x.createPattern(tile, 'repeat'); x.fillRect(0, 0, gr.width, gr.height);
+})();
+
+// ─────────────────────────────── seek: every style for time t ───────────────────────────────
+// ── from film/comp.html, lines 887–894 ──
+const hashc = (i, f) => { let h = (i * 374761393 + f * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function scrambled(s, t, t0, t1) {
+  if (t < t0 || t >= t1) return s;
+  const f = Math.floor(t * 30), back = seg(t, t1 - 0.35, t1);
+  return [...s].map((ch, i) => (ch === ' ' || i / s.length < back) ? ch : '0123456789abcdef'[Math.floor(hashc(i, f) * 16)]).join('');
+}
+function setText(e, s) { if (e._s !== s) { e.textContent = s; e._s = s; } }
+function popOp(t, t0, opts) { const p = OM.popIn(t, t0, opts); return t < t0 ? { op: 0, s: p.s, dy: p.dy } : p; }
+// the blue blade's flight: out of the symbol to the title, into the dialog, the chat; then the frost field and back into the run
+function heroRect(t) {
+  const symR = bladeRect(0);
+  if (t < T.SPLIT) return symR;
+  const kT = ease.expoInOut(seg(t, T.SPLIT, T.SPLIT + 1.0)), tm = titleMarkRect();
+  if (t < T.D0) return lerpRect(symR, tm, kT);
+  if (t < T.C0 - 0.05) return lerpRect(tm, DMARK, ease.expoInOut(seg(t, T.D0, T.D1)));
+  if (t < T.OWN0 - 0.05) return lerpRect(DMARK, TARGETS.greet || DMARK, ease.expoInOut(seg(t, T.C0, T.C1)));
+  const big = { x: 520, y: 400, w: 210, h: 210 };
+  if (t < T.BACK5) return lerpRect(TARGETS.railFin || big, big, ease.expoInOut(seg(t, T.OWN0, T.OWN0 + 0.85)));
+  return lerpRect(big, TARGETS.runAv1 || big, ease.expoInOut(seg(t, T.BACK5, T.BACK5 + 0.7)));
+}
+let TITLE_W = 560;
+const titleMarkRect = () => { const tot = TMARK + 32 + TITLE_W; return { x: 960 - tot / 2, y: TITLE.y - TMARK / 2 - 6, w: TMARK, h: TMARK }; };
+function dialogLook(t) { return lookAt(t); }
+const ghost = el(world, 'a', '', { background: '#fff', borderRadius: '22px', boxShadow: '0 50px 110px -45px rgba(28,25,25,.30),0 0 0 1px rgba(28,25,25,.07)' });
+world.insertBefore(ghost, world.firstChild);
+const dimmable = () => [rail, hdr, cmpw, ...th2.items.filter(it => it !== appr).map(it => it.slot)];
+
+function seek(t) {
+  const cam = camAt(t), M = OM.view(cam);
+  world.style.transform = `matrix(${M.map(v => v.toFixed(5)).join(',')})`;
+  ground(t, M);
+
+  // ── 0 · the symbol builds blade by blade; the top-left blade turns blue and lifts off; "Bluefyn Bots" ──
+  { const r = heroRect(t), heroOn = t < T.D1 || (t >= T.C0 - 0.05 && t < T.C1) || (t >= T.OWN0 - 0.05 && t < T.BACK5 + 0.7);
+    const e = popOp(t, T.SYM, { rise: 26, s0: 0.72, ds: 0.28 }), pr = OM.press(t, T.BLUE, { depth: -0.12, decay: 8, omega: 22 });
+    const k = (t < T.SPLIT ? e.s : 1) * pr.s, s = (r.w / hero.size) * k, cx = r.x + r.w / 2, cy = r.y + r.h / 2 + (t < T.SPLIT ? e.dy : 0);
+    hero.el.style.transform = `translate(${(cx - (hero.size * s) / 2).toFixed(2)}px,${(cy - (hero.size * s) / 2).toFixed(2)}px) scale(${s.toFixed(4)})`;
+    vis(hero.el, heroOn ? (t < T.SPLIT ? e.op : 1) : 0); }
+  { const w = OM.wordRise(t, T.TITLE, { dist: 30 }), tm = titleMarkRect(), x = tm.x + TMARK + 32;
+    const out = OM.liftOut(t, T.D0 - 0.05, { dur: 0.35, dist: 40 });
+    title.style.transform = `translate(${x.toFixed(1)}px,${(TITLE.y - TITLE.fs * 0.55 + w.y + out.dy).toFixed(1)}px)`;
+    vis(title, t < T.TITLE ? 0 : w.op * out.op); }
+  CAST.forEach((c, i) => {
+    const kOut = ease.expoIn(seg(t, T.D0 - 0.08, T.D0 + 0.4)), home = { x: c.x, y: c.y, w: c.size, h: c.size };
+    let r = home, k = 1, dy = 0, op = 1;
+    if (c.blade != null) {
+      // a blade of the symbol: built in with the others, flown out to its place, then it becomes its bot
+      const e = popOp(t, T.SYM + c.blade * 0.09, { rise: 26, s0: 0.72, ds: 0.28 }), kf = ease.expoInOut(seg(t, T.SPLIT + 0.05 * c.blade, T.SPLIT + 0.85 + 0.05 * c.blade));
+      r = lerpRect(bladeRect(c.blade), home, kf); k = (kf > 0 ? 1 : e.s) * OM.press(t, c.tc, { depth: -0.16, decay: 8, omega: 22 }).s; dy = kf > 0 ? 0 : e.dy; op = kf > 0 ? 1 : e.op;
+    } else {
+      const p = popOp(t, c.tc, { rise: 40, s0: 0.6, ds: 0.4 }); k = p.s; dy = p.dy; op = p.op;
+    }
+    const cx = lerp(r.x + r.w / 2, 960, kOut), cy = lerp(r.y + r.h / 2 + dy, 540, kOut), sc = (r.w / c.size) * k * (1 - 0.7 * kOut);
+    c.m.el.style.transform = `translate(${(cx - (c.size * sc) / 2).toFixed(1)}px,${(cy - (c.size * sc) / 2).toFixed(1)}px) scale(${sc.toFixed(4)})`;
+    vis(c.m.el, op * (1 - kOut));
+  });
+  CAST.forEach((c, i) => {
+    const p = popOp(t, T.SINGLE - 0.1 + i * 0.09, { rise: 14 }), kOut = ease.expoIn(seg(t, T.D0 - 0.1, T.D0 + 0.3)), w = c.job.offsetWidth;
+    c.job.style.transform = `translate(${(c.x + c.size / 2 - w / 2).toFixed(1)}px,${(c.y + c.size + 14 + p.dy).toFixed(1)}px)`; vis(c.job, p.op * (1 - kOut));
+  });
+  [[chip1, T.CHIP1, -1], [chip2, T.CHIP2, 1]].forEach(([e, t0, side]) => {
+    const p = popOp(t, t0, { rise: 24 }), out = OM.liftOut(t, T.D0 - 0.1, { dur: 0.3, dist: 30 });
+    const w = e.offsetWidth, x = side < 0 ? 960 - 14 - w : 960 + 14;
+    e.style.transform = `translate(${x.toFixed(1)}px,${(TITLE.y + 112 + p.dy + out.dy).toFixed(1)}px) scale(${p.s.toFixed(4)})`; vis(e, p.op * out.op);
+  });
+
+  // ── 2 · the dialog grows out of the fin, then becomes the chat window ──
+  { const g1 = OM.morphRect(t, T.D0, T.D1, { ...titleMarkRect(), r: 66 }, { ...D, r: 22 }, { curve: ease.expoInOut });
+    const g2 = OM.morphRect(t, T.C0, T.C1, { ...D, r: 22 }, { ...CW, r: 22 }, { curve: ease.expoInOut });
+    const on1 = t >= T.D0 && t < T.D1 + 0.05, on2 = t >= T.C0 && t < T.C1 + 0.05, gr = on1 ? g1 : g2;
+    vis(ghost, on1 || on2 ? 1 : 0);
+    if (on1 || on2) { place(ghost, gr); ghost.style.borderRadius = `${gr.r.toFixed(1)}px`; }
+    const kd1 = seg(t, T.D0, T.D1), kd2 = seg(t, T.C0, T.C1);
+    if (on1) { dlg.style.transform = onto(D, g1); vis(dlg, sstep(0.45, 0.95, kd1)); }
+    else if (t < T.C0) { dlg.style.transform = ''; vis(dlg, t >= T.D1 ? 1 : 0); }
+    else { dlg.style.transform = onto(D, g2); vis(dlg, 1 - sstep(0, 0.4, kd2)); }
+    // the window's own transform: grown from the dialog, stepping back while the bot works alone, receding for the blueprints
+    const back = ease.expoInOut(seg(t, T.OWN0, T.OWN0 + 0.6)) * (1 - ease.expoInOut(seg(t, T.BACK5, T.BACK5 + 0.65)));
+    const rec = ease.expoInOut(seg(t, T.S9, T.S9 + 0.7));
+    if (t < T.C1) { cw.style.transform = t >= T.C0 ? onto(CW, g2) : ''; vis(cw, t >= T.C0 ? sstep(0.5, 0.95, kd2) : 0); }
+    else {
+      const s = 1 - 0.1 * back - 0.08 * rec;
+      cw.style.transformOrigin = '50% 50%'; cw.style.transform = `translateY(${(60 * back + 40 * rec).toFixed(1)}px) scale(${s.toFixed(4)})`;
+      vis(cw, (1 - back) * (1 - rec));
+    }
+    if (t >= T.C1) cw.style.transformOrigin = '50% 50%'; else cw.style.transformOrigin = '0 0';
+  }
+  // the name, typed; the picks; "It starts read only." marked in blue
+  { const n = OM.typeOn(t, T.TN, 'Recon Watch', { cps: 22 });
+    dName.innerHTML = n.n ? `${n.str}<span style="display:inline-block;width:2px;height:24px;background:${C.ink};margin-left:2px;opacity:${n.caret && t < T.CREATE ? 1 : 0}"></span>` : `<span style="color:${C.faint}">Name your bot</span>`;
+    const lk = lookAt(t), pop = LOOKS.filter(l => t >= l.t).length > 1 ? OM.press(t, lk.t, { depth: -0.1, decay: 8, omega: 24 }) : { s: 1 };
+    dMark.el.style.transform = `scale(${pop.s.toFixed(4)})`; dMark.el.style.transformOrigin = '50% 50%';
+    const ti = SHAPES.indexOf(lk.shape), ci = COLORS.indexOf(lk.color);
+    shapeRing.style.transform = `translate(${(102.5 + (ti % 5) * TILE_DX - 4).toFixed(1)}px,${(412 + Math.floor(ti / 5) * TILE_DY - 4).toFixed(1)}px)`;
+    colRing.style.transform = `translate(${(155 + (ci % 5) * COL_DX - 4).toFixed(1)}px,${(646 + Math.floor(ci / 5) * COL_DY - 4).toFixed(1)}px)`;
+    const kh = ease.expoOut(seg(t, T.RO, T.RO + 0.45)) * (1 - sstep(T.CREATE + 0.1, T.CREATE + 0.4, t));
+    roHl.style.transform = `scaleX(${kh.toFixed(4)})`; roHl.style.right = '-6px'; roText.style.color = mix(C.mute, '#ffffff', kh);
+    dCreate.style.transform = `scale(${OM.press(t, T.CREATE).s.toFixed(4)})`; }
+  vis(dMark.el, t >= T.D1 && t < T.C0 ? 1 : 0);
+
+  // ── 3 · the chat: rail, header, threads, composer, panel ──
+  { const toInv = ease.expoInOut(seg(t, T.S7, T.S7 + 0.45));
+    railRing.style.top = px((88 + toInv * 63).toFixed(1));
+    vis(hName[0], 1 - sstep(T.S7, T.S7 + 0.25, t)); vis(hName[1], sstep(T.S7 + 0.2, T.S7 + 0.45, t));
+    vis(th1.root, 1 - sstep(T.S7, T.S7 + 0.25, t)); vis(th2.root, sstep(T.S7 + 0.2, T.S7 + 0.45, t));
+    // the composer: its placeholder, the click that focuses it, the rule typed, a message for the second bot
+    const sk = OM.typeOn(t, T.SK0, RULE, { cps: 62 }), caretOn = (t > T.CCLICK && t < T.GP0) || (t > T.SK0 - 0.2 && t < T.SKSEND);
+    let s = `<span class="ph">${t < T.S7 + 0.2 ? 'Tell it the job' : 'Message Invoice Operations'}</span>`;
+    if (t >= T.R1 && t < T.S7 + 0.2) s = '<span class="ph">Message Recon Watch</span>';
+    if (t >= T.SK0 && t < T.SKSEND) s = `${sk.str.length > 64 ? sk.str.slice(-64) : sk.str}`;
+    ctext.innerHTML = s + (caretOn ? `<span style="display:inline-block;width:2px;height:22px;background:${C.ink};vertical-align:-4px;margin-left:1px;opacity:${Math.floor(t * 2.4) % 2 === 0 || sk.n > 0 ? 1 : 0}"></span>` : '');
+    // the panel opens from the routine card, closes for the second bot
+    const pw = 450 * ease.expoOut(seg(t, T.PANEL, T.PANEL + 0.6)) * (1 - ease.expoInOut(seg(t, T.S7, T.S7 + 0.5)));
+    panel.style.width = px(pw.toFixed(1)); panel.style.borderLeftWidth = pw > 1 ? '1px' : '0';
+    const ks = ease.expoInOut(seg(t, T.SAVE + 0.06, T.SAVE + 0.5)), sat = ease.expoOut(seg(t, T.SKTAB, T.SKTAB + 0.4));
+    vis(form, 1 - ks); form.style.transform = `scale(${(1 - 0.04 * ks).toFixed(4)})`; form.style.display = ks >= 1 ? 'none' : '';
+    const pr = OM.popIn(t, T.SAVE + 0.2); vis(routRow, t < T.SAVE + 0.2 ? 0 : pr.op); routRow.style.transform = `translateY(${(t < T.SAVE + 0.2 ? 30 : pr.dy).toFixed(1)}px)`;
+    saveBtn.style.transform = `scale(${OM.press(t, T.SAVE).s.toFixed(4)})`; reviewBtn.style.transform = `scale(${OM.press(t, T.REVIEW).s.toFixed(4)})`;
+    chipPick.style.transform = `scale(${OM.press(t, T.PICK).s.toFixed(4)})`; chipPick.style.background = t > T.PICK ? '#f0efef' : '#fff';
+    vis(pRout, 1 - sat); pRout.style.transform = `translateX(${(-30 * sat).toFixed(1)}px)`;
+    vis(pSkills, sat); pSkills.style.transform = `translateX(${(30 * (1 - sat)).toFixed(1)}px)`;
+    const sc = t < T.SKFLY + 0.45 ? 0 : 1; vis(skillCard, sc);
+    const tabX = [22, 22 + 54 + 26, 22 + 54 + 26 + 50 + 26], tabW = [46, 50, 62];
+    tabLine.style.left = px(lerp(tabX[0], tabX[1], sat).toFixed(1)); tabLine.style.width = px(lerp(tabW[0], tabW[1], sat).toFixed(1));
+    [...ptabs.children].forEach((c, i) => { if (c.tagName === 'SPAN') c.style.color = i === (sat > 0.5 ? 1 : 0) ? C.ink : C.faint; });
+  }
+  th1.update(t); th2.update(t);
+  // replies stream in word by word
+  [[r1, 0.55], [r2, 0.75], [r3, 0.6], [r4, 0.6]].forEach(([it, d]) => it.body && streamWords(it.body, t, it.t0 + 0.1, d));
+  // the morning run: its steps tick in, fold to a summary, then the result streams
+  { const folded = sstep(T.SUM1 - 0.05, T.SUM1 + 0.35, t);
+    act1.R.forEach(r => { const k = ease.expoOut(seg(t, r.t, r.t + 0.35)) * (1 - folded); r.s.style.height = px((34 * k).toFixed(1)); vis(r.row, k);
+      const done = t > r.t + 0.42; r.icn.innerHTML = done ? ic('check', 17, `color:${C.ink}`) : ic('spin', 16, `transform:rotate(${(t * 360) % 360}deg)`); });
+    act1.list.style.marginTop = px((6 * (1 - folded)).toFixed(1));
+    const working = t < T.SUM1;
+    act1.hIcon.innerHTML = working ? ic('spin', 16, `transform:rotate(${(t * 360) % 360}deg);color:${C.blue}`) : ic('check', 16, `color:${C.mute}`);
+    setText(act1.hText, working ? 'Working…' : '3 steps · 14s');
+    vis(res1, sstep(T.RES1, T.RES1 + 0.1, t)); res1.style.height = t < T.RES1 ? '0px' : ''; streamWords(res1, t, T.RES1, 0.7); }
+  // the invoice run: the issue step, its blue mark, the stop, the question, the yes
+  { const stopped = t >= T.STOP && t < T.UNDIM, after = t >= T.UNDIM;
+    const fold = sstep(T.FOLD8 - 0.05, T.FOLD8 + 0.35, t) * (1 - sstep(T.F2, T.F2 + 0.3, t));
+    act2.R.forEach((r, i) => {
+      const t0 = r.t < 0 ? -1 : r.t, kin = r.t < 0 ? 1 : ease.expoOut(seg(t, t0, t0 + 0.35));
+      const reopen = t > T.F2 ? ease.expoOut(seg(t, T.F2 + i * 0.1, T.F2 + i * 0.1 + 0.4)) : 1, k = kin * (1 - fold) * (t > T.F2 ? reopen : 1);
+      r.s.style.height = px((34 * k).toFixed(1)); vis(r.row, k);
+      let icon = ic('check', 17, `color:${C.ink}`), det = r.detail || '';
+      if (i === 2) {
+        if (t < T.STOP) { icon = ic('spin', 16, `transform:rotate(${(t * 360) % 360}deg)`); det = 'Running'; }
+        else if (t < T.DONE9 + 0.2) { icon = ic('pause', 16, `color:${C.warn}`); det = 'Waiting for a yes'; }
+        else det = '0.9s';
+      }
+      if (r.note) icon = ic(i === 4 ? 'check' : 'clock', 16, `color:${C.mute}`);
+      r.icn.innerHTML = icon; setText(r.det, det);
+    });
+    const hl = act2.R[2], kh = ease.expoOut(seg(t, T.ISSUING, T.ISSUING + 0.4)) * (1 - sstep(T.STOP + 0.6, T.STOP + 1.0, t));
+    vis(hl.hl, kh > 0 ? 1 : 0); hl.hl.style.transform = `scaleX(${kh.toFixed(4)})`; hl.hl.style.right = '-6px'; hl.lt.style.color = mix(C.ink2, '#ffffff', kh);
+    act2.hIcon.innerHTML = t < T.STOP ? ic('spin', 16, `transform:rotate(${(t * 360) % 360}deg);color:${C.blue}`) : stopped ? ic('pause', 16, `color:${C.warn}`) : ic('check', 16, `color:${C.mute}`);
+    setText(act2.hText, t < T.STOP ? 'Working…' : stopped || t < T.DONE9 + 0.3 ? 'Waiting for a yes' : '5 steps · 41s');
+    allowBtn.style.transform = `scale(${OM.press(t, T.ALLOW).s.toFixed(4)})`;
+    const done = sstep(T.ALLOW + 0.08, T.ALLOW + 0.3, t);
+    [...apprFoot.children].forEach(c => { if (c !== apprDone) vis(c, 1 - done); }); vis(apprDone, done);
+    [...sdmBtns.children].forEach(c => vis(c, 1 - sstep(T.UNDIM, T.UNDIM + 0.2, t))); vis(sdmDone, sstep(T.UNDIM + 0.1, T.UNDIM + 0.35, t));
+    streamWords(res2, t, T.DONE9 + 0.45, 0.6);
+    // the night: everything but the question dims; the paper ripples back on the yes
+    const nk = nightK(t) * (1 - ease.expoOut(seg(t, T.UNDIM, T.UNDIM + 0.9)));
+    cw.style.backgroundColor = mix('#ffffff', C.nightUi, nk);
+    const f = nk > 0.001 ? `brightness(${(1 - 0.78 * nk).toFixed(3)})` : '';
+    dimmable().forEach(e => { if (e._f !== f) { e.style.filter = f; e._f = f; } });
+    if (apprCard) apprCard.style.boxShadow = nk > 0.01 ? `0 0 0 1px #e3e1e1, 0 30px 90px -20px rgba(145,207,255,${(0.35 * nk).toFixed(3)})` : '0 0 0 1px #e3e1e1';
+  }
+  // the run, told: what started it, its steps, its result, marked in turn
+  { const fo = (t0, t1) => sstep(t0, t0 + 0.25, t) * (1 - sstep(t1 - 0.25, t1, t));
+    [[runMarker2, T.F1, T.F2 - 0.05], [act2.a, T.F2, T.F3 - 0.05], [res2, T.F3, T.S9 + 0.1]].forEach(([e, a, b]) => {
+      let f = e._focus; if (!f) { f = e._focus = el(e, 'focus'); }
+      const k = fo(a, b); vis(f, k); f.style.transform = `scale(${(1.04 - 0.04 * ease.expoOut(seg(t, a, a + 0.4))).toFixed(4)})`;
+    }); }
+
+  // ── 3′ · the giant pill: the composer grows to the frame, the job is typed, it shrinks back into the bubble ──
+  { const cr = TARGETS.composerR || { x: 515, y: 870, w: 960, h: 66 };
+    const kin = ease.expoInOut(seg(t, T.GP0, T.GP1)), kout = ease.expoInOut(seg(t, T.GPO0, T.GPO1));
+    const r = kout > 0 ? lerpRect(GPR, cr, kout) : lerpRect(cr, GPR, kin), on = t >= T.GP0 && t < T.GPO1;
+    vis(gp, on ? 1 : 0); place(gp, r);
+    gpIn.style.transformOrigin = '0 0'; gpIn.style.transform = onto(GPR, r); vis(gpIn, on ? sstep(0.4, 0.9, kin) * (1 - sstep(0, 0.45, kout)) : 0);
+    const n = OM.typeOn(t, T.TYPE0, PROMPT, { cps: CPS }), w = textW(n.str);
+    const shift = Math.min(0, GP_TEXTW.w - 30 - w);
+    setText(gpText, n.str); gpText.style.transform = `translateX(${shift.toFixed(1)}px)`;
+    gpCaret.style.transform = `translateX(${(shift + w + 4).toFixed(1)}px)`; vis(gpCaret, t < T.SEND && n.caret ? 1 : 0);
+    gpSend.style.transform = `scale(${OM.press(t, T.SEND).s.toFixed(4)})`; }
+
+  // ── 3″ · the skill: the marker flies into the panel and becomes the rule ──
+  { const on = t >= T.SKFLY && t < T.SKFLY + 0.5, A = TARGETS.m2 || rc(0, 0, 10, 10), B = TARGETS.skill || A;
+    const k = ease.expoInOut(seg(t, T.SKFLY, T.SKFLY + 0.5)), r = lerpRect(A, B, k);
+    vis(skFly, on ? 1 - sstep(0.75, 1, k) : 0);
+    skFly.style.transform = `translate(${r.x.toFixed(1)}px,${(r.y - 60 * Math.sin(Math.PI * k)).toFixed(1)}px) scale(${lerp(1, 1.2, Math.sin(Math.PI * k)).toFixed(3)})`;
+    vis(m2el, t < T.SKFLY ? 1 : 0.0 + 0.6 * sstep(T.SKFLY + 0.4, T.SKFLY + 0.7, t)); }
+
+  // ── 5 · on its own: the clock rolls to 08:30 beside the fin; it folds into the run's marker ──
+  { const kin = sstep(T.CLK - 0.1, T.CLK + 0.15, t), back = ease.expoInOut(seg(t, T.BACK5, T.BACK5 + 0.7));
+    const A = { x: 790, y: 410, w: 600, h: 190 }, B = TARGETS.marker1 || A, r = lerpRect(A, B, back), s = lerp(1, B.h / A.h * 1.0, back);
+    clock.style.transform = `translate(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+    vis(clock, kin * (1 - sstep(0.55, 0.95, back)));
+    CLOCK_DIGITS.forEach(dg => { if (dg.d < 0) return; const k = ease.expoOut(seg(t, T.CLK + dg.i * 0.08, T.CLK + dg.i * 0.08 + 0.75)); dg.strip.style.transform = `translateY(${(-190 * dg.d * k).toFixed(1)}px)`; });
+    const cap = OM.wordRise(t, T.CLK + 0.35); clockCap.style.transform = `translate(800px,${(360 + cap.y).toFixed(1)}px)`; vis(clockCap, t < T.CLK + 0.35 ? 0 : cap.op * (1 - sstep(T.BACK5 - 0.1, T.BACK5 + 0.2, t))); }
+  vis(runAv1, t >= T.BACK5 + 0.68 ? 1 : 0);
+
+  // ── 5′–7 · Slack: the result posted; #deals; the card leaves for the pause ──
+  { const kin = ease.expoOut(seg(t, T.SLK, T.SLK + 0.75)), kout = ease.expoInOut(seg(t, T.S7, T.S7 + 0.5));
+    slk.style.transform = `translateX(${((1 - kin) * 980 + kout * 1000).toFixed(1)}px)`; vis(slk, t >= T.SLK && t < T.S7 + 0.5 ? 1 : 0);
+    const ch = sstep(T.CH6, T.CH6 + 0.3, t);
+    vis(sHead[0], 1 - ch); vis(sHead[1], ch); vis(sBody1, 1 - ch); vis(sBody2, ch); vis(sComposeT[0], 1 - ch); vis(sComposeT[1], ch);
+    const pm = OM.popIn(t, T.SMSG, { rise: 20 }); vis(sRecon, t < T.SMSG ? 0 : pm.op); sRecon.style.transform = `translateY(${(t < T.SMSG ? 20 : pm.dy).toFixed(1)}px)`;
+    const ph = OM.popIn(t, T.HUMAN, { rise: 20 }); vis(sHuman, t < T.HUMAN ? 0 : ph.op); sHuman.style.transform = `translateY(${(t < T.HUMAN ? 20 : ph.dy).toFixed(1)}px)`;
+    vis(sHuman.querySelector('.sreps'), t > T.DEAL ? 1 : 0);
+    const pd = OM.popIn(t, T.DEAL, { rise: 20 }); vis(sThread, t < T.DEAL ? 0 : pd.op); sThread.style.transform = `translateY(${(t < T.DEAL ? 20 : pd.dy).toFixed(1)}px)`;
+    // the result, carried from the chat to the channel
+    const kp = ease.expoInOut(seg(t, T.PKT, T.SMSG + 0.05)), A = TARGETS.res1 || rc(600, 600, 560, 80), B = TARGETS.sRecon || rc(1100, 400, 560, 80);
+    const r = lerpRect(A, B, kp); place(pkt, { x: r.x, y: r.y - 70 * Math.sin(Math.PI * kp), w: 560, h: 80 });
+    vis(pkt, t >= T.PKT && t < T.SMSG + 0.1 ? 1 - sstep(T.SMSG - 0.05, T.SMSG + 0.1, t) : 0);
+    // the question in Slack
+    const kd = ease.expoOut(seg(t, T.DM, T.DM + 0.7)), kdo = ease.expoInOut(seg(t, T.S8 - 0.1, T.S8 + 0.4));
+    sdm.style.transform = `translateX(${((1 - kd) * 760 + kdo * 800).toFixed(1)}px)`; vis(sdm, t >= T.DM && t < T.S8 + 0.4 ? 1 : 0); }
+
+  // ── 9 · the blueprints: a poster tile on each word; the tower flies in from the run ──
+  { const tt = OM.wordRise(t, T.BT, { dist: 34 }), out = OM.liftOut(t, T.CLOSE, { dur: 0.35, dist: 50 });
+    btTitle.style.transform = `translate(${(960 - btTitle.offsetWidth / 2).toFixed(1)}px,${(190 + tt.y + out.dy).toFixed(1)}px)`; vis(btTitle, t < T.BT ? 0 : tt.op * out.op);
+    BLUE.forEach((b, i) => {
+      const p = popOp(t, T.TL[i], { rise: 60, s0: 0.92, ds: 0.08 }), fold = ease.expoInOut(seg(t, T.CLOSE + i * 0.04, T.CLOSE + 0.45 + i * 0.04));
+      b.card.style.transformOrigin = '50% 50%';
+      b.card.style.transform = `translateY(${(p.dy + 40 * fold).toFixed(1)}px) scale(${(p.s * (1 - 0.15 * fold)).toFixed(4)})`; vis(b.card, p.op * (1 - fold));
+      // marks: the tower is already there (it flew in from the run); the others pop with their tile, then all gather
+      const slot = { x: tileX(i) + (TILE.w - TM) / 2, y: TILE.y + 40 };
+      let x = slot.x, y = slot.y + p.dy, s = p.s, op = p.op;
+      if (i === 1) {
+        const A = TARGETS.ioAv || rc(560, 400, 35, 35), k = ease.expoInOut(seg(t, T.S9 + 0.05, T.S9 + 1.0));
+        x = lerp(A.x, slot.x, k); y = lerp(A.y, slot.y, k) - 90 * Math.sin(Math.PI * k); s = lerp(A.w / TM, 1, k); op = t >= T.S9 + 0.05 ? 1 : 0;
+      }
+      const kg = ease.expoIn(seg(t, T.CLOSE + 0.1 + i * 0.05, T.LOGO + 0.02));
+      const cx = lerp(x + TM * s / 2, 960, kg), cy = lerp(y + TM * s / 2, 540, kg), sg = lerp(s, 0.32, kg);
+      b.m.el.style.transformOrigin = '0 0';
+      b.m.el.style.transform = `translate(${(cx - TM * sg / 2).toFixed(1)}px,${(cy - TM * sg / 2).toFixed(1)}px) scale(${sg.toFixed(4)})`;
+      vis(b.m.el, op * (1 - sstep(T.LOGO - 0.02, T.LOGO + 0.08, t)));
+      // the tile's ground: the poster's ledger text, in the bot's colour, running slowly
+      if (b.card.style.visibility !== 'hidden') drawTileTex(b, t);
+    });
+    vis(ioAv, t < T.S9 + 0.05 ? 1 : 0); }
+  { const i = hitAt(t), on = i >= 0 && t < T.HITEND;
+    [hitBg, hitMark.el, hitName, hitDesc, hitChip].forEach(e => vis(e, on ? 1 : 0));
+    if (on) {
+      const b = BLUE[i], h = T.HITS[i], pm = OM.popIn(t, h, { rise: 50, s0: 0.86, ds: 0.14 }), wn = OM.wordRise(t, h + 0.04, { dist: 40 }), wd = OM.wordRise(t, h + 0.12, { dist: 30 }), pc = OM.popIn(t, h + 0.2, { rise: 20 });
+      hitBg.style.background = b.tint;
+      hitMark.el.style.transformOrigin = '50% 50%'; hitMark.el.style.transform = `translate(290px,${(305 + pm.dy).toFixed(1)}px) scale(${pm.s.toFixed(4)})`;
+      setText(hitName, b.name); hitName.style.transform = `translate(850px,${(395 + wn.y).toFixed(1)}px)`; vis(hitName, wn.op);
+      setText(hitDesc, b.desc); hitDesc.style.transform = `translate(852px,${(500 + wd.y).toFixed(1)}px)`; vis(hitDesc, wd.op);
+      if (hitChip._i !== i) { hitChip.innerHTML = `${ic(b.shape === 'duo' ? 'hash' : 'clock', 22)}${b.when}`; hitChip._i = i; }
+      hitChip.style.transform = `translate(850px,${(660 + pc.dy).toFixed(1)}px) scale(${pc.s.toFixed(4)})`; vis(hitChip, t < h + 0.2 ? 0 : pc.op);
+    } }
+
+  // ── 10 · the cast folds into the ledger symbol; the lockup (the leak's opening, run backwards into the logo) ──
+  { const on = t >= T.LOGO - 0.02;
+    vis(sting, on ? 1 : 0);
+    if (on) {
+      const entry = ivl(t, T.LOGO, T.LOGO + 0.55, 0, 1, B_OUT), im = OM.impact(t, T.LOGO + 0.05, { sqx: 0.05, sqy: 0.06 });
+      const settle = T.LOGO + 0.55, open = settle + 0.95;
+      const shrink = ivl(t, settle, settle + 1, 1, 1 / ST.grow, B_INOUT);
+      stLock.style.transform = `translateX(${ivl(t, open, open + 1.35, S_CENTRED, 0, B_INOUT).toFixed(2)}px)`;
+      stBig.style.transform = `scale(${((0.62 + 0.38 * entry) * shrink * im.sx).toFixed(4)},${((0.62 + 0.38 * entry) * shrink * im.sy).toFixed(4)})`; vis(stBig, entry);
+      const lop = ivl(t, settle + 0.56, settle + 1, 1, 0, B_IN);
+      vis(ledgerCv, lop);
+      if (ledger && lop > 0) ledger.draw(t * 1000, LEDGER_COL);
+      stBlades.forEach((e, i) => { e.style.opacity = ivl(t, settle + 0.06 + i * 0.11, settle + 0.52 + i * 0.11, 0, 1, B_EOUT).toFixed(3); });
+      stWm.style.transform = `translateX(${ivl(t, open + 0.05, open + 1.45, -S_TUCKED, 0, B_INOUT).toFixed(2)}px)`;
+      const cap = ivl(t, open + 1, open + 1.76, 0, 1, B_OUT);
+      vis(stCap, cap); stCap.style.transform = `translateY(${((1 - cap) * 12).toFixed(1)}px)`;
+    } }
+
+  // ── marks: each draws its own running text, only while it can be seen ──
+  for (const m of MARKLIST) if (m.el.style.visibility !== 'hidden') m.draw(t);
+
+  // ── the hand ──
+  const h = handAt(t), hand = $('hand');
+  if (h) { const p = OM.project(M, h.x, h.y), ov = t >= T.GP0 && t < T.GPO1; const q = ov ? [h.x, h.y] : p;
+    hand.style.transform = `translate(${(q[0] - 12).toFixed(1)}px,${(q[1] - 3).toFixed(1)}px) scale(${h.s})`; vis(hand, h.op); } else vis(hand, 0);
+  $('hud').textContent = `t=${t.toFixed(3)}`;
+  return Promise.resolve();
+}
+let ADV = 0.5, TEXTCTX = null;
+const textW = s => { if (!TEXTCTX) return s.length * 38; return TEXTCTX.measureText(s).width; };
+function drawTileTex(b, t) {
+  const x = b.tex.getContext('2d');
+  if (!b.strip) {
+    const fs = 13, font = `600 ${fs}px ${LOOK.type.mono.stack}`, s = ledgerStream(b.seed + 9), m = document.createElement('canvas').getContext('2d'); m.font = font;
+    const cw2 = m.measureText('0').width * 0.86, full = s + s.slice(0, 60), cv = document.createElement('canvas');
+    cv.width = Math.ceil(full.length * cw2 * DPR) + 2; cv.height = Math.ceil(18 * DPR);
+    const g2 = cv.getContext('2d'); g2.setTransform(DPR * 0.86, 0, 0, DPR, 0, 0); g2.font = font; g2.textBaseline = 'middle'; g2.fillStyle = MARKS.colors[b.color].ground; g2.fillText(full, 0, 9);
+    b.strip = { cv, cw: cw2, len: s.length };
+  }
+  const now = Math.floor(t * 30) / 30, k = `${now}`; if (b._tk === k) return; b._tk = k;
+  x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, TILE.w, TILE.h); x.globalAlpha = 0.1;
+  for (let r = 0; r < Math.ceil(TILE.h / 18); r++) {
+    const flow = (r % 2 ? 1 : -1) * (2 + (r * 7) % 3), sx = mod(r * 13 - flow * now, b.strip.len) * b.strip.cw * DPR;
+    x.drawImage(b.strip.cv, sx, 0, TILE.w * DPR, 18 * DPR, 0, r * 18, TILE.w, 18);
+  }
+  x.globalAlpha = 1;
+}
+
+// ─────────────────────────────── measuring: where things are, read off the DOM at their own moment ───────────────────────────────
+function worldRect(e) { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; }
+function measure() {
+  MEASURING = true;
+  const take = (key, t, fn, fx = 0.5, fy = 0.5) => { seek(t); const r = worldRect(fn()); TARGETS[key] = Object.assign(r, { x: r.x + r.w * fx, y: r.y + r.h * fy, cx: r.cx, cy: r.cy, rect: { x: r.x, y: r.y, w: r.w, h: r.h } }); };
+  TGT.forEach(([k, t, fn, fx]) => take(k, t, fn, fx ?? 0.5));
+  const box = (key, t, fn) => { seek(t); const r = worldRect(fn()); TARGETS[key] = Object.assign({ x: r.x, y: r.y, w: r.w, h: r.h, cx: r.cx, cy: r.cy }); };
+  box('greet', T.C1 + 0.01, () => greet.inner.querySelector('.mk'));
+  box('composerR', T.GP0, () => composer);
+  box('thread1', T.R3 + 0.6, () => view);
+  box('cwRight', T.SAVE, () => cw);
+  box('railFin', T.OWN0, () => RAIL[0].it);
+  box('runAv1', T.BACK5 + 0.7, () => runAv1);
+  box('marker1', T.BACK5 + 0.7, () => runMarker1);
+  box('run1', T.ROWS1[2] + 0.5, () => rs1.inner);
+  box('res1', T.PKT, () => res1);
+  box('sRecon', T.SMSG + 0.6, () => sRecon.lastChild);
+  box('m2', T.SKFLY, () => m2el);
+  box('skill', T.SKFLY + 0.6, () => skillCard);
+  box('appr', T.APPR + 0.6, () => apprCard);
+  box('run2', T.F2 + 0.6, () => th2.root.children[1]);
+  box('ioAv', T.S9, () => ioAv);
+  const union = (key, t, fns) => {
+    seek(t);
+    const rs = fns.map(f => f().getBoundingClientRect()).filter(r => r.height > 0), x0 = Math.min(...rs.map(r => r.left)), y0 = Math.min(...rs.map(r => r.top));
+    const x1 = Math.max(...rs.map(r => r.right)), y1 = Math.max(...rs.map(r => r.bottom));
+    TARGETS[key] = { x: x0, y: y0, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+  };
+  union('q1', T.R1 + 0.8, [() => ub1.slot, () => r1.slot]);
+  union('q2', T.M1 + 0.6, [() => r1.slot, () => ub2.slot, () => r2.slot, () => m1.slot]);
+  union('q3', T.R3 + 0.7, [() => r2.slot, () => m1.slot, () => r3.slot]);
+  union('q4', T.PANEL + 0.7, [() => r3.slot, () => form]);
+  union('q5', T.SK0 + 0.4, [() => r3.slot, () => composer]);
+  union('q6', T.SKFLY + 0.6, [() => ub3.slot, () => r4.slot, () => m2.slot, () => skillCard]);
+  union('rs2', T.ISSUING + 0.3, [() => rs2m.slot, () => rs2.slot]);
+  union('apprDm', T.DM + 0.8, [() => apprCard, () => sdm]);
+  union('run2top', T.F2 + 0.6, [() => rs2m.slot, () => act2.a]);
+  union('run2bot', T.F3 + 0.3, [() => act2.a, () => res2]);
+  // the rail's mark is the fin's take-off point; the greeting's is its landing
+  TARGETS.railFin = Object.assign(TARGETS.railFin, { x: TARGETS.railFin.x + 5, y: TARGETS.railFin.y + 5, w: 45, h: 45 });
+  MEASURING = false;
+}
+
+// ─────────────────────────────── hooks for render.py, probe.py and the score ───────────────────────────────
+function movers(t) {
+  const M = OM.view(camAt(t)), pts = [];
+  [[0, 0], [1920, 0], [0, 1080], [1920, 1080], [960, 540]].forEach(([x, y]) => pts.push(OM.project(M, x, y)));
+  const h = handAt(t); pts.push(h ? OM.project(M, h.x, h.y) : [0, 0]);
+  const r = heroRect(t); pts.push(OM.project(M, r.x, r.y), OM.project(M, r.x + r.w, r.y + r.h));
+  const g1 = t < T.C0 ? OM.morphRect(t, T.D0, T.D1, titleMarkRect(), D) : OM.morphRect(t, T.C0, T.C1, D, CW); pts.push(OM.project(M, g1.x, g1.y), OM.project(M, g1.x + g1.w, g1.y + g1.h));
+  const cr = TARGETS.composerR || GPR, kin = ease.expoInOut(seg(t, T.GP0, T.GP1)), kout = ease.expoInOut(seg(t, T.GPO0, T.GPO1)), gr = kout > 0 ? lerpRect(GPR, cr, kout) : lerpRect(cr, GPR, kin);
+  pts.push([gr.x, gr.y], [gr.x + gr.w, gr.y + gr.h]);
+  const back = ease.expoInOut(seg(t, T.OWN0, T.OWN0 + 0.6)) * (1 - ease.expoInOut(seg(t, T.BACK5, T.BACK5 + 0.65))); pts.push(OM.project(M, CW.x + 80 * back, CW.y + 140 * back));
+  pts.push(OM.project(M, SLK.x + (1 - ease.expoOut(seg(t, T.SLK, T.SLK + 0.75))) * 980 + ease.expoInOut(seg(t, T.S7, T.S7 + 0.5)) * 1000, SLK.y));
+  pts.push(OM.project(M, SDM.x + (1 - ease.expoOut(seg(t, T.DM, T.DM + 0.7))) * 760, SDM.y));
+  const pw = 450 * ease.expoOut(seg(t, T.PANEL, T.PANEL + 0.6)); pts.push(OM.project(M, CW.x + CW.w - pw, 500));
+  BLUE.forEach((b, i) => { const p = popOp(t, T.TL[i], { rise: 60 }); const kg = ease.expoIn(seg(t, T.CLOSE + 0.1 + i * 0.05, T.LOGO + 0.02)); pts.push([lerp(tileX(i) + 150, 960, kg), lerp(TILE.y + 130 + p.dy, 540, kg)]); });
+  CAST.forEach(c => { if (c.blade == null) return; const kf = ease.expoInOut(seg(t, T.SPLIT + 0.05 * c.blade, T.SPLIT + 0.85 + 0.05 * c.blade)), B = bladeRect(c.blade); pts.push([lerp(B.x, c.x, kf), lerp(B.y, c.y, kf)]); });
+  const open = T.LOGO + 1.5; pts.push([S_LEFT + ivl(t, open, open + 1.35, S_CENTRED, 0, B_INOUT), 540], [S_LEFT + S_SYM + ivl(t, open + 0.05, open + 1.45, -S_TUCKED, 0, B_INOUT) + S_TUCKED, 540]);
+  return pts;
+}
+window.__motion = (t0, t1) => {
+  const a = movers(t0), b = movers(t1);
+  let d = 0; a.forEach((p, i) => { d = Math.max(d, Math.hypot(p[0] - b[i][0], p[1] - b[i][1])); });
+  return Math.min(d, 700);
+};
+// Sound events: what touches what, when, where on screen (pan −1 … 1) and how hard. score.py reads these.
+window.__events = () => {
+  const ev = [], pan = x => clamp((x - 960) / 960, -1, 1);
+  const add = (t, kind, x = 960, v = 1) => ev.push({ t: +t.toFixed(3), kind, pan: +pan(x).toFixed(2), v });
+  const P = k => (TARGETS[k] || { x: 960 }).x;
+  add(T.SYM - 0.05, 'ledger', 960, 0.55); [0, 1, 2, 3].forEach(i => add(T.SYM + i * 0.09, 'blade', [-0.2, 0.2, -0.2, 0.2][i] * 960 + 960, 0.6));
+  add(T.BLUE, 'logo-soft', 900, 0.8); add(T.SPLIT, 'whoosh', 960, 0.6); add(T.TITLE + 0.05, 'land', 960, 0.5);
+  CAST.forEach(c => add(c.tc, 'pop', c.x, 0.55)); add(T.CHIP1, 'tick', 700, 0.5); add(T.CHIP2, 'tick', 1200, 0.5);
+  add(T.D0, 'open', 960, 0.6); [...'Recon Watch'].forEach((ch, i) => ch !== ' ' && add(T.TN + i / 22, 'key', 960, 0.4));
+  T.K.forEach(k => { add(k, 'click', 960, 0.7); add(k + 0.02, 'pop', 960, 0.4); }); add(T.RO, 'scan', 860, 0.5);
+  add(T.CREATE, 'click', P('create'), 0.8); add(T.C0, 'fold', 960, 0.55); add(T.CCLICK, 'click', P('composer'), 0.5);
+  add(T.GP0, 'open', 960, 0.6); [...PROMPT].forEach((ch, i) => add(T.TYPE0 + i / CPS, 'key', 600 + i * 12, ch === ' ' ? 0.3 : 0.5));
+  add(T.SEND, 'click', 1700, 0.8); add(T.GPO0 + 0.05, 'fold', 960, 0.6); add(T.UB1 + 0.1, 'pop', 1300, 0.45);
+  add(T.R1, 'pop', 700, 0.4); add(T.PICK, 'click', P('pick'), 0.7); add(T.UB2, 'pop', 1300, 0.4); add(T.R2, 'pop', 700, 0.4); add(T.M1, 'tick', 960, 0.5);
+  add(T.R3, 'pop', 700, 0.45); add(T.REVIEW, 'click', P('review'), 0.75); add(T.PANEL, 'slide', 1500, 0.6); add(T.SAVE, 'click', P('save'), 0.8); add(T.SAVE + 0.2, 'lock', 1500, 0.6);
+  [...RULE].forEach((ch, i) => i % 2 === 0 && add(T.SK0 + i / 62, 'key', 800, 0.3)); add(T.UB3, 'pop', 1300, 0.4); add(T.R4, 'pop', 700, 0.4); add(T.M2, 'tick', 960, 0.5);
+  add(T.SKFLY, 'whoosh-small', 1200, 0.5); add(T.SKFLY + 0.5, 'land', 1500, 0.5);
+  add(T.OWN0, 'pullout', 960, 0.6); add(T.CLK, 'ticks', 1000, 0.6); add(T.CLK + 0.75, 'chime', 1000, 0.55); add(T.BACK5, 'fold', 960, 0.55);
+  T.ROWS1.forEach(r => { add(r, 'tick', 700, 0.3); add(r + 0.42, 'lock', 700, 0.3); }); add(T.RES1, 'pop', 700, 0.4);
+  add(T.SLK, 'slide', 1500, 0.65); add(T.PKT, 'whoosh-small', 1100, 0.5); add(T.SMSG, 'chime', 1400, 0.6);
+  add(T.S6, 'whoosh-small', 1300, 0.5); add(T.HUMAN, 'pop', 1300, 0.5); add(T.DEAL, 'chime', 1450, 0.6);
+  add(T.S7, 'slide', 1500, 0.55); add(T.ISS, 'tick', 700, 0.35); add(T.ISSUING, 'scan', 700, 0.5);
+  add(T.STOP, 'stop', 960, 1); add(T.APPR, 'pop', 900, 0.6); add(T.DM, 'chime', 1500, 0.55);
+  add(T.ALLOW, 'click', P('allow'), 0.9); add(T.ALLOW + 0.1, 'approve', P('allow'), 0.9); add(T.UNDIM, 'dawn', P('allow'), 0.8);
+  add(T.DONE9 + 0.45, 'pop', 700, 0.35);
+  add(T.S8, 'whoosh-small', 960, 0.45); [T.F1, T.F2, T.F3].forEach(f => add(f, 'tick', 900, 0.45)); act2.R.forEach((_, i) => add(T.F2 + i * 0.1 + 0.05, 'tock', 800, 0.4));
+  add(T.S9, 'whoosh', 960, 0.55); add(T.BT, 'land', 960, 0.4); T.HITS.forEach(h => add(h, 'hit', 560, 0.9)); add(T.HITEND, 'land', 960, 0.6); T.TL.forEach((t0, i) => add(t0 + 0.02, 'tock', tileX(i) + 150, 0.5));
+  add(T.CLOSE, 'gather', 960, 1); add(T.LOGO + 0.04, 'logo', 960, 1);
+  [0, 1, 2, 3].forEach(i => add(T.LOGO + 0.61 + i * 0.11, 'blade', [-0.2, 0.2, -0.2, 0.2][i] * 960 + 960, 0.6));
+  add(T.LOGO + 1.5, 'whoosh-small', 960, 0.4); add(T.LOGO + 2.55, 'tag', 960, 0.4);
+  return { T: T.END, events: ev.sort((a, b) => a.t - b.t) };
+};
+
+window.__seek = async (t) => { await seek(t); return true; };
+window.__ready = LOOK.ready.then(() => document.fonts.ready).then(() => {
+  ST.d = T.LOGO;
+  sting.style.background = 'transparent';
+  ledger = createLedger(ledgerCv.getContext('2d'), S_BIG, DPR, LOOK.type.mono.stack);
+  TEXTCTX = document.createElement('canvas').getContext('2d'); TEXTCTX.font = `400 76px ${LOOK.type.text.stack}`; TEXTCTX.letterSpacing = '-1.52px';
+  TITLE_W = title.offsetWidth;
+  buildField();
+  VIEW_H = view.clientHeight;
+  measure(); buildHands(); buildCamera();
+  return seek(0);
+});
+const q = new URLSearchParams(location.search);
+if (q.has('t')) __ready.then(() => seek(parseFloat(q.get('t'))));
+if (q.has('hud')) $('hud').style.display = 'block';
+if (q.has('play')) __ready.then(() => { const t0 = performance.now(); (function loop() { seek(((performance.now() - t0) / 1000) % T.END); requestAnimationFrame(loop); })(); });
+</script>
+</body>
+</html>

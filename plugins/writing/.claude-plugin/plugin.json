@@ -1,0 +1,14 @@
+{
+  "name": "writing",
+  "version": "1.0.0",
+  "description": "Shared writing helpers every blue-skills plugin can use: unslop cuts AI tells from prose, bro restates the last answer in plain words.",
+  "author": {
+    "name": "Bluefyn"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "writing",
+    "unslop",
+    "plain language"
+  ]
+}

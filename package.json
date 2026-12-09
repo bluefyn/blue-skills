@@ -1,0 +1,11 @@
+{
+  "name": "blue-skills",
+  "private": true,
+  "description": "Bluefyn's agent skills as a Claude Code plugin marketplace. The plugins live in plugins/; this file only runs the tests.",
+  "scripts": {
+    "test": "node --test 'scripts/*.test.mjs' 'plugins/**/*.test.mjs'"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
