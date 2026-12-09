@@ -1,11 +1,12 @@
 <p align="center">
-  <img src="docs/readme/banner.jpg" alt="Bluefyn skills for Claude Code. Coding, promo films, marketing and compliance. Install the ones you need." width="100%">
+  <img src="docs/readme/banner.jpg" alt="Bluefyn skills for AI agents. Coding, marketing, compliance and writing. Install the ones you need. Works with Claude, Codex, Gemini and Grok." width="100%">
 </p>
 
 # blue-skills
 
-Bluefyn's agent skills, as a Claude Code plugin marketplace. This repo is where they live: the backend repo, the
-films folder and the public design-skills repo now take their skills from here.
+Bluefyn's skills for AI agents, as a plugin marketplace. They work in Claude Code, Codex, Gemini CLI, Grok and Cursor.
+This repo is where they live: the backend repo, the films folder and the public design-skills repo now take their
+skills from here.
 
 ## Plugins
 
@@ -65,7 +66,8 @@ Start a new session after installing. Plugin skills carry the plugin's name: `/b
 repo's `.claude/settings.json` turns `blue@blue-skills` on there, and Claude Code offers to install it the first time
 you open the repo, so engineers don't need to tick it. Tick it only to have it in every project.
 
-**Codex and Cursor** read `~/.agents/skills/`. Link the skills there (add `--codex` to the installer, or run this):
+**Codex, Gemini CLI, Grok and Cursor** read `~/.agents/skills/`. Link the skills there (add `--codex` to the installer,
+or run this). They get the skills; `blue`'s slash commands and hooks are Claude Code plugin features and stay there.
 
 ```bash
 scripts/link-skills.sh                     # every plugin
@@ -214,7 +216,7 @@ plugins/blue/commands/*.md            the /blue:* lifecycle commands
 plugins/blue/hooks/                   BLUE's hooks: plan gate, task line, Linear owner, review cap, shared memory
 plugins/marketing/src, dist           the film tools (a local MCP server and the bluefyn-film CLI)
 scripts/install.sh                    the checkbox installer
-scripts/link-skills.sh                links skills for Codex and Cursor
+scripts/link-skills.sh                links skills for Codex, Gemini CLI, Grok and Cursor
 scripts/check.test.mjs                the marketplace rules
 docs/readme/                          the pictures on this page
 ```
