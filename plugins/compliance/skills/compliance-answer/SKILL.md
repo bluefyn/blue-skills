@@ -100,7 +100,7 @@ Output by kind:
 
 - **Simplify.** Cut every sentence the question doesn't need: background, history, internal ticket numbers the reader can't open, examples nobody asked for, and the tidy-up you did while preparing. Prefer one sentence where three were used.
 - **Length budget.** An auditor follow-up item gets about 250 words, plus a table when the item asks for a list of changes or dates. A longer answer almost always carries detail nobody asked for. Count with `wc -w` (or per item) after unslop and cut until each item fits. If one item truly can't fit, say why in the report to the user.
-- **Unslop.** Run the `unslop` skill (in the backend repo at `.claude/skills/unslop/SKILL.md`) on all prose meant to be sent.
+- **Unslop.** Apply `references/unslop.md` to all prose meant to be sent.
 
 ### 6. Internal review: up to 3 rounds
 
