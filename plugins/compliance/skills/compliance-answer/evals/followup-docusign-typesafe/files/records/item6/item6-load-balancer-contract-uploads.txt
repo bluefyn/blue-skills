@@ -1,0 +1,43 @@
+# Item 6: contract uploads reaching production, 2026-11-24 to 2026-12-08
+# Source: production load balancer access logs, s3://bluefyn-production-alb-access-logs (us-east-2), every file for 2026-11-24 to 2026-12-08, read on 2026-12-08T07:02Z with the read-only SSO role.
+# Files read: 6347. First request: 2026-11-23T23:56:52Z. Last request: 2026-12-08T06:58:50Z.
+
+Requests in total: 307849
+
+By method:
+226098 GET
+63817 POST
+15790 OPTIONS
+1338 -
+ 411 PUT
+ 140 PATCH
+ 132 DELETE
+  85 HEAD
+  15 SSTP_DUPLEX_POST
+   8 TRACE
+   8 DEBUG
+   3 PROPFIND
+   1 VVJP
+   1 IKOA
+   1 DVCN
+   1 AHTE
+
+POST or PUT requests to any path containing 'contract' (the upload route is POST /api/contracts/upload): 0
+
+Every request whose path contains 'contract', by method and path (ids replaced with <id>):
+30100 GET /api/contracts/<id>/extraction-run
+3697 GET /api/contracts/extraction-runs/active
+ 564 OPTIONS /api/contracts/extraction-runs/active
+ 261 GET /api/contracts/<id>
+ 188 OPTIONS /api/contracts/<id>/extraction-run
+ 188 GET /api/contracts/summary
+ 185 GET /api/contracts
+ 161 OPTIONS /api/contracts/<id>
+ 141 OPTIONS /api/contracts
+ 137 OPTIONS /api/contracts/summary
+  13 GET /api/end-clients/<id>/contracts
+   8 OPTIONS /api/contracts/economics/batch
+   8 GET /api/contracts/economics/batch
+   6 OPTIONS /api/end-clients/<id>/contracts
+   1 OPTIONS /api/contract-tools/generate/starts
+   1 GET /api/contract-tools/generate/starts

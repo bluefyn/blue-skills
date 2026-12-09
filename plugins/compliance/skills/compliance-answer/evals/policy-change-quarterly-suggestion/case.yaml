@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: policy-change-quarterly-suggestion
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  An exact find/replace change to section 7 as a minor version (v3.1) that states a review interval the company can
+  keep, without CEO approval, a 5-business-day sign-off or a 7-year retention; the interval is either put to the user
+  as a question or justified by A.5.18's "regular intervals" wording. Uses "Security Officer", never "CISO". A short
+  A.5.18 narrative pointing to the existing Oneleet access review record.

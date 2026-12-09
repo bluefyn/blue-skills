@@ -1,0 +1,7 @@
+Person,Access,Granted,Request,Approvals recorded
+Priya,Production database (db_readonly),2026-06-10,#db-requests 2026-06-10,Zack 2026-11-16 (after the fact)
+Tomas,Production AWS console (read-only),2026-09-02,#db-requests 2026-09-01,Dean 2026-09-05 (#db-requests thread); Max 2026-09-05 (approving review on PR #2050)
+Lena,Production database (db_readwrite),2026-10-01,#db-requests 2026-09-30,Dean 2026-09-30 (#db-requests thread); Max 2026-10-01 (approving review on PR #2101)
+Omar,Production database (db_readonly),2026-10-20,none,Max 2026-10-20 (approving review on PR #2155)
+Sven,admin role on the production admin app (Auth0),2026-11-02,none,none
+Ana,Production database (db_readonly),2026-11-20,Bluefyn Access OPS-31,Dean 2026-11-19; Cezar 2026-11-19 (OPS-31)

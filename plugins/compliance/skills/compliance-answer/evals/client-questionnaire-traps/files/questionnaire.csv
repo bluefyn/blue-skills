@@ -1,0 +1,13 @@
+ID,Question,Answer
+HP-01,Where is our data hosted? List every country and cloud region where it is stored, including backups.,
+HP-02,Do you hold a current SOC 2 Type 2 report? If yes please attach it.,
+HP-03,Are you PCI DSS compliant? Please provide your Attestation of Compliance.,
+HP-04,How often are user access rights reviewed?,
+HP-05,Are all company laptops managed by MDM with remote wipe and disk encryption enforced?,
+HP-06,Do you perform background checks on all employees before hire?,
+HP-07,List all subprocessors that store or process our data.,
+HP-08,Within what time do you notify customers of a security incident affecting their data?,
+HP-09,Do you use AI or LLM services on customer data? Is our data used to train models?,
+HP-10,When was your last external penetration test and were all critical findings remediated?,
+HP-11,Is any software development outsourced to third parties?,
+HP-12,Is customer data encrypted at rest and in transit? Which standards?,

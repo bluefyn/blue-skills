@@ -1,0 +1,4 @@
+Production encryption settings, read 2026-12-08
+Aurora PostgreSQL cluster (us-east-2): StorageEncrypted=true, KMS key alias/prod-aurora (AES-256)
+S3 buckets (prod-*): default encryption SSE-KMS (AES-256), bucket policy denies non-TLS requests
+Load balancer listeners: HTTPS only, TLS policy ELBSecurityPolicy-TLS13-1-2-2021-06 (TLS 1.2 and 1.3)

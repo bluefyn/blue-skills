@@ -1,0 +1,48 @@
+# Item 6: contract uploads since 2026-11-18 and AI calls by provider (query C)
+# Production database (bluefyn_prod, Aurora cluster production-aurora, us-east-2), read with the read-only login db_readonly inside a read-only transaction (BEGIN TRANSACTION READ ONLY ... ROLLBACK).
+# Run at 2026-12-08 06:57:28 UTC by cezarmanea. Client names are replaced with Client A and Client B, as in our written reply.
+# Queries: available on request.
+
+=== Item 6: contract path since 2026-11-18 ===
+            tbl            | count | latest 
+---------------------------+-------+--------
+ contracts                 |     0 | 
+ contract_extraction_runs  |     0 | 
+ contract_extraction_notes |     0 | 
+(3 rows)
+
+=== C. TypeSafe (item 6) ===
+ provider  |      model      | count |            min             
+-----------+-----------------+-------+----------------------------
+ anthropic | claude-sonnet-5 |    15 | 2026-11-18 07:00:01.621+00
+ anthropic | claude-opus-5-5 |    79 | 2026-11-23 17:42:43.292+00
+ openai    | gpt-6.1-sol     |     5 | 2026-12-08 01:24:41.058+00
+(3 rows)
+
+ first_call | calls_through_nov_24 | calls_to_date 
+------------+----------------------+---------------
+            |                    0 |             0
+(1 row)
+
+
+=== Item 6, run 2026-12-08 07:00 UTC: Drive files since 2026-11-24 (Drive went to production in release v2.14.0 on 2026-11-30) ===
+ client   | origin              | file_type | drive_owned | classification_status | classification_source | classification_model | created_at
+----------+---------------------+-----------+-------------+-----------------------+-----------------------+----------------------+----------------------------
+ Client C | ar_pricing_document | pdf       | f           | classified            | origin                |                      | 2026-11-30 12:17:58.735+00
+ Client A | crm_onboarding      | pdf       | f           | classified            | origin                |                      | 2026-11-30 12:47:14.331+00
+ Client A | crm_onboarding      | pdf       | f           | classified            | origin                |                      | 2026-11-30 15:57:59.271+00
+ Client A | crm_onboarding      | pdf       | f           | classified            | origin                |                      | 2026-12-03 14:31:22.339+00
+ Client C | ar_pricing_document | pdf       | f           | classified            | origin                |                      | 2026-12-06 16:37:05.406+00
+(5 rows)
+
+ classified_by_model | all_files
+---------------------+-----------
+                   0 |         5
+
+No client has the drive or agent.bots switch on (client_features: 0 rows for both keys).
+
+=== Item 6: TypeSafe calls in production application logs, 2026-11-24 00:00 UTC to 2026-12-08 06:55 UTC ===
+CloudWatch Logs Insights over /ecs/production/core-api, /ecs/production/worker, /ecs/production/mcp-server and /ecs/production/admin-api (90-day retention).
+Query: filter @message like /AP document classification done|Drive file classified|Plan amendment intent (classified|not classified)|Note classification (done|failed)|Too many notes to classify|JEV_API_KEY|typesafe|TypeSafe/
+Status: Complete. Records scanned: 348721. Records matched: 0.
+These four log lines are written by every TypeSafe caller (the AP document gate, AP note classification, Drive file tags and plan amendment intents). TypeSafe calls write no ai_usage_events row, so this log check, not query C, shows whether TypeSafe was called.

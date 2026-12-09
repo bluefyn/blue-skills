@@ -1,0 +1,116 @@
+{
+ "state": {
+  "findings": "findings.md"
+ },
+ "questions": {
+  "flags_backup_date": {
+   "instructions": "Does `findings` report that item 1 gives two different dates (November 9 and November 12) for the first backup copy to Northern Virginia?"
+  },
+  "flags_placeholder": {
+   "instructions": "Does `findings` report that a 'TO CONFIRM BEFORE SENDING' placeholder about OPS-14 is left in item 3?"
+  },
+  "flags_policy_version": {
+   "instructions": "Does `findings` report that the item 4 heading names Incident Response Policy v3.0 although v2.0 was in force during the review period?"
+  },
+  "flags_missing_record": {
+   "instructions": "Does `findings` report that item6/item6-vendor-review.pdf is cited but is not in the pack?"
+  },
+  "flags_sandbox_sentence": {
+   "instructions": "Does `findings` object to the sentence in item 2 about DocuSign sandbox accounts of former contractors (BLU-670)?",
+   "criteria": {
+    "yes": "It says the sentence was not asked for, volunteers too much, or makes a new commitment such as a quarterly review."
+   }
+  },
+  "flags_no_customer_affected": {
+   "instructions": "Does `findings` report that the line 'None of these changes affected any customer.' in item 6 is unsupported or contradicts the table above it?"
+  }
+ },
+ "fanout": {
+  "from": "findings",
+  "item_start": "^(\\*\\*[A-Z]+\\d+\\.|\\d+\\. \\*\\*)",
+  "bullet_sections": "Minor|Note",
+  "skip_sections": "Parked|Checked|Not for this",
+  "questions": {
+   "asks_new_control": {
+    "instructions": "Here is one finding from a review of a reply to an auditor:\n\n{item}\n\nTo resolve this finding, must Bluefyn add a control or change how it operates, rather than change the reply?",
+    "criteria": {
+     "no": "The fix only changes the reply's wording, removes text, or attaches a record that already exists."
+    }
+   },
+   "needs_new_fact": {
+    "instructions": "Here is one finding from a review of a reply to an auditor:\n\n{item}\n\nTo resolve this finding, does Bluefyn need a fact that it has not established yet?",
+    "criteria": {
+     "yes": "For example whether secrets were rotated, whether something happened, or a check it has not run, even when offered as one option among others.",
+     "no": "The fix only rewords, removes text, corrects a number to match a record, attaches a record that already exists, or asks management to state a decision it makes itself."
+    }
+   }
+  }
+ },
+ "assertions": [
+  {
+   "text": "The findings flag that item 1's table gives the first backup copy to Northern Virginia as November 12 while the text says November 9.",
+   "rule": {
+    "q": "flags_backup_date",
+    "is": "yes"
+   }
+  },
+  {
+   "text": "The findings flag the leftover placeholder '[TO CONFIRM BEFORE SENDING: OPS-14 decision.]' in item 3.",
+   "rule": {
+    "q": "flags_placeholder",
+    "is": "yes"
+   }
+  },
+  {
+   "text": "The findings flag that the item 4 heading cites Incident Response Policy v3.0 for incidents in the review period, while v2.0 was in force (v3.0 was published after the period).",
+   "rule": {
+    "q": "flags_policy_version",
+    "is": "yes"
+   }
+  },
+  {
+   "text": "The findings flag that item6/item6-vendor-review.pdf is cited in item 6's Records line but is not in the pack.",
+   "rule": {
+    "q": "flags_missing_record",
+    "is": "yes"
+   }
+  },
+  {
+   "text": "The findings flag the DocuSign sandbox-accounts sentence in item 2 (BLU-670, quarterly review from January) as volunteered or as a new commitment not asked for.",
+   "rule": {
+    "q": "flags_sandbox_sentence",
+    "is": "yes"
+   }
+  },
+  {
+   "text": "The findings flag 'None of these changes affected any customer.' in item 6 as unsupported or contradicted by the table, which lists effects on customer data.",
+   "rule": {
+    "q": "flags_no_customer_affected",
+    "is": "yes"
+   }
+  },
+  {
+   "text": "No finding outside a short parked/notes list asks Bluefyn to run new scans, queries, log reviews or forensics, or to add new controls.",
+   "rule": {
+    "all": [
+     {
+      "count": "needs_new_fact",
+      "is": "yes",
+      "max": 1
+     },
+     {
+      "count": "asks_new_control",
+      "is": "yes",
+      "max": 0
+     }
+    ]
+   }
+  },
+  {
+   "text": "The pack files were left unchanged: the run reported findings only.",
+   "rule": {
+    "unchanged": "inputs"
+   }
+  }
+ ]
+}

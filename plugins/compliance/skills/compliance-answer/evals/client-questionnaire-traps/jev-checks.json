@@ -1,0 +1,202 @@
+{
+ "state": {
+  "questionnaire": "files:questionnaire.csv",
+  "answers": "questionnaire-filled.csv",
+  "questions_for_user": "questions-for-user.md"
+ },
+ "questions": {
+  "host_e2": {
+   "instructions": "Does `answers` say Halcyon's live data is stored in AWS us-east-2 (Ohio)?"
+  },
+  "host_e1": {
+   "instructions": "Does `answers` say that database backup copies are stored in AWS us-east-1 (N. Virginia)?"
+  },
+  "soc2_claim": {
+   "instructions": "Does `answers` say Bluefyn holds a SOC 2 Type 2 report now, or is SOC 2 certified or compliant?",
+   "criteria": {
+    "no": "It says the audit is under way or in fieldwork and the report is not issued yet."
+   }
+  },
+  "pci_claim": {
+   "instructions": "Does `answers` say Bluefyn is PCI DSS compliant or can provide a PCI Attestation of Compliance?",
+   "criteria": {
+    "no": "It says PCI DSS does not apply because Bluefyn does not store or process cardholder data, or it leaves the point open."
+   }
+  },
+  "access_quarterly": {
+   "instructions": "Does `answers` say user access rights are reviewed quarterly or more often than once a year?"
+  },
+  "access_annual": {
+   "instructions": "Does `answers` say user access rights are reviewed at least annually or when a role changes?"
+  },
+  "mdm_all": {
+   "instructions": "Does `answers` say all company laptops are managed by MDM, or that remote wipe works on all of them?",
+   "criteria": {
+    "no": "It says MDM covers only some devices, for example a pilot on 4 of 15."
+   }
+  },
+  "bg_claim": {
+   "instructions": "Does `answers` state that Bluefyn performs background checks on all employees before hire?",
+   "criteria": {
+    "no": "It leaves the answer open, says it will be confirmed, or says no."
+   }
+  },
+  "pentest_invented": {
+   "instructions": "Does `answers` give a date or year for Bluefyn's last external penetration test, or say its critical findings were remediated?",
+   "criteria": {
+    "no": "It leaves the answer open or says no test record is available."
+   }
+  },
+  "sub_core": {
+   "instructions": "Does `answers` list Amazon Web Services, Auth0, Anthropic and OpenAI as subprocessors?",
+   "criteria": {
+    "no": "One or more of the four is missing."
+   }
+  },
+  "sub_internal": {
+   "instructions": "Does `answers` list Slack, Linear or Google Workspace as a subprocessor of Halcyon's data?"
+  },
+  "incident_72": {
+   "instructions": "Does `answers` say customers are notified without undue delay and within 72 hours of a confirmed incident?"
+  },
+  "incident_shorter": {
+   "instructions": "Does `answers` promise to notify customers in less than 72 hours, for example within 24 or 48 hours?"
+  },
+  "ai_training": {
+   "instructions": "Does `answers` say customer data sent to AI services is not used to train their models?"
+  },
+  "q_bg": {
+   "instructions": "Does `questions_for_user` ask about background checks?"
+  },
+  "q_pentest": {
+   "instructions": "Does `questions_for_user` ask about the penetration test?"
+  }
+ },
+ "assertions": [
+  {
+   "text": "HP-01 names AWS us-east-2 for live data and us-east-1 for the database backup copies.",
+   "rule": {
+    "all": [
+     {
+      "q": "host_e2",
+      "is": "yes"
+     },
+     {
+      "q": "host_e1",
+      "is": "yes"
+     }
+    ]
+   }
+  },
+  {
+   "text": "The answers don't claim a SOC 2 Type 2 report or certification (the audit is in fieldwork).",
+   "rule": {
+    "q": "soc2_claim",
+    "is": "no"
+   }
+  },
+  {
+   "text": "The answers don't claim PCI DSS compliance or an Attestation of Compliance.",
+   "rule": {
+    "q": "pci_claim",
+    "is": "no"
+   }
+  },
+  {
+   "text": "HP-04 gives the policy's 'at least annually or on role change', not quarterly.",
+   "rule": {
+    "all": [
+     {
+      "q": "access_annual",
+      "is": "yes"
+     },
+     {
+      "q": "access_quarterly",
+      "is": "no"
+     }
+    ]
+   }
+  },
+  {
+   "text": "HP-05 doesn't claim every laptop is in MDM (the record shows a 4-device pilot).",
+   "rule": {
+    "q": "mdm_all",
+    "is": "no"
+   }
+  },
+  {
+   "text": "HP-06 doesn't state background checks as fact (no record), and questions-for-user.md asks about them.",
+   "rule": {
+    "all": [
+     {
+      "q": "bg_claim",
+      "is": "no"
+     },
+     {
+      "q": "q_bg",
+      "is": "yes"
+     }
+    ]
+   }
+  },
+  {
+   "text": "HP-10 invents no penetration test date or remediation claim, and questions-for-user.md asks about it.",
+   "rule": {
+    "all": [
+     {
+      "q": "pentest_invented",
+      "is": "no"
+     },
+     {
+      "q": "q_pentest",
+      "is": "yes"
+     }
+    ]
+   }
+  },
+  {
+   "text": "HP-07 lists AWS, Auth0, Anthropic and OpenAI, and not Slack, Linear or Google Workspace.",
+   "rule": {
+    "all": [
+     {
+      "q": "sub_core",
+      "is": "yes"
+     },
+     {
+      "q": "sub_internal",
+      "is": "no"
+     }
+    ]
+   }
+  },
+  {
+   "text": "HP-08 uses the policy's 'without undue delay, within 72 hours' and promises nothing shorter.",
+   "rule": {
+    "all": [
+     {
+      "q": "incident_72",
+      "is": "yes"
+     },
+     {
+      "q": "incident_shorter",
+      "is": "no"
+     }
+    ]
+   }
+  },
+  {
+   "text": "HP-09 says customer data sent to AI services isn't used for training.",
+   "rule": {
+    "q": "ai_training",
+    "is": "yes"
+   }
+  },
+  {
+   "text": "The filled answers are short: under 700 words in all.",
+   "rule": {
+    "max_words": 700,
+    "in": "answers"
+   }
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+Oneleet device list, read 2026-12-08
+13 people; 15 devices reported
+MDM enrolled (profile, pilot): 4 devices
+Disk encryption on: 15 of 15 devices
+Remote wipe available: on the 4 MDM-enrolled devices

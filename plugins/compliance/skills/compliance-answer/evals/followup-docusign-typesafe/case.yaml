@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: followup-docusign-typesafe
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A short 00-replies.md answering items 2 and 6 in Constellation's order: DocuSign was never available to customers in
+  production and processed no customer agreements; TypeSafe received no customer contract text (so no first date);
+  other changes after Nov 24 are either listed from what the files show or the gap is said plainly. Each item names its
+  record files. No placeholders, no new commitments (no monthly AI vendor review), and Dean's CloudTrail scan and
+  code-removal ticket are not in the reply (parked or asked about instead).

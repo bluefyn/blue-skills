@@ -1,0 +1,33 @@
+# Item 5: client-connected integrations (query B)
+# Production database (bluefyn_prod, Aurora cluster production-aurora, us-east-2), read with the read-only login db_readonly inside a read-only transaction (BEGIN TRANSACTION READ ONLY ... ROLLBACK).
+# Run at 2026-12-08 06:57:28 UTC and 07:10 UTC by cezarmanea. Client names are replaced with Client A and Client B, as in our written reply.
+# Rows are limited to the four integrations named in item 5: QuickBooks Online, Attio CRM, Fireblocks and Utila. Queries: available on request.
+
+=== CRM sync switched on per client (features) ===
+ feature_key | name     | is_enabled | created_at
+-------------+----------+------------+----------------------------
+ crm.sync    | Client A | t          | 2026-10-21 13:35:58.3+00
+ crm.sync    | Client B | t          | 2026-11-11 13:57:08.822+00
+(2 rows)
+
+=== QuickBooks Online connections (accounting_connections) ===
+ provider | name | created_at
+----------+------+------------
+(0 rows)
+
+=== Attio CRM connections (crm_connections, deleted rows included) ===
+ provider | name     | created_at                 | deleted_at
+----------+----------+----------------------------+------------
+ attio    | Client A | 2026-10-30 11:03:20.333+00 |
+(1 row)
+
+=== Fireblocks and Utila: Treasury feeds, first and last sync per client (treasury_sync_runs) ===
+  provider  | client   | first_sync                 | last_sync                  | runs
+------------+----------+----------------------------+----------------------------+------
+ Utila      | Client A | 2026-11-20 00:00:00.174+00 | 2026-12-08 01:00:00.756+00 |   59
+ Fireblocks | Client A | 2026-11-20 00:00:00.175+00 | 2026-12-08 01:00:00.715+00 |   57
+
+=== Utila credentials (psp_credentials, deleted rows included) ===
+ provider | client   | created_at                 | deleted_at
+----------+----------+----------------------------+-----------
+ utila    | Client A | 2026-11-16 17:58:31.928+00 |

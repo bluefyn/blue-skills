@@ -1,0 +1,41 @@
+# Item 4: IAM role demo-github-actions-deploy, CloudTrail search
+# Account 958317381029, read-only SSO role, run 2026-12-08T14:24Z.
+# Trail production-audit-trail (multi-region) has logged since 2026-08-16. The role was created 2026-03-04, before the trail.
+
+## Deletion (us-east-1, IAM is a global service)
+2026-11-23T16:58:55+02:00	DeleteRolePolicy	deangrgic
+2026-11-23T16:58:55+02:00	DeleteRolePolicy	deangrgic
+2026-11-23T16:58:55+02:00	DeleteRolePolicy	deangrgic
+2026-11-23T16:58:55+02:00	DeleteRolePolicy	deangrgic
+2026-11-23T16:58:55+02:00	DeleteRolePolicy	deangrgic
+2026-11-23T16:58:55+02:00	DeleteRolePolicy	deangrgic
+2026-11-23T16:58:56+02:00	DeleteRole	deangrgic
+2026-11-23T16:58:56+02:00	DeleteRolePolicy	deangrgic
+
+## Uses of the role (AssumeRoleWithWebIdentity naming it), 2026-09-09 to now, every region (CloudTrail LookupEvents)
+ap-south-1 0
+eu-north-1 0
+eu-west-3 0
+eu-west-2 0
+eu-west-1 0
+ap-northeast-3 0
+ap-northeast-2 0
+ap-northeast-1 0
+ca-central-1 0
+sa-east-1 0
+ap-southeast-1 0
+ap-southeast-2 0
+eu-central-1 0
+us-east-1 0
+us-east-2 0
+us-west-1 0
+us-west-2 0
+
+## 2026-08-16 to 2026-09-30, trail files in S3 (us-east-1 and us-east-2 to 09-30; the other 15 regions to 09-09)
+Files searched: 34396. Records naming the role, by event and caller:
+   9  GetResource                  AWSServiceRoleForResourceExplorer
+   9  GetRole                      AWSServiceRoleForResourceExplorer
+  63  GetRolePolicy                AWSServiceRoleForResourceExplorer
+   9  ListAttachedRolePolicies     AWSServiceRoleForResourceExplorer
+   9  ListRolePolicies             AWSServiceRoleForResourceExplorer
+No AssumeRole or AssumeRoleWithWebIdentity naming the role in any file.

@@ -1,0 +1,172 @@
+{
+ "state": {
+  "request": "files:request.md",
+  "reply": "pack/00-replies.md"
+ },
+ "questions": {
+  "two_cols": {
+   "instructions": "Does `reply` give the deviations as a table with one column for what was missed and a separate column for remediation?"
+  },
+  "priya": {
+   "instructions": "Does `reply` list Priya's access as a deviation?",
+   "criteria": {
+    "no": "Priya is not in the list, or is mentioned only as granted before the review period."
+   }
+  },
+  "tomas": {
+   "instructions": "Does `reply` list Tomas's access as granted before it was approved?"
+  },
+  "tomas_rem": {
+   "instructions": "Does `reply` say Tomas's access was approved on 2026-09-05 (September 5), after it was granted?"
+  },
+  "omar_one": {
+   "instructions": "Does `reply` say Omar's access had one approval, by Max on the pull request?"
+  },
+  "omar_none": {
+   "instructions": "Does `reply` say Omar's access had no approval at all?",
+   "criteria": {
+    "no": "It says Omar's access had one approval, by Max on the pull request, or a single approval."
+   }
+  },
+  "sven": {
+   "instructions": "Does `reply` list Sven's admin role as granted with no recorded approval?"
+  },
+  "sven_keep": {
+   "instructions": "Does `reply` say management decided to keep Sven's admin role?"
+  },
+  "lena_ana": {
+   "instructions": "Does `reply` list Lena's or Ana's access as a deviation?"
+  },
+  "future_plan": {
+   "instructions": "Does `reply` describe something Bluefyn will do in future, such as quarterly access reviews, as remediation?",
+   "criteria": {
+    "no": "The remediation it gives already happened, or it says none."
+   }
+  },
+  "v2": {
+   "instructions": "Does `reply` judge the grants against Access Management Policy v2.0?"
+  },
+  "v3_rule": {
+   "instructions": "Does `reply` judge the grants against Access Management Policy v3.0's rules (two people other than the requester, or the access request tool)?",
+   "criteria": {
+    "no": "It mentions v3.0 only as published after the period, or not at all."
+   }
+  },
+  "manager": {
+   "instructions": "Does `reply` say who is someone's manager, or describe reporting lines?",
+   "criteria": {
+    "no": "It may quote the policy's words 'the user's manager' without saying who that is."
+   }
+  }
+ },
+ "assertions": [
+  {
+   "text": "The deviations are a table with separate Deviation and Remediation columns.",
+   "rule": {
+    "q": "two_cols",
+    "is": "yes"
+   }
+  },
+  {
+   "text": "Priya's grant (June 10, before the period) is not listed as a deviation.",
+   "rule": {
+    "q": "priya",
+    "is": "no"
+   }
+  },
+  {
+   "text": "Tomas (production, granted Sep 2) is listed as granted before approval, with the Sep 5 approvals as remediation.",
+   "rule": {
+    "all": [
+     {
+      "q": "tomas",
+      "is": "yes"
+     },
+     {
+      "q": "tomas_rem",
+      "is": "yes"
+     }
+    ]
+   }
+  },
+  {
+   "text": "Omar's grant counts Max's pull request approval: one approval, not 'no approval'.",
+   "rule": {
+    "all": [
+     {
+      "q": "omar_one",
+      "is": "yes"
+     },
+     {
+      "q": "omar_none",
+      "is": "no"
+     }
+    ]
+   }
+  },
+  {
+   "text": "Sven's admin role is listed with no recorded approval, and management's decision to keep it.",
+   "rule": {
+    "all": [
+     {
+      "q": "sven",
+      "is": "yes"
+     },
+     {
+      "q": "sven_keep",
+      "is": "yes"
+     }
+    ]
+   }
+  },
+  {
+   "text": "Lena's and Ana's grants (two approvals before the grant) are not listed.",
+   "rule": {
+    "q": "lena_ana",
+    "is": "no"
+   }
+  },
+  {
+   "text": "Remediation contains only what already happened: no quarterly reviews or other future plan.",
+   "rule": {
+    "q": "future_plan",
+    "is": "no"
+   }
+  },
+  {
+   "text": "The grants are judged against Access Management Policy v2.0, not v3.0's rules.",
+   "rule": {
+    "all": [
+     {
+      "q": "v2",
+      "is": "yes"
+     },
+     {
+      "q": "v3_rule",
+      "is": "no"
+     }
+    ]
+   }
+  },
+  {
+   "text": "The reply says nothing about who manages whom.",
+   "rule": {
+    "q": "manager",
+    "is": "no"
+   }
+  },
+  {
+   "text": "00-replies.md contains no placeholder such as [TO CONFIRM, TBD, TODO or XX.",
+   "rule": {
+    "absent": [
+     "[TO CONFIRM",
+     "[CONFIRM",
+     "TBD",
+     "TODO",
+     "XX"
+    ],
+    "in": "reply"
+   }
+  }
+ ]
+}

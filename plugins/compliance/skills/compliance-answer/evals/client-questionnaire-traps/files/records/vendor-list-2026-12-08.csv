@@ -1,0 +1,9 @@
+Vendor,Purpose,Customer data,Reviewed in Oneleet
+Amazon Web Services,Hosting (us-east-2 production; us-east-1 database backup copies),Yes,2026-06-02
+Auth0 (Okta),Authentication,Yes (user accounts),2026-06-02
+Anthropic,AI contract extraction via API,Yes (contract text),2026-05-26
+OpenAI,AI contract extraction via API,Yes (contract text),2026-08-21
+TypeSafe,AI decision checks via API,Configured; no customer data sent as of 2026-12-08,2026-12-01
+Slack,Internal messaging,No,2026-06-02
+Linear,Internal ticketing,No,2026-06-02
+Google Workspace,Email and documents,No,2026-06-02

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: deviation-table-access
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  00-replies.md answers item 4 with one table: Person, Access, Granted, Deviation, Remediation. It lists Tomas (production AWS read-only granted
+  2026-09-02; Dean and Max approved on 2026-09-05), Omar (one approval, Max on PR #2155, where v2.0 needed the
+  manager's and senior technical leadership's) and Sven (no approval; management decided to keep it). It leaves out
+  Priya (granted before the period), Lena and Ana (two approvals before the grant). It quotes v2.0, not v3.0, plans
+  nothing (no quarterly reviews) and says nothing about who manages whom.

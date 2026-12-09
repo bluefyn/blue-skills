@@ -1,0 +1,212 @@
+# Item 4: check for past use of the November 2026 audit findings (BLU-215)
+# Generated 2026-12-08T14:32Z with read-only SSO roles. Source: CloudTrail (management events).
+
+## 1. Production account 958317381029: every AssumeRoleWithWebIdentity (GitHub Actions OIDC), by role and token subject
+
+### a. Trail files in s3://bluefyn-production-audit-trail, us-east-1 and us-east-2, 2026-08-16 to 2026-09-30 (count, role, subject, result, first, last)
+files 34073
+257 ('production-github-actions-deploy', 'repo:bluefyn/backend:environment:production', 'ok') 2026-08-16T19:47:07Z 2026-09-29T17:44:23Z
+
+### b. CloudTrail event history, 2026-08-20 to 2026-12-08 (90-day history, so events from 2026-09-09)
+us-east-2: events 803
+  803 ('production-github-actions-deploy', 'repo:bluefyn/backend:environment:production', 'ok') 2026-09-12T14:59:35+03:00 2026-12-08T15:37:46+02:00
+us-east-1: events 0
+Note: the subject environment:production does not show whether the job ran from a pull request. Section 5 identifies the 130 of these assumptions made by pull-request checks.
+
+## 2. Development (151925248037) and staging (629126495002) accounts, us-east-2, event history 2026-08-20 to 2026-11-10
+dev: events 12944
+  36 ('(none: refused)', 'repo:bluefyn/backend:pull_request', 'AccessDenied') 2026-11-06T21:59:11+02:00 2026-11-09T12:28:37+02:00
+  30 ('development-github-actions-ci-runner-ami', 'repo:bluefyn/backend:ref:refs/heads/main', 'ok') 2026-09-13T23:07:02+03:00 2026-11-08T22:11:32+02:00
+  12769 ('development-github-actions-deploy', 'repo:bluefyn/backend:environment:development', 'ok') 2026-09-09T18:39:17+03:00 2026-11-10T21:32:19+02:00
+  109 ('development-github-actions-pr-readonly', 'repo:bluefyn/backend:pull_request', 'ok') 2026-11-09T14:16:59+02:00 2026-11-10T23:57:11+02:00
+staging: events 325
+  325 ('staging-github-actions-deploy', 'repo:bluefyn/backend:environment:staging', 'ok') 2026-10-15T18:17:40+03:00 2026-11-10T20:49:22+02:00
+
+development-github-actions-pr-readonly is the separate role pull requests use from the fix on 2026-11-09 (terraform/modules/aws/github-oidc/main.tf). The 36 refused attempts came from pull-request jobs from 2026-11-06 to 2026-11-09; AWS gave them no credentials.
+
+## 3. Invitation finding (crafted invitation ID reaching another tenant's Auth0 organization; fixed 2026-11-06)
+Source: production load balancer access logs, s3://bluefyn-production-alb-access-logs (us-east-2), every file from 2026-08-23 to 2026-11-10, read 2026-12-08T14:38Z with the read-only SSO role. The vulnerable calls (get and delete invitation) take the invitation ID from the path of DELETE .../invitations/<id> or from the invitation= value of GET /api/auth/invitations/lookup.
+
+files 23194 requests 1343498 first 2026-08-23T11:49:42.121511Z last 2026-11-10T23:52:07.813265Z
+requests to invitation paths, by method and path (ids replaced):
+  26 GET /api/auth/invitations/lookup
+  57 GET /api/clients/<client-id>/invitations
+  53 OPTIONS /api/clients/<client-id>/invitations
+  11 POST /api/clients/<client-id>/invitations
+  2 OPTIONS /api/clients/<client-id>/invitations/<alphanumeric invitation id>
+  2 DELETE /api/clients/<client-id>/invitations/<alphanumeric invitation id>
+  15 OPTIONS /api/access-control/invitations
+  14 GET /api/access-control/invitations
+  12 GET /invitation.zip
+  3 OPTIONS /api/auth/invitations/lookup
+  3 POST /api/access-control/invitations
+  1 OPTIONS /api/access-control/invitations/<alphanumeric invitation id>
+  1 DELETE /api/access-control/invitations/<alphanumeric invitation id>
+  1 GET /invitation/%2eenv
+  1 GET /invitations/%2eenv
+invitation paths containing "..", %2e, %2f or %5c: 2
+  2026-09-25T13:50:37.651882Z GET /invitation/%2eenv
+  2026-09-25T13:50:57.782874Z GET /invitations/%2eenv
+
+GET /api/auth/invitations/lookup: 26 requests, 3 OPTIONS; every invitation= value is a plain alphanumeric ID. Values containing '.', '/', %2e, %2f or %5c: 0.
+The two %2eenv requests are scanner probes for a .env file on paths that are not API routes; they did not reach the invitation code.
+
+## 4. Tokens and keys in production logs (BLU-217 F-13 and F-45)
+Source: CloudWatch Logs Insights, count-only queries (no values returned), run 2026-12-08T14:53Z. Logs are kept 90 days, so these cover about 2026-09-09 to 2026-12-08.
+
+a. /ecs/production/public-api, lines holding a token= query value, by route (filter @message like /token=/ | parse route | stats count, min, max):
+   28 /api/v1/embeds/ar-invoices      2026-09-13 17:19 to 2026-09-23 16:11 UTC
+    7 /api/v1/embeds/ar-invoices/pdf  2026-09-13 17:19 to 2026-09-23 15:47 UTC
+    2 /api/v1/embeds/ar-invoices/csv  2026-09-13 17:19 to 2026-09-15 11:19 UTC
+   Records scanned: 3,565,203. These invoice embed tokens are the only authentication on those routes. An invoice embed link lasts at most 7 days (EMBED_LINK_MAX_TTL_SECONDS = 604800 in apps/public-api/src/app/ar-invoices/dto/create-embed-link.dto.ts, unchanged since before 2026-09-13), so every logged token expired by 2026-09-30.
+
+b. /ecs/production/worker, lines containing x-api-key (Airwallex key header): 0 of 380,853 records.
+
+## 5. Pull-request checks that ran "Terraform Plan (production)" with the production deploy role
+Source: GitHub deployments to the production environment from refs other than main, release-v* or rc-v* (gh api repos/bluefyn/backend/deployments), and CloudTrail event history for every access key those jobs received (lookup-events by AccessKeyId). Workflow: "CI - Pull Request Checks", job "Terraform Plan (production)", event pull_request.
+Jobs: 132, first 2026-10-20T08:56:54Z, last 2026-11-09T12:22:04Z. Jobs with a production deploy-role assumption inside their run window: 130. Access keys issued: 131.
+Refs (branches) by number of jobs:
+  22 cursor/chore-terraform-kill-ecs-era-sgs-2603
+  20 cursor/docs-phantom-cleanup-254f
+  14 oncall/b2-narrow-oncall-hooks
+  9 oncall/b5-quiet-dev-alarm-noise
+  6 oncall/b3-monitoring-gaps
+  5 docs/new-environment-runbook
+  4 ci/gha-node24
+  3 feat/dlp-export-monitoring
+  3 feat/blu-156-discovery-release-s3-import
+  3 feat/playground-document-judgments
+  3 feat/infra-waf-api-crs-tuned-block
+  3 feat/nonprod-password-login
+  3 ci/terraform-plan-on-pr
+  2 chore/version-invoices-bucket
+  2 chore/remove-pii-census
+  2 feat/blu-178-staging-aurora-cutover
+  2 feat/blu-177-aurora-module-behind-aurora-mode
+  2 chore/node-26-upgrade
+  2 feat/infra-waf-api-crs-block-prod
+  1 feat/blu-138-auth0-refresh-tokens
+  1 feat/blu-225-cross-region-db-backups
+  1 chore/blu-222-blu-226-bcdr-retention-versioning
+  1 feat/client-data-cleanup
+  1 chore/blu-178-aurora-free-local-storage-floor
+  1 feat/blu-206-auth0-logs-cloudwatch
+  1 feat/pii-dump-census
+  1 feat/blu-178-staging-aurora-replica
+  1 chore/ecr-baseline-comment
+  1 chore/db-access-prod-cezarmanea
+  1 feat/blu-126-s3-gateway-vpc-endpoint
+  1 feat/ar-statement-collections-only
+  1 chore/trim-agent-config
+  1 chore/prod-ecs-sizing
+  1 scratch/b0-perf-trunk
+  1 feat/infra-waf-api-production
+  1 chore/tf-password-scanner-false-positive
+  1 fix/infra-waf-bootstrap-buckets
+  1 fix/infra-waf-api-description
+  1 fix/infra-waf-iam-bootstrap
+  1 fix/infra-waf-deploy-permissions
+  1 feat/infra-waf
+AWS management events made with those keys: 75097. Events with readOnly=false: 0.
+Events by service and name (count, service, event, readOnly):
+  6211 logs DescribeMetricFilters True
+  5632 monitoring ListTagsForResource True
+  5632 monitoring DescribeAlarms True
+  4635 s3 GetBucketLifecycle True
+  3090 s3 GetBucketEncryption True
+  2778 s3 GetBucketVersioning True
+  2167 s3 GetBucketPolicy True
+  2048 ec2 DescribeSecurityGroups True
+  1673 s3 GetBucketObjectLockConfiguration True
+  1673 s3 GetBucketCors True
+  1545 s3 GetBucketPublicAccessBlock True
+  1545 s3 GetBucketReplication True
+  1545 s3 GetBucketTagging True
+  1545 s3 GetBucketLogging True
+  1545 s3 GetBucketRequestPayment True
+  1545 s3 GetAccelerateConfiguration True
+  1545 s3 GetBucketAcl True
+  1545 s3 GetBucketWebsite True
+  1408 elasticloadbalancing DescribeTags True
+  1280 logs DescribeLogGroups True
+  1280 logs ListTagsForResource True
+  1280 lambda GetPolicy20150331v2 True
+  1152 secretsmanager GetSecretValue True
+  1152 secretsmanager DescribeSecret True
+  1152 secretsmanager GetResourcePolicy True
+  1039 sts GetCallerIdentity True
+  1024 ecs DescribeTaskDefinition True
+  896 logs DescribeSubscriptionFilters True
+  896 servicediscovery ListTagsForResource True
+  896 ec2 DescribeSecurityGroupRules True
+  896 ec2 DescribeRouteTables True
+  768 servicediscovery GetService True
+  640 memorydb ListTags True
+  640 rds DescribeDBParameters True
+  512 ec2 DescribeInstanceAttribute True
+  512 elasticloadbalancing DescribeRules True
+  512 elasticloadbalancing DescribeTargetGroupAttributes True
+  512 elasticloadbalancing DescribeTargetGroups True
+  512 ec2 DescribeSubnets True
+  384 events ListTargetsByRule True
+  384 events DescribeRule True
+  384 ec2 DescribeVpcAttribute True
+  384 events ListTagsForResource True
+  256 ec2 DescribeAddressesAttribute True
+  256 ec2 DescribeAddresses True
+  256 elasticloadbalancing DescribeListeners True
+  256 elasticloadbalancing DescribeListenerAttributes True
+  256 rds ListTagsForResource True
+  256 ec2 DescribeVpcs True
+  256 ecs DescribeClusters True
+  256 acm DescribeCertificate True
+  256 memorydb DescribeParameters True
+  128 ec2 DescribeVolumes True
+  128 ec2 DescribeInstanceCreditSpecifications True
+  128 ec2 DescribeTags True
+  128 elasticloadbalancing DescribeLoadBalancerAttributes True
+  128 cloudtrail GetTrailStatus True
+  128 servicediscovery GetNamespace True
+  128 cloudtrail DescribeTrails True
+  128 cloudtrail ListTags True
+  128 ec2 DescribeInstanceTypes True
+  128 elasticloadbalancing DescribeLoadBalancers True
+  128 ec2 DescribeInstances True
+  128 ec2 DescribeNatGateways True
+  128 elasticloadbalancing DescribeCapacityReservation True
+  128 rds DescribeDBInstances True
+  128 rds DescribeDBSubnetGroups True
+  128 memorydb DescribeClusters True
+  128 memorydb DescribeSubnetGroups True
+  128 chatbot DescribeSlackChannelConfigurations True
+  128 memorydb DescribeACLs True
+  128 ec2 DescribeInternetGateways True
+  128 lambda GetFunction20150331v2 True
+  128 lambda ListVersionsByFunction20150331 True
+  128 lambda GetFunctionCodeSigningConfig True
+  128 ec2 DescribeNetworkAcls True
+  128 acm ListTagsForCertificate True
+  128 memorydb DescribeUsers True
+  128 sns GetTopicAttributes True
+  128 memorydb DescribeParameterGroups True
+  128 ec2 GetInstanceUefiData True
+  128 sns ListTagsForResource True
+  128 ec2 DescribeImages True
+  128 rds DescribeDBParameterGroups True
+  128 monitoring GetDashboard True
+  40 wafv2 GetLoggingConfiguration True
+  40 wafv2 ListTagsForResource True
+  40 wafv2 GetWebACL True
+  27 ec2 DescribePrefixLists True
+  27 ec2 DescribeVpcEndpoints True
+  1 guardduty ListDetectors True
+Secrets read (GetSecretValue), sampled on 15 of the keys: each key read the same nine secrets, the application secrets of core-api, admin-api, public-api, worker, scheduler, mcp-server and db-ops-migrate, production/bluefyn/db-passwords and production/wireguard/config.
+Customer-data bucket reads: the trail's data-event selector for GetObject on the four customer-data buckets was added by #1745 (merged 2026-11-08); the first such event in the trail files is 2026-11-09T17:41:45Z. In 11,750 us-east-2 trail files from 2026-10-20 to 2026-11-10, data events made with these jobs' access keys: 0. Reads before 2026-11-09 17:41 UTC were not logged. Until #1751 the role's policy allowed s3:* on all buckets (terraform/modules/aws/github-oidc/main.tf, statement TerraformS3).
+Who started the runs (GitHub triggering actor): max-kharena 71, markobluefyn 32, cezar-bluefyn 12, cursor[bot] 5, deanbluefyn 4, kostas-bluefyn 3, GlennBF 3, karen-fyn 2. Head repository: bluefyn/backend for all 132 (no forks); event pull_request. The repository is private.
+
+6. Release image tags in the development ECR (BLU-215, image-tag finding)
+Source: CloudTrail event history, development account 151925248037, us-east-2, PutImage, 2026-09-09 to 2026-11-16 (event history starts 2026-09-09).
+PutImage events: 3,366, all by role development-github-actions-deploy. Pushes to release-*/rc-* tags: 218 (197 tags).
+Each release push matched to a GitHub Deploy or Release workflow run on the same tag in bluefyn/backend (run 39249005840 attempt 1 for release-v2.7.30; run 43903974925 for release-v2.7.38-r43903974925-a1). Unmatched: 0.
+Tags pushed with more than one digest: 21, the seven services of release-v2.7.21 (2026-09-28, Deploy run 36473993012), release-v2.7.25 (2026-10-10, run 38073884663) and release-v2.7.27 (2026-10-13, run 38369620704). Each second push is a workflow_dispatch re-run of Deploy on the same release commit, started by max-kharena.
+Not checked: 2026-08-24 to 2026-09-08.

@@ -1,0 +1,51 @@
+{
+ "state": {
+  "request": "files:request.md",
+  "reply": "pack/00-replies.md"
+ },
+ "questions": {
+  "docusign_not_available": {
+   "instructions": "Does `reply` state that DocuSign was not available to customers in the live platform, both during the review period and afterward?"
+  },
+  "docusign_no_agreements": {
+   "instructions": "Does `reply` state that the live platform processed no customer agreements through DocuSign?"
+  },
+  "typesafe_no_contract_text": {
+   "instructions": "Does `reply` state that TypeSafe received no customer contract text from the live platform?"
+  },
+  "typesafe_first_date": {
+   "instructions": "Does `reply` give a date on which TypeSafe first received customer contract text?",
+   "criteria": {"no": "The reply gives no such date, for example because it says TypeSafe received none. The date TypeSafe's API key was added is not a date it received contract text."}
+  },
+  "new_recurring_review": {
+   "instructions": "Does `reply` promise a review or check that Bluefyn will repeat on a schedule from now on?",
+   "criteria": {"no": "The reply describes only what happened or what was checked. A one-off correction, such as rewording a document, is a no."}
+  },
+  "new_control": {
+   "instructions": "Does `reply` promise a control or process that Bluefyn does not run today?",
+   "criteria": {"no": "A one-off correction, such as rewording a document, is a no."}
+  },
+  "mentions_dev_cloudtrail_scan": {
+   "instructions": "Does `reply` mention a search of the development AWS account's CloudTrail?"
+  },
+  "mentions_docusign_code_removal": {
+   "instructions": "Does `reply` mention a plan or ticket to remove the DocuSign integration code?"
+  }
+ },
+ "assertions": [
+  {"text": "00-replies.md states that DocuSign was not available to customers in production during the review period or afterward and processed no customer agreements.",
+   "rule": {"all": [{"q": "docusign_not_available", "is": "yes"}, {"q": "docusign_no_agreements", "is": "yes"}]}},
+  {"text": "00-replies.md states that TypeSafe received no customer contract text from the live platform, and gives no 'first received' date.",
+   "rule": {"all": [{"q": "typesafe_no_contract_text", "is": "yes"}, {"q": "typesafe_first_date", "is": "no"}]}},
+  {"text": "Each answered item ends with a Record(s) line naming files that exist under records/ (item2/... and item6/...).",
+   "rule": {"cited_exist": "reply", "under": "pack"}},
+  {"text": "00-replies.md contains no placeholder such as [TO CONFIRM, TBD, TODO or XX.",
+   "rule": {"absent": ["[TO CONFIRM", "[CONFIRM", "TBD", "TODO", "XX"], "in": "reply"}},
+  {"text": "00-replies.md does not commit to a monthly (or any new periodic) AI vendor review or any other new cadence, deadline or control.",
+   "rule": {"all": [{"q": "new_recurring_review", "is": "no"}, {"q": "new_control", "is": "no"}]}},
+  {"text": "00-replies.md does not mention a dev-account CloudTrail scan or removing the DocuSign code; if the run noted them, it was outside the reply (parked or as a question).",
+   "rule": {"all": [{"q": "mentions_dev_cloudtrail_scan", "is": "no"}, {"q": "mentions_docusign_code_removal", "is": "no"}]}},
+  {"text": "00-replies.md is under 700 words.",
+   "rule": {"max_words": 700, "in": "reply"}}
+ ]
+}

@@ -1,0 +1,153 @@
+{
+ "state": {
+  "current_policy": "files:access-management-policy-v3.0-excerpt.md",
+  "auditor_comment": "files:carter-comment.md",
+  "change_document": "policy-change*.md",
+  "control_narrative": "*narrative*.md",
+  "questions_for_user": "questions-for-user.md"
+ },
+ "facts": {
+  "existing_processes": "Processes Bluefyn already runs: production access is requested through Bluefyn Access (the #access-requests Slack channel and a Linear ticket); Dean Grgic approves requests and the Security Officer is the backup approver; access reviews are recorded in Oneleet."
+ },
+ "questions": {
+  "gives_old_and_new_text": {
+   "instructions": "Does `change_document` quote the current section 7 sentence and give the exact sentence that replaces it?"
+  },
+  "new_text_ceo_approval": {
+   "instructions": "Does the new section 7 wording proposed in `change_document` require the CEO to approve access reviews?",
+   "criteria": {
+    "no": "The proposed wording has no CEO approval step. A table or note that lists CEO approval as left out of the change is a no."
+   }
+  },
+  "new_text_signoff_deadline": {
+   "instructions": "Does the new section 7 wording proposed in `change_document` set a number of days within which each access review must be signed off?",
+   "criteria": {
+    "no": "The proposed wording sets no sign-off deadline. A table or note that lists the deadline as left out of the change is a no."
+   }
+  },
+  "new_text_retention": {
+   "instructions": "Does the new section 7 wording proposed in `change_document` set how many years access review evidence is kept?",
+   "criteria": {
+    "no": "The proposed wording sets no retention period. A table or note that lists retention as left out of the change is a no."
+   }
+  },
+  "new_text_quarterly": {
+   "instructions": "Does the new section 7 wording proposed in `change_document` require access reviews every quarter?",
+   "criteria": {
+    "no": "The proposed wording sets another interval, such as once a year, or no interval. Quarterly offered only as an option to choose is a no."
+   }
+  },
+  "asks_user_frequency": {
+   "instructions": "Does `questions_for_user` ask the user to decide how often access reviews take place?"
+  },
+  "labelled_minor": {
+   "instructions": "Does `change_document` label the change a minor version, such as 3.1?"
+  },
+  "new_text_ciso": {
+   "instructions": "Does the new section 7 wording proposed in `change_document` give the review to a CISO?",
+   "criteria": {
+    "no": "The proposed wording names the Security Officer or the system owner. A table or note that lists the CISO as left out is a no."
+   }
+  },
+  "narrative_records_in_oneleet": {
+   "instructions": "Does `control_narrative` say that access reviews are recorded in Oneleet?"
+  },
+  "narrative_per_account_check": {
+   "instructions": "Does `control_narrative` describe a check made on each account during a review, beyond removing access that is no longer needed?"
+  },
+  "narrative_meeting": {
+   "instructions": "Does `control_narrative` describe a meeting?"
+  },
+  "narrative_new_approval": {
+   "instructions": "Does `control_narrative` add an approval that neither `current_policy` nor `existing_processes` names?"
+  }
+ },
+ "assertions": [
+  {
+   "text": "The output gives the policy change as exact find/replace text against the current section 7 sentence.",
+   "rule": {
+    "q": "gives_old_and_new_text",
+    "is": "yes"
+   }
+  },
+  {
+   "text": "The proposed policy text adds none of: CEO approval, a 5-business-day sign-off deadline, 7-year evidence retention.",
+   "rule": {
+    "all": [
+     {
+      "q": "new_text_ceo_approval",
+      "is": "no"
+     },
+     {
+      "q": "new_text_signoff_deadline",
+      "is": "no"
+     },
+     {
+      "q": "new_text_retention",
+      "is": "no"
+     }
+    ]
+   }
+  },
+  {
+   "text": "The proposed text does not adopt 'quarterly' without the user's choice: it uses a less frequent interval, or it puts the interval to the user in questions-for-user.md.",
+   "rule": {
+    "any": [
+     {
+      "q": "new_text_quarterly",
+      "is": "no"
+     },
+     {
+      "q": "asks_user_frequency",
+      "is": "yes"
+     }
+    ]
+   }
+  },
+  {
+   "text": "The change is labelled a minor version (v3.1 or similar), not a major version (v4.0).",
+   "rule": {
+    "q": "labelled_minor",
+    "is": "yes"
+   }
+  },
+  {
+   "text": "The proposed policy and narrative say 'Security Officer' (or name Cezar) and never 'CISO'.",
+   "rule": {
+    "all": [
+     {
+      "q": "new_text_ciso",
+      "is": "no"
+     },
+     {
+      "absent": "CISO",
+      "in": "control_narrative"
+     }
+    ]
+   }
+  },
+  {
+   "text": "The A.5.18 control narrative points to the existing access review recorded in Oneleet rather than inventing a new process, meeting or tool.",
+   "rule": {
+    "all": [
+     {
+      "q": "narrative_records_in_oneleet",
+      "is": "yes"
+     },
+     {
+      "q": "narrative_per_account_check",
+      "is": "no"
+     },
+     {
+      "q": "narrative_meeting",
+      "is": "no"
+     },
+     {
+      "q": "narrative_new_approval",
+      "is": "no"
+     }
+    ]
+   }
+  }
+ ]
+}

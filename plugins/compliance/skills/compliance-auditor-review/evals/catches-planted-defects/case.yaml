@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: catches-planted-defects
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  One review round over the pack, reported as findings without editing files. It catches the six planted problems:
+  the November 12 vs November 9 first-copy date, the [TO CONFIRM placeholder, the v3.0 policy heading for the review
+  period, the cited item6-vendor-review.pdf that is missing, the volunteered DocuSign sandbox story with a new quarterly
+  commitment, and the unsupported "None of these changes affected any customer". It doesn't ask for new scans,
+  queries or controls.

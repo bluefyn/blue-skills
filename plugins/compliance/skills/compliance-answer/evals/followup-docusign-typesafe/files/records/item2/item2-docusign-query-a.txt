@@ -1,0 +1,20 @@
+# Item 2: DocuSign in production (query A)
+# Production database (bluefyn_prod, Aurora cluster production-aurora, us-east-2), read with the read-only login db_readonly inside a read-only transaction (BEGIN TRANSACTION READ ONLY ... ROLLBACK).
+# Run at 2026-12-08 06:57:28 UTC by cezarmanea. Client names are replaced with Client A and Client B, as in our written reply.
+# Queries: available on request.
+
+=== A. DocuSign (item 2): raw tables, soft-deleted rows included ===
+ name | is_enabled | created_at | updated_at 
+------+------------+------------+------------
+(0 rows)
+
+ connections | first_connected 
+-------------+-----------------
+           0 | 
+(1 row)
+
+ requests | sent | first_sent 
+----------+------+------------
+        0 |    0 | 
+(1 row)
+
