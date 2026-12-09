@@ -1,14 +1,14 @@
 ---
 name: copywriter
-description: Turn any text into Bluefyn copy. It rewrites notes, call summaries, emails, transcripts, old decks and long documents into the one pager content file (the JSON that one-pager and dream build from), and it rewrites sales, marketing and customer-facing prose into plain, professional business text in the Bluefyn voice. Use it before building a one pager or a dream from raw material, when someone asks to "write the copy" or "make this a one pager", or when a customer-facing draft needs to sound professional or like Bluefyn. To only cut AI tells from text (PR text, docs, replies), use unslop instead.
+description: Turn any text into Bluefyn copy. It rewrites notes, call summaries, emails, transcripts, old decks and long documents into the one pager content file (the JSON that build-one-pager and dream build from), and it rewrites sales, marketing and customer-facing prose into plain, professional business text in the Bluefyn voice. Use it before building a one pager or a dream from raw material, when someone asks to "write the copy" or "make this a one pager", or when a customer-facing draft needs to sound professional or like Bluefyn. To only cut AI tells from text (PR text, docs, replies), use unslop instead.
 ---
 
 # Bluefyn copywriter
 
 This skill writes the words. It has two jobs:
 
-1. **Content for a page.** Any source in, one content file out, in the one-pager schema. The
-   one-pager and dream skills build from that file.
+1. **Content for a page.** Any source in, one content file out, in the build-one-pager schema. The
+   build-one-pager and dream skills build from that file.
 2. **Plain business prose.** Any draft in (an email, a post, a doc, a PR description), the same message out
    in the Bluefyn voice.
 
@@ -57,7 +57,7 @@ Only `headline` and `next` are required. Leave out a section the source says not
 filling it with something plausible. If the page cannot work without something the source lacks (who it
 is for, the next step, the contact), ask once, with all your questions together.
 
-The field lengths are in one-pager `references/content-schema.md`. Read it before you write.
+The field lengths are in build-one-pager `references/content-schema.md`. Read it before you write.
 `../one-pager/examples/acme.json` is a complete file to copy.
 
 ### Decide how much you may change
@@ -89,7 +89,7 @@ team told us", "Who we are") and say that you added them.
 ### Check, then hand over
 
 Run the checker on the file and fix every problem. Notes are judgment calls, so read them and decide. Then
-build with one-pager (or dream for three designs). Its report is the final check for fit.
+build with build-one-pager (or dream for three designs). Its report is the final check for fit.
 
 When you hand over, say that you wrote the copy from their material, list anything you were unsure of,
 and list the labels you added.

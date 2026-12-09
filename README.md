@@ -9,18 +9,17 @@ films folder and the public design-skills repo now take their skills from here.
 
 ## Plugins
 
-Install the ones you need. Each one is a checkbox in the installer.
+Four groups. Install the ones you need: each one is a checkbox in the installer.
 
 | Plugin | What it does | Start it with |
 | --- | --- | --- |
 | `blue` | Coding, and the BLUE lifecycle (formerly FLOW) that takes a task from Linear to a merged PR. Built for bluefyn/backend, whose settings turn it on there. | `/blue:start BLU-123`, `/blue:plan`, `/blue:code`, `/blue:ship`, `/blue:babysit-pr`, `/blue:status`, `/blue:factory`, `/blue:yolo`, `/blue:record-demo`, `/blue:sanitise-contract`, and skills such as `/blue:grill-me`, `/blue:verify-all`, `/blue:how` |
-| `promo-video` | Promo, product and launch films in the Bots-launch format, with ElevenLabs voice, score and sound, rendered on your computer. | "make a Bluefyn video for <feature>", `/promo-video:film`, `/promo-video:stageshow` |
-| `marketing` | The brand book and design method, one pagers from any text, three design options from one content file, and a copywriter. | "make a one pager for Acme from these notes", `/marketing:one-pager`, `/marketing:design`, `/marketing:dream`, `/marketing:copywriter` |
+| `marketing` | Everything for marketing and sales, in the brand: decks, one pagers, promo and launch films with ElevenLabs voice and sound, product mockups, three design options from one content file, copy in the Bluefyn voice, and the brand book. | `/marketing:build-deck`, `/marketing:build-one-pager`, `/marketing:build-video`, `/marketing:build-mockup`, `/marketing:dream`, `/marketing:copywriter`, `/marketing:design`, or just "make a deck for Acme from these notes" |
 | `compliance` | Auditor follow-ups, Oneleet controls and evidence, client security questionnaires, and an outside-reader review. | paste the questions, `/compliance:answer`, `/compliance:auditor-review` |
 | `writing` | `unslop` (cut AI tells from prose) and `bro` (restate the last answer plainly). Every plugin above uses it, so it installs with any of them. | `/writing:unslop`, `/writing:bro` |
 | `all` | Installs every plugin above, and any added later. It has no skills of its own. | |
 
-**Coding stays apart from everything else.** Nothing in `blue` triggers a promo-video, marketing or compliance skill,
+**Coding stays apart from everything else.** Nothing in `blue` triggers a marketing or compliance skill,
 and those three never load coding skills. What they share is `writing`. Skills whose triggers could meet (a Bluefyn
 deck, a mocked UI, "clean up this text") say in their descriptions which one is for code and which is for marketing.
 `npm test` fails if `blue` names a non-coding skill or one plugin reaches into another's folder.
@@ -35,12 +34,13 @@ blue-skills/scripts/install.sh
 ```
 
 <p>
-  <img src="docs/readme/installer.jpg" width="100%" alt="The installer: a checkbox per plugin, with blue, marketing and writing ticked">
+  <img src="docs/readme/installer.jpg" width="100%" alt="The installer: a checkbox for blue, marketing, compliance, writing and all, with blue, marketing and writing ticked">
 </p>
 
 Tick the plugins with space and press enter. Ticking `all` ticks everything; unticking an installed plugin removes
 it. `writing` stays ticked while a plugin that needs it is. The installer also offers to remove older copies that
-would load twice (the `bluefyn-film` plugin and the `bluefyn-*` design skills in `~/.claude/skills`), and, with
+would load twice (the `bluefyn-film` and `promo-video` plugins and the `bluefyn-*` design skills in
+`~/.claude/skills`), and, with
 `blue`, Anthropic's `frontend-design` plugin, which blue's UI work uses.
 
 Without the menu:
@@ -93,11 +93,32 @@ The rest of `blue` works in the terminal and the PR: `/blue:start` imports a Lin
 `/blue:ship` runs `verify-all` and opens the PR, `/blue:babysit-pr` stays on it until GitHub lets it merge, and
 `/blue:status` shows where a task stands.
 
-### promo-video: launch films
+### marketing: decks, one pagers, films, mockups and the brand
 
-`/promo-video:film` makes a film in the house format set by the Bots launch film: the product UI rebuilt on
-Bluefyn paper, a typed prompt, a pointing hand, one night pause, a burst of hits and the ledger lockup, with an
-ElevenLabs voiceover, score and effects, mixed and rendered with motion blur on your computer.
+Everything here follows the brand book, and every builder checks its own output before you see it.
+
+`/marketing:build-deck` turns notes, a call summary or a one pager into a 16:9 deck: navy title and close, paper
+or dark slides, Geist and the brand drawings. It writes an HTML deck to present, a PDF to send and a contact sheet,
+and it reports any slide whose text doesn't fit.
+
+<p>
+  <img src="docs/readme/marketing/deck-light.jpg" width="100%" alt="The Acme Pay example deck in light mode: title, statement, three numbers, compare, plates, steps, product shot, quote and close">
+</p>
+<p>
+  <img src="docs/readme/marketing/deck-dark.jpg" width="100%" alt="The same deck in dark mode">
+</p>
+
+`/marketing:build-one-pager` turns any text into a one-page PDF in the brand, light or dark.
+
+<p>
+  <img src="plugins/marketing/skills/build-one-pager/examples/acme-light.jpg" width="49%" alt="The Acme Pay one pager in light mode">
+  <img src="plugins/marketing/skills/build-one-pager/examples/acme-dark.jpg" width="49%" alt="The Acme Pay one pager in dark mode">
+</p>
+
+`/marketing:build-video` makes a promo or launch film in the house format set by the Bots launch film: the
+product UI rebuilt on Bluefyn paper, a typed prompt, a pointing hand, one night pause, a burst of hits and the
+ledger lockup, with an ElevenLabs voiceover, score and effects, mixed and rendered with motion blur on your
+computer. `/marketing:build-mockup` (Stageshow) builds the faux product UI the films and decks use.
 
 <p>
   <img src="docs/readme/films/bots-title.jpg" width="49%" alt="Bots film: the Bluefyn Bots title among the five bot marks">
@@ -119,24 +140,15 @@ Three more films in the same format: Security, Treasury and Contract tools.
   <img src="docs/readme/films/procurement.jpg" width="49%" alt="Contract tools film: a cleaned contract, its pricing schedule, Bluefyn's read and the answer key">
 </p>
 
-The companies and people in the films (Acme Corp, Northwind Travel, Maya Chen) are made up.
-
-### marketing: one pagers, design options and the brand book
-
-`/marketing:one-pager` turns notes, an email or a call summary into a one-page PDF in the brand, light or dark.
-
-<p>
-  <img src="plugins/marketing/skills/one-pager/examples/acme-light.jpg" width="49%" alt="The Acme Pay one pager in light mode">
-  <img src="plugins/marketing/skills/one-pager/examples/acme-dark.jpg" width="49%" alt="The Acme Pay one pager in dark mode">
-</p>
-
-`/marketing:dream` designs three new and different pages from the same content, each in light and dark.
+`/marketing:dream` designs three new and different pages from the same content, each in light and dark, and
+`/marketing:copywriter` writes the copy for all of them in the Bluefyn voice.
 
 <p>
   <img src="plugins/marketing/skills/dream/examples/acme/sheet.jpg" width="100%" alt="Three designs for Acme Pay, each in light and dark">
 </p>
 
-Acme Pay is a made-up company, and so are its figures.
+The companies, people and figures in the examples and films (Acme Pay, Acme Corp, Northwind Travel, Maya Chen)
+are made up.
 
 `/marketing:design` holds the brand book: color, Geist, the logo, the graphic system built from digits and records,
 and the rules for documents. Every marketing skill follows it.
@@ -179,8 +191,9 @@ gives every plugin `/writing:unslop` and `/writing:bro`.
 | `/flow:start`, `/flow:plan`, `/flow:code`, `/flow:ship`, `/flow:babysit-pr`, `/flow:status`, `/flow:factory`, `/flow:yolo`, `/flow:record-demo`, `/flow:sanitise-contract` | `/blue:` with the same name |
 | backend's `.claude/skills/<name>` (grill-me, verify-all, how, ...) | `/blue:<name>` |
 | task state in `.flow/<key>/`, overrides in `.flow/config.json` | `.blue/`: run `mv .flow .blue` once in each checkout and worktree that has one. In the overrides, `memory.budget.flow` is now `memory.budget.task` |
-| `bluefyn-film@bluefyn-videos` (bluefyn/bluefyn-film) | `promo-video@blue-skills`; the skill is `film`. The tools, the `bluefyn-film` CLI, the saved ElevenLabs key and the films folder are unchanged |
-| bluefyn/design-skills: `bluefyn-design`, `bluefyn-one-pager`, `bluefyn-dream`, `bluefyn-copywriter` | `marketing@blue-skills`: `design`, `one-pager`, `dream`, `copywriter` |
+| `bluefyn-film@bluefyn-videos` (bluefyn/bluefyn-film): `bluefyn-film`, `stageshow` | `marketing@blue-skills`: `build-video`, `build-mockup`. The tools, the `bluefyn-film` CLI, the saved ElevenLabs key and the films folder are unchanged |
+| `promo-video@blue-skills` (briefly, on 2026-12-09) | `marketing@blue-skills`; the installer offers to remove it |
+| bluefyn/design-skills: `bluefyn-design`, `bluefyn-one-pager`, `bluefyn-dream`, `bluefyn-copywriter` | `marketing@blue-skills`: `design`, `build-one-pager`, `dream`, `copywriter` |
 | `bluefyn-unslop`, `bluefyn-bro`, backend's `unslop` and `bro` | `writing@blue-skills`: `unslop`, `bro` |
 | `compliance:compliance-answer`, `compliance:compliance-auditor-review` | `compliance:answer`, `compliance:auditor-review` |
 
@@ -192,7 +205,7 @@ plugins/<plugin>/.claude-plugin/plugin.json
 plugins/<plugin>/skills/<skill>/SKILL.md
 plugins/blue/commands/*.md            the /blue:* lifecycle commands
 plugins/blue/hooks/                   BLUE's hooks: plan gate, task line, Linear owner, review cap, shared memory
-plugins/promo-video/src, dist         the film tools (a local MCP server and the bluefyn-film CLI)
+plugins/marketing/src, dist           the film tools (a local MCP server and the bluefyn-film CLI)
 scripts/install.sh                    the checkbox installer
 scripts/link-skills.sh                links skills for Codex and Cursor
 scripts/check.test.mjs                the marketplace rules

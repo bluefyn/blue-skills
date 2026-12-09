@@ -1,6 +1,6 @@
 ---
-name: film
-description: Make a Bluefyn product, feature or launch video in the house format set by the Bots launch film ("Cut from the mark", accepted 2026-11-30) — the product UI rebuilt in HTML on Bluefyn paper, oversized with fit-to-content close-ups, a typed prompt in a giant pill, a pointing hand, one night pause, a burst of full-frame hits and the ledger lockup — always with an ElevenLabs voiceover (Bella), an ElevenLabs score and sound effects, mixed to −16 LUFS and rendered with motion blur. Use whenever someone asks for a Bluefyn video, film, demo video, feature video, launch clip, promo, teaser or walkthrough of a Bluefyn feature, or to redo, extend or localise one of these films. Drives the plugin's bluefyn-film tools (voiceover, sound, mix, stills, render) and uses onetake for the composition and Stageshow for faux-UI craft. Not for a screen recording of the real app (that's /blue:record-demo in the backend repo).
+name: build-video
+description: Make a Bluefyn product, feature or launch video in the house format set by the Bots launch film ("Cut from the mark", accepted 2026-11-30) — the product UI rebuilt in HTML on Bluefyn paper, oversized with fit-to-content close-ups, a typed prompt in a giant pill, a pointing hand, one night pause, a burst of full-frame hits and the ledger lockup — always with an ElevenLabs voiceover (Bella), an ElevenLabs score and sound effects, mixed to −16 LUFS and rendered with motion blur. Use whenever someone asks for a Bluefyn video, film, demo video, feature video, launch clip, promo, teaser or walkthrough of a Bluefyn feature, or to redo, extend or localise one of these films. Drives the plugin's bluefyn-film tools (voiceover, sound, mix, stills, render) and uses onetake for the composition and the build-mockup skill (Stageshow) for faux-UI craft. Not for a screen recording of the real app (that's /blue:record-demo in the backend repo).
 ---
 
 # Bluefyn film
@@ -47,7 +47,7 @@ steps are the `bluefyn-film` command (`npm link` in the plugin folder; `bluefyn-
    browser where they paste it, and it is saved on their computer only. Never ask for the key in chat, never print
    it, never write it anywhere yourself. Anything else ✗ → give the user the fix line `doctor` printed.
 2. Load the `onetake` skill (the composition rules, render, oracle) and read Stageshow's `references/craft.md` and
-   `references/motion.md` (in this plugin's `skills/stageshow/`) for the UI rebuild. Read
+   `references/motion.md` (in this plugin's `skills/build-mockup/`) for the UI rebuild. Read
    [references/template-map.md](references/template-map.md) before touching `comp.html`.
 3. If the user shared reference clips, analyse them (`analyze_ref.py`) and let their style lead inside this format.
 

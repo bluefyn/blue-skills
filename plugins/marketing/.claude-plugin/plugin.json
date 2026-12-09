@@ -1,12 +1,60 @@
 {
   "name": "marketing",
-  "version": "2.0.0",
-  "description": "Bluefyn's brand and marketing design: the brand book and a design method (design), one pagers from any text (one-pager), three design options from one content file (dream) and a copywriter for the Bluefyn voice (copywriter).",
+  "version": "3.0.0",
+  "description": "Everything Bluefyn makes for marketing and sales, in the brand: decks (build-deck), one pagers (build-one-pager), promo and launch films with ElevenLabs voice, score and sound (build-video), product mockups (build-mockup), three design options from one content file (dream), copy in the Bluefyn voice (copywriter), and the brand book with the brand files (design). The film tools run on your computer.",
   "author": {
     "name": "Bluefyn"
   },
   "homepage": "https://bluefyn.ai",
-  "license": "MIT",
-  "keywords": ["bluefyn", "brand", "one-pager", "copywriting", "design"],
-  "dependencies": ["writing"]
+  "license": "UNLICENSED",
+  "keywords": [
+    "bluefyn",
+    "brand",
+    "marketing",
+    "deck",
+    "one-pager",
+    "video",
+    "launch film",
+    "mockup",
+    "copywriting",
+    "design"
+  ],
+  "dependencies": [
+    "writing"
+  ],
+  "userConfig": {
+    "elevenlabs_api_key": {
+      "type": "string",
+      "title": "ElevenLabs API key",
+      "description": "For narration, music and effects. Optional here: leave it empty and Claude opens a private page on this computer to ask for it (set_elevenlabs_key), or run `bluefyn-film setup`.",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    },
+    "films_dir": {
+      "type": "string",
+      "title": "Films folder",
+      "description": "Where new films are made when only a name is given.",
+      "required": false,
+      "default": "~/Documents/bluefyn-videos/bluefyn-video"
+    }
+  },
+  "mcpServers": {
+    "bluefyn-film": {
+      "command": "sh",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/node.sh",
+        "${CLAUDE_PLUGIN_ROOT}/dist/mcp.mjs"
+      ],
+      "env": {
+        "ELEVENLABS_API_KEY": "${user_config.elevenlabs_api_key}",
+        "BLUEFYN_FILMS_DIR": "${user_config.films_dir}"
+      }
+    }
+  },
+  "network": {
+    "hosts": [
+      "api.elevenlabs.io"
+    ]
+  }
 }

@@ -3,7 +3,7 @@
 // - Every plugin folder is listed in marketplace.json, with the version its plugin.json has.
 // - The `all` bundle depends on every other plugin, and scripts/install.sh offers every plugin.
 // - A skill's folder and its `name` agree, and no two plugins share a skill name (Codex and Cursor see one flat list).
-// - Coding stays apart from the rest: nothing in `blue` names a skill from promo-video, marketing or compliance, and no
+// - Coding stays apart from the rest: nothing in `blue` names a skill from marketing or compliance, and no
 //   plugin reaches into another plugin's folder. Non-coding plugins may use `writing` (unslop, bro), and only that.
 
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ const marketplace = json(join(ROOT, '.claude-plugin/marketplace.json'));
 const folders = readdirSync(PLUGINS).filter((name) => statSync(join(PLUGINS, name)).isDirectory());
 const manifest = (name) => json(join(PLUGINS, name, '.claude-plugin/plugin.json'));
 
-const NON_CODING = ['promo-video', 'marketing', 'compliance'];
+const NON_CODING = ['marketing', 'compliance'];
 const TEXT = /\.(md|mjs|cjs|js|ts|tsx|json|sh|py|html|yaml|yml|txt)$/;
 
 function files(dir) {

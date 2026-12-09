@@ -38,7 +38,7 @@ def find_brand():
     for folder in candidates:
         if os.path.isfile(os.path.join(folder, "brand.py")):
             return folder
-    raise SystemExit("Cannot find the design skill next to one-pager. Install blue-skills' marketing plugin, "
+    raise SystemExit("Cannot find the design skill next to build-one-pager. Install blue-skills' marketing plugin, "
                      "which has both, or set BLUEFYN_DESIGN_DIR to its folder.")
 
 

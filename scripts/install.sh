@@ -16,17 +16,16 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # The plugins, in menu order. `all` is the bundle: installing it installs every other one.
 # Keep these in step with .claude-plugin/marketplace.json (npm test checks it).
-NAMES=(blue promo-video marketing compliance writing)
+NAMES=(blue marketing compliance writing)
 INFO=(
-  "coding and the BLUE lifecycle: /blue:start, /blue:plan, /blue:code, /blue:ship (the backend repo turns it on by itself)"
-  "promo and launch films with ElevenLabs voice, score and sound: /promo-video:film"
-  "brand book, one pagers, design options, copywriter: /marketing:one-pager"
+  "coding and code work: /blue:start, /blue:plan, /blue:ship and the engineering skills (the backend repo turns it on by itself)"
+  "decks, one pagers, films, mockups, design options, copy and the brand: /marketing:build-deck, /marketing:build-video"
   "auditor follow-ups and security questionnaires: /compliance:answer"
   "unslop and bro, shared by every plugin above"
 )
-NEEDS_WRITING=(1 1 1 1 0)
-# Copies from before blue-skills held these plugins. Left installed, they load the same skills twice.
-LEGACY_PLUGINS=(bluefyn-film@bluefyn-videos bluefyn-film@bluefyn bluefyn@bluefyn-design-skills)
+NEEDS_WRITING=(1 1 1 0)
+# Copies from before blue-skills held these plugins (promo-video is in marketing now). Left installed, they load the same skills twice.
+LEGACY_PLUGINS=(bluefyn-film@bluefyn-videos bluefyn-film@bluefyn bluefyn@bluefyn-design-skills promo-video@blue-skills)
 LEGACY_SKILLS=(bluefyn-design bluefyn-one-pager bluefyn-dream bluefyn-copywriter bluefyn-unslop bluefyn-bro)
 
 usage() {
@@ -35,7 +34,7 @@ Install blue-skills plugins in Claude Code.
 
   scripts/install.sh                pick plugins with checkboxes
   scripts/install.sh --all          install every plugin (the `all` bundle)
-  scripts/install.sh --only a,b     install exactly these: blue, promo-video, marketing, compliance, writing
+  scripts/install.sh --only a,b     install exactly these: blue, marketing, compliance, writing
   --scope user|project|local        where Claude Code turns them on: user = every project (default),
                                     project = this repo for everyone (.claude/settings.json),
                                     local = this repo, only you

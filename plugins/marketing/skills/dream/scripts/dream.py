@@ -13,7 +13,7 @@ Each concept is a Python file that turns the content into one US Letter page:
     def render(c, mode, k):
         return css, body_html
 
-`c` is the content (the one-pager schema), `mode` is "light" or "dark", and `k` is the kit
+`c` is the content (the build-one-pager schema), `mode` is "light" or "dark", and `k` is the kit
 (see `Kit` below): the brand module as `k.b`, escaping, grain, texture, brand files and rasterizing.
 
 `build` writes, for each concept and mode, a PDF, a PNG preview and the HTML into DIR/out, then a
@@ -22,7 +22,7 @@ missing from the page, which primitives each concept used and whether the concep
 enough from each other and from the shipped examples.
 
 Python standard library and a Chromium-based browser. It reuses the browser and PDF helpers of the
-one-pager skill and the brand code of the design skill, so install the pack together.
+build-one-pager skill and the brand code of the design skill, so install the pack together.
 """
 import argparse
 import difflib
@@ -47,11 +47,11 @@ def find_one_pager():
     skills = os.path.dirname(SKILL)
     env = os.environ.get("BLUEFYN_ONE_PAGER_DIR")
     candidates = ([os.path.join(env, "scripts"), env] if env else []) + [
-        os.path.join(skills, "one-pager", "scripts")]
+        os.path.join(skills, "build-one-pager", "scripts")]
     for folder in candidates:
         if os.path.isfile(os.path.join(folder, "one_pager.py")):
             return folder
-    raise SystemExit("Cannot find the one-pager skill next to dream. Install blue-skills' marketing plugin, "
+    raise SystemExit("Cannot find the build-one-pager skill next to dream. Install blue-skills' marketing plugin, "
                      "which has all the skills together, or set BLUEFYN_ONE_PAGER_DIR to its folder.")
 
 
@@ -550,7 +550,7 @@ The one thing:
 ## Why these are three different designs
 
 Different hero, different structure, different first impression. Say how each differs from the other two
-and from the template of one-pager.
+and from the template of build-one-pager.
 """
 
 TEMPLATE = '''"""Concept {key}. Replace this file with your design. See SKILL.md and the examples."""

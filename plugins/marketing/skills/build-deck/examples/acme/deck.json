@@ -1,0 +1,72 @@
+{
+  "title": "Bluefyn for Acme Pay",
+  "footer": "Bluefyn for Acme Pay",
+  "mode": "light",
+  "slides": [
+    {
+      "layout": "title",
+      "headline": "Every contract, checked on both sides",
+      "lede": "Acme Pay is a made-up payments company, used here to show the deck.",
+      "meta": "Prepared for Acme Pay, December 2026"
+    },
+    {
+      "layout": "statement",
+      "label": "What your team told us",
+      "text": "Forty vendor invoices a week are checked by hand, and one vendor overbilled you by $120K in a quarter.",
+      "support": "Each launch adds new vendor terms on one side and new customer pricing on the other."
+    },
+    {
+      "layout": "numbers",
+      "title": "Three numbers that make the case",
+      "items": [
+        { "figure": "40+", "text": "vendor invoices a week, reviewed by hand" },
+        { "figure": "$120K", "text": "overbilled by one vendor in a single quarter" },
+        { "figure": "0", "text": "customer invoices checked against contract before they go out" }
+      ],
+      "accent": 1,
+      "source": "From the discovery call with Acme Pay's finance team, November 2026."
+    },
+    {
+      "layout": "compare",
+      "title": "Bluefyn checks both sides of Acme's economics",
+      "left": { "label": "What Acme pays", "items": ["Every vendor invoice checked against its contract", "Overcharges flagged with the clause and the math", "Monitored continuously, not at month end"] },
+      "right": { "label": "What Acme bills", "items": ["New products turned into billing rules on day one", "Invoices built from usage, revenue shares and netting", "Unbilled usage caught before invoices go out"] }
+    },
+    {
+      "layout": "graphic",
+      "title": "A layer above the tools you already run",
+      "text": "Bluefyn reads your contracts and the systems that move money, then checks every transaction against the terms.",
+      "items": ["Read-only to start. Bluefyn never touches funds", "Works alongside your spend tool, ERP and CRM", "Nothing ripped out or replaced"],
+      "graphic": "plates",
+      "plates": ["Bluefyn", "Spend", "ERP", "CRM"]
+    },
+    {
+      "layout": "steps",
+      "title": "From contract to checked invoice in four steps",
+      "items": [
+        { "title": "Connect", "text": "Read-only access to your processors, banks and billing." },
+        { "title": "Read contracts", "text": "Agents turn each contract into the terms it sets." },
+        { "title": "Check", "text": "Every fee and invoice is checked against those terms." },
+        { "title": "Act", "text": "Findings come with the evidence, ready to dispute or bill." }
+      ]
+    },
+    {
+      "layout": "image",
+      "title": "Bots do the checking every morning",
+      "image": "product-shot.jpg",
+      "caption": "A reconciliation bot set up in chat. The data is made up."
+    },
+    {
+      "layout": "quote",
+      "quote": "We found the overbilling in the first week, with the clause and the math attached.",
+      "name": "Jordan Lee",
+      "role": "Head of Finance at a made-up payments company"
+    },
+    {
+      "layout": "close",
+      "headline": "A discovery call this week to map your contracts",
+      "next": ["Alex Morgan, Partnerships, Bluefyn", "alex@example.com"],
+      "meta": "Bluefyn checks every fee you pay and every invoice you send against your contracts."
+    }
+  ]
+}

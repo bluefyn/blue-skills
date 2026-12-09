@@ -1,6 +1,6 @@
 ---
 name: dream
-description: Design three new and different Bluefyn marketing pages from one content file, each in light and dark mode, using the brand's logo, drawings, textures, records, finished patterns and brand files, and the frontend design method. Use it when someone asks for design options, alternatives, concepts, "something different" or "three versions" of a Bluefyn page, poster or document, asks to "dream up" one, or wants to see what else a one pager could look like. Not for product UI or code. The content uses the one-pager schema.
+description: Design three new and different Bluefyn marketing pages from one content file, each in light and dark mode, using the brand's logo, drawings, textures, records, finished patterns and brand files, and the frontend design method. Use it when someone asks for design options, alternatives, concepts, "something different" or "three versions" of a Bluefyn page, poster or document, asks to "dream up" one, or wants to see what else a one pager could look like. Not for product UI or code. The content uses the build-one-pager schema.
 ---
 
 # Bluefyn dream
@@ -9,7 +9,7 @@ This skill produces three designs for the same content. Each is a one-page US Le
 dark mode, so one run gives six PDFs and a contact sheet that shows them side by side. The person picks a
 direction, and the chosen one can be refined or turned into a template.
 
-The one-pager template is the approved layout. A dream is the opposite: three new layouts, each
+The build-one-pager template is the approved layout. A dream is the opposite: three new layouts, each
 with its own idea. They follow the brand book exactly and differ in composition.
 
 ## Read first
@@ -22,7 +22,7 @@ Read these before you plan. They are the rules the three designs share.
    the subject, plan, review the plan, build, critique.
 3. design `references/graphics.md` and `references/assets.md`: what each drawing and each finished
    brand file is for.
-4. one-pager `references/content-schema.md`: the content fields.
+4. build-one-pager `references/content-schema.md`: the content fields.
 5. One of the concepts in `examples/acme/concepts/`, to learn the interface. Read it for how the code is
    built. Do not reuse its composition.
 
@@ -36,9 +36,9 @@ python3 <this skill's folder>/scripts/dream.py primitives
 
 ### 1. Get the content
 
-The dream takes a content file in the one-pager schema. If the person has one, use it. If they
+The dream takes a content file in the build-one-pager schema. If the person has one, use it. If they
 gave notes, an email or a document, turn it into a content file first with the copywriter skill
-if it is installed, or by following one-pager's steps 1 to 3. All three designs show the same
+if it is installed, or by following build-one-pager's steps 1 to 3. All three designs show the same
 words. The dream changes the design, not the copy.
 
 ### 2. Start the dream folder
@@ -69,7 +69,7 @@ The three must be different designs, not three colorways of one design. Make the
 - **The first impression.** Squint at the three side by side. If two read the same at that distance,
   rework one.
 
-They must also differ from the one-pager template (navy header, three columns, navy footer) and
+They must also differ from the build-one-pager template (navy header, three columns, navy footer) and
 from the shipped examples (Spine, Ledger and Tower). The build reports a concept whose code is too close
 to an example or to another concept.
 
@@ -185,11 +185,11 @@ Ask which direction to take further.
 
 - To refine it, keep working in its concept file and rebuild that concept.
 - To make it a reusable template for future pages, say so and offer to turn the concept into a local
-  one pager kit. Do not change the shared one-pager template without the brand owner's sign-off.
+  one pager kit. Do not change the shared build-one-pager template without the brand owner's sign-off.
 
 ## Files
 
-- `scripts/dream.py`: starts a dream, builds and checks it. It reuses one-pager's browser and PDF code and design's
+- `scripts/dream.py`: starts a dream, builds and checks it. It reuses build-one-pager's browser and PDF code and design's
   `brand.py`.
 - `examples/acme/`: three finished concepts (Spine, Ledger, Tower) with their plan and contact sheet. Every
   new dream must design something other than these three.

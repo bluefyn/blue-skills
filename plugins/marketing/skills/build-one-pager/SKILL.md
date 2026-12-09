@@ -1,5 +1,5 @@
 ---
-name: one-pager
+name: build-one-pager
 description: Turn any text into a Bluefyn one pager, a one-page print-ready PDF (US Letter) in the Bluefyn brand, light or dark, built from the bundled template. Use it whenever someone asks for a one pager, one-pager, sales sheet, leave-behind, prospect or customer brief, or "something to send to <company>", and whenever they hand over notes, an email, a call summary, a doc or an old PDF and want it as a one pager, even if they do not mention brand or design. Also use it to adjust the one pager template locally.
 ---
 

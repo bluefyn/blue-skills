@@ -1,6 +1,6 @@
 ---
 name: design
-description: Bluefyn's design system for marketing and sales pieces people look at. It holds the brand book (colors, type, logo, graphics, layout rules, what to leave out) and a design method for layout, hierarchy and copy. Use it whenever you design or restyle a Bluefyn document, deck slide, poster, social image, landing or marketing page, email or branded PDF, and whenever someone asks what the Bluefyn brand allows, even if they only say "make it look like us". Not for product UI in a codebase (components, app pages, app styles) or for engineering pages and decks about the code. For a one pager, use the one-pager skill, which builds on this one.
+description: Bluefyn's design system for marketing and sales pieces people look at. It holds the brand book (colors, type, logo, graphics, layout rules, what to leave out) and a design method for layout, hierarchy and copy. Use it whenever you design or restyle a Bluefyn document, deck slide, poster, social image, landing or marketing page, email or branded PDF, and whenever someone asks what the Bluefyn brand allows, even if they only say "make it look like us". Not for product UI in a codebase (components, app pages, app styles) or for engineering pages and decks about the code. For a deck, a one pager or a film, use build-deck, build-one-pager or build-video, which build on this one.
 ---
 
 # Bluefyn design
@@ -29,7 +29,7 @@ Read these, in this order. They are short.
 4. `references/assets.md`, when the piece needs a logo file, a profile picture, a social banner or a
    background pattern: the finished files in `assets/brand/` and which one to pick.
 
-When the job is a one pager through the one-pager template, this file and `brand.md` are enough:
+When the job is a one pager through the build-one-pager template, this file and `brand.md` are enough:
 the template has already made the layout decisions. When someone wants design options, use the
 dream skill, which builds three different concepts on these rules.
 
@@ -80,7 +80,7 @@ For Bluefyn those choices are made. Use the method like this:
   grounds. `assets/texture.png` is the record texture for navy.
 - **Documents and print.** Lay the page out in HTML with fixed point sizes and print it with a headless
   Chromium browser. `scripts/brand.py` embeds the font and images as data URIs so the HTML stands alone.
-  The one-pager skill's builder is a complete worked example of this.
+  The build-one-pager skill's builder is a complete worked example of this.
 
 ## Check before you show it
 
