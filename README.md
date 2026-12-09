@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/readme/banner.jpg" alt="Bluefyn skills for Claude Code. Coding, promo films, marketing and compliance. Install the ones you need." width="100%">
+</p>
+
 # blue-skills
 
 Bluefyn's agent skills, as a Claude Code plugin marketplace. This repo is where they live: the backend repo, the
@@ -30,10 +34,14 @@ git clone https://github.com/bluefyn/blue-skills.git
 blue-skills/scripts/install.sh
 ```
 
+<p>
+  <img src="docs/readme/installer.jpg" width="100%" alt="The installer: a checkbox per plugin, with blue, marketing and writing ticked">
+</p>
+
 Tick the plugins with space and press enter. Ticking `all` ticks everything; unticking an installed plugin removes
-it. The installer also offers to remove older copies that would load twice (the `bluefyn-film` plugin and the
-`bluefyn-*` design skills in `~/.claude/skills`), and, with `blue`, Anthropic's `frontend-design` plugin, which
-blue's UI work uses.
+it. `writing` stays ticked while a plugin that needs it is. The installer also offers to remove older copies that
+would load twice (the `bluefyn-film` plugin and the `bluefyn-*` design skills in `~/.claude/skills`), and, with
+`blue`, Anthropic's `frontend-design` plugin, which blue's UI work uses.
 
 Without the menu:
 
@@ -64,6 +72,106 @@ scripts/link-skills.sh                     # every plugin
 scripts/link-skills.sh --plugins blue,writing
 ```
 
+## What they make
+
+### blue: engineering pages and decks
+
+`/blue:build-artifact` builds a searchable reference page for part of the platform, and `/blue:build-slides` a deck,
+both in the engineering design system: Geist, a dark and a light theme, the Bluefyn mark, and every number and
+`file:line` checked against the repo before it ships. These are the two templates as they ship, before any content.
+
+<p>
+  <img src="docs/readme/blue/artifact-page.jpg" width="100%" alt="The build-artifact template: a docs shell with a left nav, a search box as the hero, principles and an architecture diagram">
+</p>
+
+<p>
+  <img src="docs/readme/blue/deck-title.jpg" width="49%" alt="The build-slides title slide: the Bluefyn symbol and a three-line title on a dark ground">
+  <img src="docs/readme/blue/deck-slides.jpg" width="49%" alt="Four build-slides layouts: three numbers, a request path diagram, a sequence diagram and a four-phase roadmap">
+</p>
+
+The rest of `blue` works in the terminal and the PR: `/blue:start` imports a Linear ticket and plans it,
+`/blue:ship` runs `verify-all` and opens the PR, `/blue:babysit-pr` stays on it until GitHub lets it merge, and
+`/blue:status` shows where a task stands.
+
+### promo-video: launch films
+
+`/promo-video:film` makes a film in the house format set by the Bots launch film: the product UI rebuilt on
+Bluefyn paper, a typed prompt, a pointing hand, one night pause, a burst of hits and the ledger lockup, with an
+ElevenLabs voiceover, score and effects, mixed and rendered with motion blur on your computer.
+
+<p>
+  <img src="docs/readme/films/bots-title.jpg" width="49%" alt="Bots film: the Bluefyn Bots title among the five bot marks">
+  <img src="docs/readme/films/bots-chat.jpg" width="49%" alt="Bots film: a bot saves its instructions and proposes a morning routine">
+</p>
+<p>
+  <img src="docs/readme/films/bots-approval.jpg" width="49%" alt="Bots film: Invoice Operations asks for approval before issuing an invoice">
+  <img src="docs/readme/films/bots-card.jpg" width="49%" alt="Bots film: the Reconciliation Watch Bot card">
+</p>
+
+Three more films in the same format: Security, Treasury and Contract tools.
+
+<p>
+  <img src="docs/readme/films/security-title.jpg" width="49%" alt="Security film: Bluefyn Security between Claude, Codex, Grok and Bluefyn Bots">
+  <img src="docs/readme/films/security-revoke.jpg" width="49%" alt="Security film: revoking all twelve keys of a workspace">
+</p>
+<p>
+  <img src="docs/readme/films/treasury.jpg" width="49%" alt="Treasury film: accounts and wallets with calculated and provider balances">
+  <img src="docs/readme/films/procurement.jpg" width="49%" alt="Contract tools film: a cleaned contract, its pricing schedule, Bluefyn's read and the answer key">
+</p>
+
+The companies and people in the films (Acme Corp, Northwind Travel, Maya Chen) are made up.
+
+### marketing: one pagers, design options and the brand book
+
+`/marketing:one-pager` turns notes, an email or a call summary into a one-page PDF in the brand, light or dark.
+
+<p>
+  <img src="plugins/marketing/skills/one-pager/examples/acme-light.jpg" width="49%" alt="The Acme Pay one pager in light mode">
+  <img src="plugins/marketing/skills/one-pager/examples/acme-dark.jpg" width="49%" alt="The Acme Pay one pager in dark mode">
+</p>
+
+`/marketing:dream` designs three new and different pages from the same content, each in light and dark.
+
+<p>
+  <img src="plugins/marketing/skills/dream/examples/acme/sheet.jpg" width="100%" alt="Three designs for Acme Pay, each in light and dark">
+</p>
+
+Acme Pay is a made-up company, and so are its figures.
+
+`/marketing:design` holds the brand book: color, Geist, the logo, the graphic system built from digits and records,
+and the rules for documents. Every marketing skill follows it.
+
+<p>
+  <img src="docs/readme/brand-book/01-cover.jpg" width="49%" alt="Brand book cover">
+  <img src="docs/readme/brand-book/02-logo.jpg" width="49%" alt="Logo page">
+</p>
+<p>
+  <img src="docs/readme/brand-book/03-color.jpg" width="49%" alt="Color page">
+  <img src="docs/readme/brand-book/04-typography.jpg" width="49%" alt="Typography page, set in Geist">
+</p>
+<p>
+  <img src="docs/readme/brand-book/05-graphic-system.jpg" width="49%" alt="Graphic system page">
+  <img src="docs/readme/brand-book/06-graphics.jpg" width="49%" alt="Graphics page">
+</p>
+<p>
+  <img src="docs/readme/brand-book/07-documents.jpg" width="49%" alt="Document rules page">
+  <img src="docs/readme/brand-book/08-one-pager.jpg" width="49%" alt="The one pager applied, light and dark">
+</p>
+
+It also hands over the finished brand files: the logo in every color, profile pictures, header banners and patterns
+(`plugins/marketing/skills/design/assets/brand/`).
+
+<p>
+  <img src="plugins/marketing/skills/design/assets/brand/banners/x-header-1500x500/bluefyn-x-tower.png" width="49%" alt="X header on paper with the tower of records">
+  <img src="plugins/marketing/skills/design/assets/brand/banners/x-header-1500x500/bluefyn-x-night.png" width="49%" alt="X header on night with the tower of records">
+</p>
+
+### compliance and writing
+
+`/compliance:answer` drafts replies to auditors and client questionnaires, held to "answer what was asked, no
+more", and `/compliance:auditor-review` reads the pack the way the auditor will, for up to five rounds. `writing`
+gives every plugin `/writing:unslop` and `/writing:bro`.
+
 ## Coming from the old places
 
 | Before | Now |
@@ -88,6 +196,7 @@ plugins/promo-video/src, dist         the film tools (a local MCP server and the
 scripts/install.sh                    the checkbox installer
 scripts/link-skills.sh                links skills for Codex and Cursor
 scripts/check.test.mjs                the marketplace rules
+docs/readme/                          the pictures on this page
 ```
 
 ## Changing a skill
