@@ -1,4 +1,4 @@
-# agent-tools
+# blue-skills
 
 Bluefyn's agent skills that don't belong to one code repository, shipped as a Claude Code plugin marketplace.
 
@@ -15,11 +15,11 @@ Skills that change with a repo's code stay in that repo (for example `flow-recor
 Claude Code:
 
 ```bash
-claude plugin marketplace add bluefyn/agent-tools
-claude plugin install compliance@bluefyn-agent-tools
+claude plugin marketplace add bluefyn/blue-skills
+claude plugin install compliance@blue-skills
 ```
 
-From a local checkout, pass the folder instead: `claude plugin marketplace add ~/Work/agent-tools`. Inside a session, `/plugin` does the same.
+From a local checkout, pass the folder instead: `claude plugin marketplace add ~/Work/blue-skills`. Inside a session, `/plugin` does the same.
 
 Plugin skills are namespaced: `compliance:compliance-answer`. If you had a copy in `~/.claude/skills/`, delete it after installing, or both load.
 
