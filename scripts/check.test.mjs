@@ -2,7 +2,7 @@
 //
 // - Every plugin folder is listed in marketplace.json, with the version its plugin.json has.
 // - The `all` bundle depends on every other plugin, and scripts/install.sh offers every plugin.
-// - A skill's folder and its `name` agree, and no two plugins share a skill name (Codex and Cursor see one flat list).
+// - A skill's folder and its `name` agree, and no two plugins share a skill name (Codex, Gemini CLI and Grok Build see one flat list).
 // - Every Bluefyn deck comes from one engine: build-slides (blue) and build-deck (marketing) carry identical copies of
 //   deck.py, and blue's copy of brand.py and its assets match the design skill's master files.
 // - Coding stays apart from the rest: nothing in `blue` names a skill from marketing or compliance, and no
