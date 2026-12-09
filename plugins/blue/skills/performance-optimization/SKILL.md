@@ -5,7 +5,7 @@ description: Measure and fix slow pages, endpoints and queries across frontend, 
 
 # Performance Optimization
 
-> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/performance-optimization`): measurement through the chrome-devtools MCP and `LoggerService`, keyset pagination, results in the PR, and no tooling this repo doesn't have. It is not in `skills-lock.json`, so `npx skills update` leaves it alone. Edit it here.
+> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/performance-optimization`): measurement through the chrome-devtools MCP and `LoggerService`, keyset pagination, results in the PR, and no tooling this repo doesn't have. Edit it here, in blue-skills.
 
 ## Overview
 

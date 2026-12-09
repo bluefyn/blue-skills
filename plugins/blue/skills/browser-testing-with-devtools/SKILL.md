@@ -5,7 +5,7 @@ description: Check and debug UI in a real browser through the chrome-devtools MC
 
 # Browser testing with DevTools
 
-> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/browser-testing-with-devtools`), merged with the former `ux-review` skill: the repo's `chrome-devtools` MCP setup, its real tool names, the per-tier UI check for `/blue:verify-all` and the PR's UI section. It is not in `skills-lock.json`, so `npx skills update` leaves it alone. Edit it here.
+> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/browser-testing-with-devtools`), merged with the former `ux-review` skill: the repo's `chrome-devtools` MCP setup, its real tool names, the per-tier UI check for `/blue:verify-all` and the PR's UI section. Edit it here, in blue-skills.
 
 ## Overview
 

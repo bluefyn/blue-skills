@@ -5,7 +5,7 @@ description: Write a spec (objectives, acceptance criteria, test plan, scope) be
 
 # Spec-Driven Development
 
-> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/spec-driven-development`): Phase 1 starts from a `/blue:grill-me` decision record when there is one. It is not in `skills-lock.json`, so `npx skills update` leaves it alone. Edit it here.
+> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/spec-driven-development`): Phase 1 starts from a `/blue:grill-me` decision record when there is one. Edit it here, in blue-skills.
 
 > Under a `/blue` command, blue-plan decides where files go (`.blue/<key>/`) and when to stop. This skill's `docs/temp/` paths and STOP don't apply.
 

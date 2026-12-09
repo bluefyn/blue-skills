@@ -5,7 +5,7 @@ description: Git workflow for this repo's trunk-based flow on `main` - short-liv
 
 # Git Workflow and Versioning
 
-> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/git-workflow-and-versioning`). It is not in `skills-lock.json`, so `npx skills update` leaves it alone. Edit it here.
+> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/git-workflow-and-versioning`). Edit it here, in blue-skills.
 
 ## Overview
 

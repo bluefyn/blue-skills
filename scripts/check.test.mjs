@@ -110,6 +110,14 @@ describe('the skills', () => {
     }
   });
 
+  it('never tell people to redeploy from a release tag (backend: a Promote on main with rc_tag)', () => {
+    // The same rule as backend's scripts/ci/check-release-pipeline.mjs (noTagRedispatch), which checked
+    // shipping-and-launch while it lived in backend: production refuses a deploy dispatched from a tag.
+    const file = join(PLUGINS, 'blue/skills/shipping-and-launch/SKILL.md');
+
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /--ref (release-|\$\{?GITHUB_REF_NAME|\$\{\{\s*github\.ref_name)/);
+  });
+
   it('never reach into another plugin by path', () => {
     for (const plugin of folders) {
       for (const path of files(join(PLUGINS, plugin))) {

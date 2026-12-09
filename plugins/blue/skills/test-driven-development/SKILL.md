@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Test-Driven Development
 
-> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/test-driven-development`): on request only, the migrations exemption and the repo's test commands. It is not in `skills-lock.json`, so `npx skills update` leaves it alone. Edit it here.
+> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/test-driven-development`): on request only, the migrations exemption and the repo's test commands. Edit it here, in blue-skills.
 
 ## Overview
 

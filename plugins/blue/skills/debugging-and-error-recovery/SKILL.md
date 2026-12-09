@@ -5,7 +5,7 @@ description: Systematic root-cause debugging - reproduce, localize, reduce, fix 
 
 # Debugging and Error Recovery
 
-> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/debugging-and-error-recovery`): repo commands, `LoggerService`, domain error classes. It is not in `skills-lock.json`, so `npx skills update` leaves it alone. Edit it here.
+> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/debugging-and-error-recovery`): repo commands, `LoggerService`, domain error classes. Edit it here, in blue-skills.
 
 ## Overview
 

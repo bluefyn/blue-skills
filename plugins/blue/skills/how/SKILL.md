@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # How
 
-> Adapted for this repo on 2026-10-29 from `cursor/plugins` (`pstack/skills/how`, commit ce649c0), MIT, © 2026 Lauren Tan. The license is in `LICENSE` next to this file. Changes: Claude Code's Agent tool instead of Cursor's Task tool and model rules, Opus for every agent, this repo's evidence and large-doc rules, and no `why` skill. It is not in `skills-lock.json`, so `npx skills update` leaves it alone. Edit it here.
+> Adapted for this repo on 2026-10-29 from `cursor/plugins` (`pstack/skills/how`, commit ce649c0), MIT, © 2026 Lauren Tan. The license is in `LICENSE` next to this file. Changes: Claude Code's Agent tool instead of Cursor's Task tool and model rules, Opus for every agent, this repo's evidence and large-doc rules, and no `why` skill. Edit it here, in blue-skills.
 
 Answer a "how does X work?" question about this repo. The answer should give the reader a working mental model of the area without walking through the code line by line. It goes in the chat, and nothing is written to the repo.
 

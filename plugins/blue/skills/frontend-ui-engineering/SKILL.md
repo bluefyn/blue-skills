@@ -5,7 +5,7 @@ description: Accessibility (WCAG 2.1 AA keyboard, ARIA and focus rules), loading
 
 # Frontend UI Engineering
 
-> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/frontend-ui-engineering`): cut to accessibility, states and responsive behaviour, because look comes from `frontend-design` and component structure from `atomic-design`. It is not in `skills-lock.json`, so `npx skills update` leaves it alone. Edit it here.
+> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/frontend-ui-engineering`): cut to accessibility, states and responsive behaviour, because look comes from `frontend-design` and component structure from `atomic-design`. Edit it here, in blue-skills.
 
 ## Overview
 

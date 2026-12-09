@@ -5,7 +5,7 @@ description: Ship a change to production the way this repo does - merges to main
 
 # Shipping and Launch
 
-> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/shipping-and-launch`). It is not in `skills-lock.json`, so `npx skills update` leaves it alone. Edit it here. Branching, PR titles and version bumps live in the `git-workflow-and-versioning` skill.
+> Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/shipping-and-launch`). Edit it here, in blue-skills. Branching, PR titles and version bumps live in the `git-workflow-and-versioning` skill.
 
 ## Overview
 
