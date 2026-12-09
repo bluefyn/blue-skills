@@ -3,6 +3,8 @@
 // - Every plugin folder is listed in marketplace.json, with the version its plugin.json has.
 // - The `all` bundle depends on every other plugin, and scripts/install.sh offers every plugin.
 // - A skill's folder and its `name` agree, and no two plugins share a skill name (Codex and Cursor see one flat list).
+// - Every Bluefyn deck comes from one engine: build-slides (blue) and build-deck (marketing) carry identical copies of
+//   deck.py, and blue's copy of brand.py and its assets match the design skill's master files.
 // - Coding stays apart from the rest: nothing in `blue` names a skill from marketing or compliance, and no
 //   plugin reaches into another plugin's folder. Non-coding plugins may use `writing` (unslop, bro), and only that.
 
@@ -126,6 +128,23 @@ describe('the skills', () => {
           assert.ok(!text.includes(`plugins/${other}/`), `${relative(ROOT, path)} reaches into plugins/${other}/`);
         }
       }
+    }
+  });
+});
+
+describe('the deck engine', () => {
+  it('is one design: build-slides and build-deck carry identical copies, with the same brand files', () => {
+    const slides = 'plugins/blue/skills/build-slides';
+    const design = 'plugins/marketing/skills/design';
+    const pairs = [
+      ['plugins/marketing/skills/build-deck/scripts/deck.py', `${slides}/scripts/deck.py`],
+      [`${design}/scripts/brand.py`, `${slides}/scripts/brand.py`],
+      ...['fonts/Geist-Variable.woff2', 'fonts/Geist-LICENSE.txt', 'grain-light.png', 'grain-dark.png', 'texture.png', 'bluefyn-logo.svg']
+        .map((file) => [`${design}/assets/${file}`, `${slides}/assets/${file}`]),
+    ];
+
+    for (const [master, copy] of pairs) {
+      assert.ok(readFileSync(join(ROOT, master)).equals(readFileSync(join(ROOT, copy))), `${copy} differs from ${master}: change them together`);
     }
   });
 });

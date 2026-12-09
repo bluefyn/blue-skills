@@ -32,6 +32,12 @@ Fields marked * are required.
 | `image` | A product shot or film still | `title`*, `image`* (path), `caption` | a 16:9 or wider image; caption up to about 100 characters |
 | `quote` | A customer's own words, used with their permission | `quote`*, `name`*, `role` | quote up to about 130 characters |
 | `close` | The last slide, on navy: the ask and who to contact | `headline`*, `next` (lines), `meta` | headline up to about 60 characters; two or three `next` lines |
+| `flow` | A path through two to six boxes with labelled arrows: how a customer's money or data moves | `title`*, `nodes`*, `edges` (one label per arrow), `accent` (index), `text` | node up to about 14 characters; arrow label up to about 16 |
+| `table` | A small table: plans, options, what's included | `title`*, `columns`*, `rows`* (up to seven), `accent` (row index), `source` | three or four columns |
+| `roadmap` | Phases in order: a rollout, an onboarding plan | `title`*, `items`* (`title`, `status`: `done`, `now`, `next` or `later`, `text`), three to five | item text up to about 70 characters |
+| `code` | Code with where it lives, for technical buyers | `title`*, `code`* (up to 14 lines), `file`, `text` | 50 characters a line |
+
+Any slide can also take `notes`: what to say, shown when you press N while presenting and never printed.
 
 ## Choosing
 

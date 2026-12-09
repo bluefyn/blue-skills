@@ -9,8 +9,8 @@ argument-hint: "[yolo] <topic and requirements, optional artifact links>"
 Turns a topic in this codebase into a polished, searchable reference page published as a Claude
 artifact. The first page built this way is the Bluefyn AI Stack reference
 (https://claude.ai/artifact/Mvj1mVMumJADBXt5JLWsJT); it is the visual and structural model for
-every page this skill produces. For a presentation on a topic, use `/blue:build-slides`, which shares
-this design system and these page checks.
+every page this skill produces. For a presentation on a topic, use `/blue:build-slides`, which builds
+decks in the Bluefyn deck design (light and dark) and checks its facts against the repo the same way.
 
 The page has one job: let an engineer find anything about the topic in seconds, and trust what
 they find. Everything below serves those two goals — **findability** (search, nav, consistent
@@ -166,6 +166,5 @@ Where a tool is missing, degrade gracefully:
   pills, the gap format.
 - `references/research.md` — research and verification agent briefs, untrusted-source policy,
   where the sources of truth live in this repo.
-- `scripts/validate.py` — pre-publish checks. `/blue:build-slides` imports its page checks, so keep the
-  `check_*` functions importable when you change them.
+- `scripts/validate.py` — pre-publish checks.
 - `scripts/preview.sh` — writes a temporary preview copy under the gitignored `tmp/`.

@@ -74,19 +74,25 @@ scripts/link-skills.sh --plugins blue,writing
 
 ## What they make
 
-### blue: engineering pages and decks
+### blue: engineering decks and pages
 
-`/blue:build-artifact` builds a searchable reference page for part of the platform, and `/blue:build-slides` a deck,
-both in the engineering design system: Geist, a dark and a light theme, the Bluefyn mark, and every number and
-`file:line` checked against the repo before it ships. These are the two templates as they ship, before any content.
+`/blue:build-slides` builds a deck on one engineering topic, with every number and `path:line` checked against
+the repo. It uses the same deck engine and design as `/marketing:build-deck` (navy title and close, Geist, the
+brand drawings), in light and dark, with layouts for flows, code, tables and roadmaps and speaker notes on N.
+`npm test` fails if the two copies of the engine ever differ. This example is a deck about BLUE itself.
+
+<p>
+  <img src="docs/readme/blue/slides-light.jpg" width="100%" alt="The BLUE example deck in light mode: title, the plan gate, the five phases as a flow, the commands table, three numbers, the config caps as code, a roadmap and the close">
+</p>
+<p>
+  <img src="docs/readme/blue/slides-dark.jpg" width="100%" alt="The same BLUE deck in dark mode">
+</p>
+
+`/blue:build-artifact` builds a searchable reference page for part of the platform, in the engineering page
+design, with every `file:line` checked against the repo.
 
 <p>
   <img src="docs/readme/blue/artifact-page.jpg" width="100%" alt="The build-artifact template: a docs shell with a left nav, a search box as the hero, principles and an architecture diagram">
-</p>
-
-<p>
-  <img src="docs/readme/blue/deck-title.jpg" width="49%" alt="The build-slides title slide: the Bluefyn symbol and a three-line title on a dark ground">
-  <img src="docs/readme/blue/deck-slides.jpg" width="49%" alt="Four build-slides layouts: three numbers, a request path diagram, a sequence diagram and a four-phase roadmap">
 </p>
 
 The rest of `blue` works in the terminal and the PR: `/blue:start` imports a Linear ticket and plans it,
@@ -99,7 +105,8 @@ Everything here follows the brand book, and every builder checks its own output 
 
 `/marketing:build-deck` turns notes, a call summary or a one pager into a 16:9 deck: navy title and close, paper
 or dark slides, Geist and the brand drawings. It writes an HTML deck to present, a PDF to send and a contact sheet,
-and it reports any slide whose text doesn't fit.
+and it reports any slide whose text doesn't fit. It shares its engine with `/blue:build-slides`, so sales and
+engineering decks look the same.
 
 <p>
   <img src="docs/readme/marketing/deck-light.jpg" width="100%" alt="The Acme Pay example deck in light mode: title, statement, three numbers, compare, plates, steps, product shot, quote and close">

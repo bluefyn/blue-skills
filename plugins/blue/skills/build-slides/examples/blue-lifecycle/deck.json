@@ -1,0 +1,74 @@
+{
+  "title": "BLUE, ticket to merged PR",
+  "footer": "BLUE, ticket to merged PR",
+  "mode": "both",
+  "slides": [
+    {
+      "layout": "title",
+      "headline": "BLUE takes a ticket to a merged PR",
+      "lede": "One command per phase, with a gate where a person decides.",
+      "meta": "For engineering, December 2026"
+    },
+    {
+      "layout": "statement",
+      "label": "The rule that matters most",
+      "text": "No code is written until you approve the plan, and a changed plan needs a new approval.",
+      "support": "The plan gate hook holds Edit and Write outside .blue/ until then. Edits made through the shell don't pass through it.",
+      "notes": "The gate binds the approval to a hash of spec.md, plan.md and tasks.json."
+    },
+    {
+      "layout": "flow",
+      "title": "Five phases, one command each",
+      "nodes": ["Start", "Plan", "Code", "Ship", "Babysit"],
+      "edges": ["ticket", "approved plan", "verified change", "open PR"],
+      "accent": 1,
+      "text": "Plan is where you decide. Ship pushes and opens the PR, because running /blue:ship is the request to."
+    },
+    {
+      "layout": "table",
+      "title": "What each command does, and where it stops",
+      "columns": ["Command", "What it does", "Stops at"],
+      "rows": [
+        ["/blue:start", "Imports the task, sets up the branch, plans", "The plan approval"],
+        ["/blue:code", "Builds the plan task by task, test first", "Every criterion proven"],
+        ["/blue:ship", "Runs verify-all, commits, pushes, opens the PR", "The open PR"],
+        ["/blue:babysit-pr", "Fixes CI, answers threads, asks for re-review", "GitHub lets it merge"],
+        ["/blue:yolo", "The whole lifecycle with light checks", "The open PR"]
+      ],
+      "accent": 0
+    },
+    {
+      "layout": "numbers",
+      "title": "The review loop always ends",
+      "items": [
+        { "figure": "3", "text": "code review rounds at most on one branch" },
+        { "figure": "90 min", "text": "the longest the reviews can run in total" },
+        { "figure": "241", "text": "modelled ship paths, each ending shipped, blocked or waiting" }
+      ],
+      "accent": 2,
+      "source": "blue-contract.mjs, run on main in December 2026."
+    },
+    {
+      "layout": "code",
+      "title": "The caps live in one file",
+      "code": "\"review\": {\n  \"levelByTier\": { \"minor\": \"low\",\n                   \"mid\": \"medium\",\n                   \"critical\": \"medium\" },\n  \"maxLevel\": \"medium\",\n  \"repeatLevel\": \"low\",\n  \"maxRounds\": 3\n},\n\"waits\": { \"reviewMinutes\": 30, \"checkMinutes\": 40,\n           \"ciWatchMinutes\": 45, \"prWatchMinutes\": 480 }",
+      "file": "skills/blue-factory/config.json:7-13",
+      "text": "An engineer's .blue/config.json can lower these, never raise them. A hook blocks any code review Claude starts above the cap."
+    },
+    {
+      "layout": "roadmap",
+      "title": "From FLOW in backend to BLUE for everyone",
+      "items": [
+        { "title": "FLOW in backend", "status": "done", "text": "Skills and commands in backend's .claude folder." },
+        { "title": "BLUE in blue-skills", "status": "now", "text": "One plugin per group, installed from GitHub." },
+        { "title": "Backend turns it on", "status": "next", "text": "The settings ask for blue when you open the repo." },
+        { "title": "More use cases", "status": "later", "text": "Skills from every team, added by pull request." }
+      ]
+    },
+    {
+      "layout": "close",
+      "headline": "Run /blue:start on your next ticket",
+      "next": ["Install: scripts/install.sh in blue-skills", "Read more: the README in bluefyn/blue-skills"]
+    }
+  ]
+}
