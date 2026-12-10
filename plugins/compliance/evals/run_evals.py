@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the compliance eval suite, grade every run twice and judge each case by the pass bar.
 
-Usage (from anywhere; needs JEV_API_KEY or TYPESAFE_API_KEY for the Jev grading):
+Usage (from anywhere; needs TYPESAFE_API_KEY for the Jev grading):
   run_evals.py [--runs 3] [--case <glob>] [-j 4] [--out <dir>] [--no-jev]
   run_evals.py --regrade <earlier out dir>     grade the kept runs again, without running the agents
 
@@ -262,8 +262,8 @@ def main():
     ap.add_argument("--no-jev", action="store_true")
     ap.add_argument("--regrade", metavar="OUT")
     a = ap.parse_args()
-    if not a.no_jev and not (os.environ.get("JEV_API_KEY") or os.environ.get("TYPESAFE_API_KEY")):
-        sys.exit("run_evals: set JEV_API_KEY (or TYPESAFE_API_KEY), or pass --no-jev")
+    if not a.no_jev and not os.environ.get("TYPESAFE_API_KEY"):
+        sys.exit("run_evals: set TYPESAFE_API_KEY, or pass --no-jev")
     stamp = datetime.datetime.utcnow().strftime("%Y%m%d-%H%M%S")
     out = os.path.abspath(a.regrade or a.out or os.path.join(EVALS, "results", stamp))
     os.makedirs(out, exist_ok=True)

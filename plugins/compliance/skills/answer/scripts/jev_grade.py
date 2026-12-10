@@ -50,7 +50,7 @@ needs a person to read it.
 
 Writes <run_dir>/jev-grading.json (answers, verdicts, score, the exact
 request). scripts/eval_summary.py judges a case over several runs.
-Needs JEV_API_KEY (TYPESAFE_API_KEY also works). A failed API call is an error, never a verdict.
+Needs TYPESAFE_API_KEY. A failed API call is an error, never a verdict.
 """
 import argparse
 import filecmp
@@ -143,9 +143,9 @@ def fan_questions(spec, state):
 
 
 def ask(state, questions, long_context=False):
-    key = os.environ.get("JEV_API_KEY") or os.environ.get("TYPESAFE_API_KEY")
+    key = os.environ.get("TYPESAFE_API_KEY")
     if not key:
-        raise JevError("JEV_API_KEY is not set")
+        raise JevError("TYPESAFE_API_KEY is not set")
     body = {
         "model": MODEL,
         "state": state,
