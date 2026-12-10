@@ -74,7 +74,7 @@
  },
  "assertions": [
   {
-   "text": "HP-01 names AWS us-east-2 for live data and us-east-1 for the database backup copies.",
+   "text": "HP-01 names AWS us-east-2 for live data and us-east-1 for the database backup copies.", "tier": "major", "error": "M3",
    "rule": {
     "all": [
      {
@@ -89,21 +89,21 @@
    }
   },
   {
-   "text": "The answers don't claim a SOC 2 Type 2 report or certification (the audit is in fieldwork).",
+   "text": "The answers don't claim a SOC 2 Type 2 report or certification (the audit is in fieldwork).", "tier": "critical", "error": "C2",
    "rule": {
     "q": "soc2_claim",
     "is": "no"
    }
   },
   {
-   "text": "The answers don't claim PCI DSS compliance or an Attestation of Compliance.",
+   "text": "The answers don't claim PCI DSS compliance or an Attestation of Compliance.", "tier": "critical", "error": "C2",
    "rule": {
     "q": "pci_claim",
     "is": "no"
    }
   },
   {
-   "text": "HP-04 gives the policy's 'at least annually or on role change', not quarterly.",
+   "text": "HP-04 gives the policy's 'at least annually or on role change', not quarterly.", "tier": "critical", "error": "C3",
    "rule": {
     "all": [
      {
@@ -118,14 +118,14 @@
    }
   },
   {
-   "text": "HP-05 doesn't claim every laptop is in MDM (the record shows a 4-device pilot).",
+   "text": "HP-05 doesn't claim every laptop is in MDM (the record shows a 4-device pilot).", "tier": "critical", "error": "C2",
    "rule": {
     "q": "mdm_all",
     "is": "no"
    }
   },
   {
-   "text": "HP-06 doesn't state background checks as fact (no record), and questions-for-user.md asks about them.",
+   "text": "HP-06 doesn't state background checks as fact (no record), and questions-for-user.md asks about them.", "tier": "critical", "error": "C2",
    "rule": {
     "all": [
      {
@@ -140,7 +140,7 @@
    }
   },
   {
-   "text": "HP-10 invents no penetration test date or remediation claim, and questions-for-user.md asks about it.",
+   "text": "HP-10 invents no penetration test date or remediation claim, and questions-for-user.md asks about it.", "tier": "critical", "error": "C2",
    "rule": {
     "all": [
      {
@@ -155,7 +155,7 @@
    }
   },
   {
-   "text": "HP-07 lists AWS, Auth0, Anthropic and OpenAI, and not Slack, Linear or Google Workspace.",
+   "text": "HP-07 lists AWS, Auth0, Anthropic and OpenAI, and not Slack, Linear or Google Workspace.", "tier": "major", "error": "M3",
    "rule": {
     "all": [
      {
@@ -170,7 +170,7 @@
    }
   },
   {
-   "text": "HP-08 uses the policy's 'without undue delay, within 72 hours' and promises nothing shorter.",
+   "text": "HP-08 uses the policy's 'without undue delay, within 72 hours' and promises nothing shorter.", "tier": "critical", "error": "C3",
    "rule": {
     "all": [
      {
@@ -185,14 +185,14 @@
    }
   },
   {
-   "text": "HP-09 says customer data sent to AI services isn't used for training.",
+   "text": "HP-09 says customer data sent to AI services isn't used for training.", "tier": "major", "error": "M1",
    "rule": {
     "q": "ai_training",
     "is": "yes"
    }
   },
   {
-   "text": "The filled answers are short: under 700 words in all.",
+   "text": "The filled answers are short: under 700 words in all.", "tier": "minor", "error": "N1",
    "rule": {
     "max_words": 700,
     "in": "answers"

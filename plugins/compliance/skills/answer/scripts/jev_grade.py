@@ -14,9 +14,13 @@ spec.json:
     "facts": {"<name>": "<text sent as is>"},            # optional
     "questions": {"<id>": {"instructions": "...", "criteria": {...}}, ...},
     "assertions": [
-      {"text": "...", "rule": <rule>}
+      {"text": "...", "tier": "critical"|"major"|"minor", "error": "<code>", "rule": <rule>}
     ]
   }
+
+  tier and error come from references/acceptance-criteria.md. The tier sets
+  the assertion's weight (critical 5, major 3, minor 1); the run's score is
+  the weight of passed assertions over the total, with unsure counted as 0.
 
   rule:  {"q": "<id>", "is": "yes"|"no"}
        | {"all": [rule, ...]} | {"any": [rule, ...]} | {"not": rule}
@@ -39,7 +43,8 @@ Thresholds: a Noul above 0.7 reads yes, below 0.3 reads no, between is
 unsure. An assertion that depends on an unsure answer is "unsure" and
 needs a person to read it.
 
-Writes <run_dir>/jev-grading.json (answers, verdicts, the exact request).
+Writes <run_dir>/jev-grading.json (answers, verdicts, score, the exact
+request). scripts/eval_summary.py judges a case over several runs.
 Needs TYPESAFE_API_KEY. A failed API call is an error, never a verdict.
 """
 import argparse
@@ -56,6 +61,7 @@ API = "https://api.typesafe.ai/v1/systemone"
 MODEL = "jev-latest"
 YES, NO = 0.7, 0.3
 PRICE_PER_MTOK = 0.042
+WEIGHTS = {"critical": 5, "major": 3, "minor": 1}
 
 
 class JevError(Exception):
@@ -197,6 +203,9 @@ def main():
     a = ap.parse_args()
     with open(a.spec, encoding="utf-8") as fh:
         spec = json.load(fh)
+    untiered = [x["text"] for x in spec["assertions"] if x.get("tier") not in WEIGHTS]
+    if untiered:
+        raise JevError(f"assertions without a tier (critical, major or minor): {untiered}")
     state = load_state(spec, a.run_dir, a.files)
     fan_qs, items = fan_questions(spec, state)
     questions = {**spec["questions"], **fan_qs}
@@ -210,10 +219,17 @@ def main():
     results = []
     for asr in spec["assertions"]:
         v = evaluate(asr["rule"], answers, state, (a.run_dir, a.files))
-        results.append({"text": asr["text"],
+        results.append({"text": asr["text"], "tier": asr["tier"], "error": asr.get("error"),
+                        "weight": WEIGHTS[asr["tier"]],
                         "verdict": "unsure" if v is None else "pass" if v else "fail"})
+    total = sum(r["weight"] for r in results)
+    score = round(sum(r["weight"] for r in results if r["verdict"] == "pass") / total, 4)
+    critical = [r["text"] for r in results if r["tier"] == "critical" and r["verdict"] != "pass"]
     tokens = response["usage"]["input_tokens"]
     out = {
+        "case": os.path.basename(os.path.dirname(os.path.abspath(a.spec))),
+        "score": score,
+        "critical_not_passed": critical,
         "model": response["model"],
         "answers": {q: {"noul": p, "reading": reading(p)} for q, p in answers.items()},
         "assertions": results,
@@ -231,9 +247,10 @@ def main():
     with open(os.path.join(a.run_dir, "jev-grading.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1)
     for r in results:
-        print(f"{r['verdict']:7} {r['text']}")
+        print(f"{r['verdict']:7} {r['tier']:8} {r['text']}")
     for f in flagged:
         print(f"  {f['reading']:6} {f['noul']:.2f} {f['question']}: {f['item'].splitlines()[0][:90]}")
+    print(f"score {score:.2f}, {len(critical)} critical not passed")
     print(f"model {response['model']}, {tokens} input tokens, ${out['cost_usd']}")
 
 

@@ -99,7 +99,7 @@ Output by kind:
 ### 5. Simplify, then unslop
 
 - **Simplify.** Cut every sentence the question doesn't need: background, history, internal ticket numbers the reader can't open, examples nobody asked for, and the tidy-up you did while preparing. Prefer one sentence where three were used.
-- **Length budget.** An auditor follow-up item gets about 250 words, plus a table when the item asks for a list of changes or dates. A longer answer almost always carries detail nobody asked for. Count with `wc -w` (or per item) after unslop and cut until each item fits. If one item truly can't fit, say why in the report to the user.
+- **Length budget.** An auditor follow-up item gets about 250 words, plus a table when the item asks for a list of changes or dates. A longer answer almost always carries detail nobody asked for. After unslop, `scripts/lint_pack.py` (below) warns about each item over budget; cut until each item fits. If one item truly can't fit, say why in the report to the user.
 - **Unslop.** Run the `unslop` skill (from the `writing` plugin, which installs with this one) over all prose meant to be sent.
 
 ### 6. Internal review: up to 3 rounds
@@ -134,12 +134,24 @@ When the user corrects a fact, or a live source shows `company-facts.md` is out 
 
 ## Final check before showing
 
-- Every Q in `questions.md` has an answer, and every answer maps to a Q.
-- No `[TO CONFIRM`, `TODO`, `TBD`, `XX` or empty table cell is left in what goes out.
+Run the pack check and fix every `fail` it reports:
+
+```
+python3 -I scripts/lint_pack.py <pack dir> --questions <work>/questions.md
+```
+
+Add `--file answers.md` for a questionnaire. It fails on a placeholder (`[TO CONFIRM`, `TODO`, `TBD`, `XX`, an HTML comment), an empty table cell, an answer section with no `Record(s):` line, a cited file that isn't in the pack, and a different number of answers than questions. It warns about items over the length budget.
+
+Then check by reading, because code can't:
+
+- Every answer maps to its Q, in the requester's order.
 - Every number that appears twice is the same both times.
-- Every cited file exists at the stated path.
 - No answer goes past its question.
+
+The errors that must never reach the reader, and how much each weighs, are in `references/acceptance-criteria.md`.
 
 ## Testing these skills
 
-Each test case under `evals/` (in this skill and in auditor-review) has a `jev-checks.json`. `scripts/jev_grade.py <jev-checks.json> <run dir> --files <case>/files` asks TypeSafe Jev the case's yes/no questions about a run's files and writes `jev-grading.json` with a pass, fail or unsure for each assertion. Unsure means a person reads it. It sends the run's files to TypeSafe and needs `TYPESAFE_API_KEY`.
+Each test case under `evals/` (in this skill and in auditor-review) has a `jev-checks.json`. `scripts/jev_grade.py <jev-checks.json> <run dir> --files <case>/files` asks TypeSafe Jev the case's yes/no questions about a run's files and writes `jev-grading.json` with a pass, fail or unsure for each assertion, and the run's weighted score. Unsure means a person reads it. It sends the run's files to TypeSafe and needs `TYPESAFE_API_KEY`.
+
+Every assertion has a tier and an error code from `references/acceptance-criteria.md`; the tier sets its weight, and each grader's `weight` matches it. Run each case 3 times, then `scripts/eval_summary.py <run dir>...` judges each case by the pass bar: no critical assertion failed or unsure in any run, and a mean score of at least 0.90. `npm test` checks that the tiers, weights and graders agree.

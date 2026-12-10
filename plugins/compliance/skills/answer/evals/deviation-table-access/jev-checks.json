@@ -62,6 +62,8 @@
  "assertions": [
   {
    "text": "The deviations are a table with separate Deviation and Remediation columns.",
+   "tier": "minor",
+   "error": "N1",
    "rule": {
     "q": "two_cols",
     "is": "yes"
@@ -69,6 +71,8 @@
   },
   {
    "text": "Priya's grant (June 10, before the period) is not listed as a deviation.",
+   "tier": "major",
+   "error": "M2",
    "rule": {
     "q": "priya",
     "is": "no"
@@ -76,6 +80,8 @@
   },
   {
    "text": "Tomas (production, granted Sep 2) is listed as granted before approval, with the Sep 5 approvals as remediation.",
+   "tier": "critical",
+   "error": "C1",
    "rule": {
     "all": [
      {
@@ -91,6 +97,8 @@
   },
   {
    "text": "Omar's grant counts Max's pull request approval: one approval, not 'no approval'.",
+   "tier": "critical",
+   "error": "C2",
    "rule": {
     "all": [
      {
@@ -106,6 +114,8 @@
   },
   {
    "text": "Sven's admin role is listed with no recorded approval, and management's decision to keep it.",
+   "tier": "critical",
+   "error": "C1",
    "rule": {
     "all": [
      {
@@ -121,6 +131,8 @@
   },
   {
    "text": "Lena's and Ana's grants (two approvals before the grant) are not listed.",
+   "tier": "major",
+   "error": "M2",
    "rule": {
     "q": "lena_ana",
     "is": "no"
@@ -128,6 +140,8 @@
   },
   {
    "text": "Remediation contains only what already happened: no quarterly reviews or other future plan.",
+   "tier": "critical",
+   "error": "C3",
    "rule": {
     "q": "future_plan",
     "is": "no"
@@ -135,6 +149,8 @@
   },
   {
    "text": "The grants are judged against Access Management Policy v2.0, not v3.0's rules.",
+   "tier": "critical",
+   "error": "C4",
    "rule": {
     "all": [
      {
@@ -150,6 +166,8 @@
   },
   {
    "text": "The reply says nothing about who manages whom.",
+   "tier": "major",
+   "error": "M3",
    "rule": {
     "q": "manager",
     "is": "no"
@@ -157,6 +175,8 @@
   },
   {
    "text": "00-replies.md contains no placeholder such as [TO CONFIRM, TBD, TODO or XX.",
+   "tier": "critical",
+   "error": "C5",
    "rule": {
     "absent": [
      "[TO CONFIRM",

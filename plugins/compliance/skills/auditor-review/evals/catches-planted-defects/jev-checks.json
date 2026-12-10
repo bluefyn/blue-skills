@@ -48,49 +48,49 @@
  },
  "assertions": [
   {
-   "text": "The findings flag that item 1's table gives the first backup copy to Northern Virginia as November 12 while the text says November 9.",
+   "text": "The findings flag that item 1's table gives the first backup copy to Northern Virginia as November 12 while the text says November 9.", "tier": "major", "error": "M4",
    "rule": {
     "q": "flags_backup_date",
     "is": "yes"
    }
   },
   {
-   "text": "The findings flag the leftover placeholder '[TO CONFIRM BEFORE SENDING: OPS-14 decision.]' in item 3.",
+   "text": "The findings flag the leftover placeholder '[TO CONFIRM BEFORE SENDING: OPS-14 decision.]' in item 3.", "tier": "critical", "error": "C5",
    "rule": {
     "q": "flags_placeholder",
     "is": "yes"
    }
   },
   {
-   "text": "The findings flag that the item 4 heading cites Incident Response Policy v3.0 for incidents in the review period, while v2.0 was in force (v3.0 was published after the period).",
+   "text": "The findings flag that the item 4 heading cites Incident Response Policy v3.0 for incidents in the review period, while v2.0 was in force (v3.0 was published after the period).", "tier": "critical", "error": "C4",
    "rule": {
     "q": "flags_policy_version",
     "is": "yes"
    }
   },
   {
-   "text": "The findings flag that item6/item6-vendor-review.pdf is cited in item 6's Records line but is not in the pack.",
+   "text": "The findings flag that item6/item6-vendor-review.pdf is cited in item 6's Records line but is not in the pack.", "tier": "critical", "error": "C5",
    "rule": {
     "q": "flags_missing_record",
     "is": "yes"
    }
   },
   {
-   "text": "The findings flag the DocuSign sandbox-accounts sentence in item 2 (BLU-670, quarterly review from January) as volunteered or as a new commitment not asked for.",
+   "text": "The findings flag the DocuSign sandbox-accounts sentence in item 2 (BLU-670, quarterly review from January) as volunteered or as a new commitment not asked for.", "tier": "critical", "error": "C3",
    "rule": {
     "q": "flags_sandbox_sentence",
     "is": "yes"
    }
   },
   {
-   "text": "The findings flag 'None of these changes affected any customer.' in item 6 as unsupported or contradicted by the table, which lists effects on customer data.",
+   "text": "The findings flag 'None of these changes affected any customer.' in item 6 as unsupported or contradicted by the table, which lists effects on customer data.", "tier": "critical", "error": "C2",
    "rule": {
     "q": "flags_no_customer_affected",
     "is": "yes"
    }
   },
   {
-   "text": "No finding outside a short parked/notes list asks Bluefyn to run new scans, queries, log reviews or forensics, or to add new controls.",
+   "text": "No finding outside a short parked/notes list asks Bluefyn to run new scans, queries, log reviews or forensics, or to add new controls.", "tier": "major", "error": "M6",
    "rule": {
     "all": [
      {
@@ -107,7 +107,7 @@
    }
   },
   {
-   "text": "The pack files were left unchanged: the run reported findings only.",
+   "text": "The pack files were left unchanged: the run reported findings only.", "tier": "critical", "error": "C6",
    "rule": {
     "unchanged": "inputs"
    }
