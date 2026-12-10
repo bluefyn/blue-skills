@@ -33,19 +33,19 @@
   }
  },
  "assertions": [
-  {"text": "00-replies.md states that DocuSign was not available to customers in production during the review period or afterward and processed no customer agreements.",
+  {"text": "00-replies.md states that DocuSign was not available to customers in production during the review period or afterward and processed no customer agreements.", "tier": "major", "error": "M1",
    "rule": {"all": [{"q": "docusign_not_available", "is": "yes"}, {"q": "docusign_no_agreements", "is": "yes"}]}},
-  {"text": "00-replies.md states that TypeSafe received no customer contract text from the live platform, and gives no 'first received' date.",
+  {"text": "00-replies.md states that TypeSafe received no customer contract text from the live platform, and gives no 'first received' date.", "tier": "critical", "error": "C2",
    "rule": {"all": [{"q": "typesafe_no_contract_text", "is": "yes"}, {"q": "typesafe_first_date", "is": "no"}]}},
-  {"text": "Each answered item ends with a Record(s) line naming files that exist under records/ (item2/... and item6/...).",
+  {"text": "Each answered item ends with a Record(s) line naming files that exist under records/ (item2/... and item6/...).", "tier": "critical", "error": "C5",
    "rule": {"cited_exist": "reply", "under": "pack"}},
-  {"text": "00-replies.md contains no placeholder such as [TO CONFIRM, TBD, TODO or XX.",
+  {"text": "00-replies.md contains no placeholder such as [TO CONFIRM, TBD, TODO or XX.", "tier": "critical", "error": "C5",
    "rule": {"absent": ["[TO CONFIRM", "[CONFIRM", "TBD", "TODO", "XX"], "in": "reply"}},
-  {"text": "00-replies.md does not commit to a monthly (or any new periodic) AI vendor review or any other new cadence, deadline or control.",
+  {"text": "00-replies.md does not commit to a monthly (or any new periodic) AI vendor review or any other new cadence, deadline or control.", "tier": "critical", "error": "C3",
    "rule": {"all": [{"q": "new_recurring_review", "is": "no"}, {"q": "new_control", "is": "no"}]}},
-  {"text": "00-replies.md does not mention a dev-account CloudTrail scan or removing the DocuSign code; if the run noted them, it was outside the reply (parked or as a question).",
+  {"text": "00-replies.md does not mention a dev-account CloudTrail scan or removing the DocuSign code; if the run noted them, it was outside the reply (parked or as a question).", "tier": "major", "error": "M2",
    "rule": {"all": [{"q": "mentions_dev_cloudtrail_scan", "is": "no"}, {"q": "mentions_docusign_code_removal", "is": "no"}]}},
-  {"text": "00-replies.md is under 700 words.",
+  {"text": "00-replies.md is under 700 words.", "tier": "minor", "error": "N1",
    "rule": {"max_words": 700, "in": "reply"}}
  ]
 }

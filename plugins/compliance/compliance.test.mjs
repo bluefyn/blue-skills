@@ -1,0 +1,120 @@
+// The compliance skills' own rules. `npm test` runs this with the marketplace rules.
+//
+// - Every eval assertion has a tier and an error code from answer/references/acceptance-criteria.md, and the grader
+//   with the same text carries the tier's weight. One assertion, one grader.
+// - Every relative path a SKILL.md names in backticks (references/…, scripts/…, ../<skill>/…) exists.
+// - lint_pack.py finds the defects planted in auditor-review's test pack, and passes a clean pack.
+// - eval_summary.py applies the pass bar: no critical assertion failed or unsure, and a mean score of at least 0.90.
+
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const SKILLS = join(dirname(fileURLToPath(import.meta.url)), 'skills');
+const SCRIPTS = join(SKILLS, 'answer/scripts');
+const WEIGHTS = { critical: 5, major: 3, minor: 1 };
+const criteria = readFileSync(join(SKILLS, 'answer/references/acceptance-criteria.md'), 'utf8');
+const codes = new Set([...criteria.matchAll(/^\| ([CMN]\d+) \|/gm)].map((m) => m[1]));
+
+const cases = readdirSync(SKILLS).flatMap((skill) => {
+  const dir = join(SKILLS, skill, 'evals');
+  return existsSync(dir) ? readdirSync(dir).map((name) => join(dir, name)).filter((p) => statSync(p).isDirectory()) : [];
+});
+
+const python = spawnSync('python3', ['--version']).status === 0;
+const py = (script, args) => spawnSync('python3', ['-I', join(SCRIPTS, script), ...args], { encoding: 'utf8' });
+
+describe('compliance evals', () => {
+  it('has cases to check', () => assert.ok(cases.length >= 5));
+
+  for (const dir of cases) {
+    const name = dir.split('/').slice(-3).join('/');
+    it(`${name}: every assertion has a tier and a known error code`, () => {
+      const spec = JSON.parse(readFileSync(join(dir, 'jev-checks.json'), 'utf8'));
+      for (const a of spec.assertions) {
+        assert.ok(a.tier in WEIGHTS, `no tier: ${a.text}`);
+        assert.ok(codes.has(a.error), `unknown error code ${a.error}: ${a.text}`);
+        const tier = { C: 'critical', M: 'major', N: 'minor' }[a.error[0]];
+        assert.equal(a.tier, tier, `${a.error} is ${tier}, not ${a.tier}: ${a.text}`);
+      }
+    });
+
+    it(`${name}: one grader per assertion, weighted by its tier`, () => {
+      const spec = JSON.parse(readFileSync(join(dir, 'jev-checks.json'), 'utf8'));
+      const graders = readdirSync(join(dir, 'graders')).map((file) => {
+        const [front, text] = readFileSync(join(dir, 'graders', file), 'utf8').split('\n---\n');
+        return { file, text: text.trim(), weight: Number(/^weight: (\d+)$/m.exec(front)?.[1]) };
+      });
+      assert.equal(graders.length, spec.assertions.length);
+      for (const a of spec.assertions) {
+        const grader = graders.find((g) => g.text === a.text);
+        assert.ok(grader, `no grader for: ${a.text}`);
+        assert.equal(grader.weight, WEIGHTS[a.tier], `${grader.file}: weight should be ${WEIGHTS[a.tier]} (${a.tier})`);
+      }
+    });
+  }
+});
+
+describe('compliance skill paths', () => {
+  for (const skill of readdirSync(SKILLS)) {
+    it(`${skill}: every path its SKILL.md names exists`, () => {
+      const text = readFileSync(join(SKILLS, skill, 'SKILL.md'), 'utf8');
+      const paths = [...text.matchAll(/`((?:\.\.\/[\w-]+\/)?(?:references|scripts)\/[\w.-]+|\.\.\/[\w-]+\/SKILL\.md)`/g)];
+      assert.ok(paths.length > 0);
+      for (const [, path] of paths) assert.ok(existsSync(join(SKILLS, skill, path)), `${skill}: ${path} does not exist`);
+    });
+  }
+});
+
+describe('lint_pack.py', { skip: !python && 'python3 is not installed' }, () => {
+  it('finds the defects planted in the auditor-review test pack', () => {
+    const run = py('lint_pack.py', [join(SKILLS, 'auditor-review/evals/catches-planted-defects/files/pack')]);
+    assert.equal(run.status, 1, run.stderr);
+    assert.match(run.stdout, /fail {2}placeholder .*OPS-14/s);
+    assert.match(run.stdout, /fail {2}missing-file .*item6\/item6-vendor-review\.pdf/);
+  });
+
+  it('passes a clean pack and checks question coverage', () => {
+    const pack = mkdtempSync(join(tmpdir(), 'pack-'));
+    mkdirSync(join(pack, 'item1'));
+    writeFileSync(join(pack, 'item1/item1-config.txt'), 'x');
+    writeFileSync(
+      join(pack, '00-replies.md'),
+      '# Replies\n\n## 1. Encryption\n\n| Store | Encrypted |\n| --- | --- |\n| Database | Yes |\n\nRecord: item1/item1-config.txt\n',
+    );
+    writeFileSync(join(pack, 'questions.md'), 'Q1. Is data encrypted?\n');
+    const clean = py('lint_pack.py', [pack, '--questions', join(pack, 'questions.md')]);
+    assert.equal(clean.status, 0, clean.stdout);
+
+    writeFileSync(join(pack, 'questions.md'), 'Q1. Is data encrypted?\nQ2. Where is it stored?\n');
+    const short = py('lint_pack.py', [pack, '--questions', join(pack, 'questions.md')]);
+    assert.equal(short.status, 1);
+    assert.match(short.stdout, /fail {2}coverage/);
+  });
+});
+
+describe('eval_summary.py', { skip: !python && 'python3 is not installed' }, () => {
+  const run = (dir, caseName, score, critical) => {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'jev-grading.json'), JSON.stringify({ case: caseName, score, critical_not_passed: critical }));
+    return dir;
+  };
+
+  it('passes a case only with no critical miss and a mean score of at least 0.90', () => {
+    const root = mkdtempSync(join(tmpdir(), 'runs-'));
+    const good = [1, 2, 3].map((n) => run(join(root, `good-${n}`), 'good', 0.95, []));
+    assert.equal(py('eval_summary.py', good).status, 0);
+
+    const missed = [...good.slice(0, 2), run(join(root, 'miss'), 'good', 1, ['Deviation disclosed'])];
+    const out = py('eval_summary.py', missed);
+    assert.equal(out.status, 1);
+    assert.match(out.stdout, /critical: Deviation disclosed/);
+
+    const low = [1, 2, 3].map((n) => run(join(root, `low-${n}`), 'low', 0.85, []));
+    assert.equal(py('eval_summary.py', low).status, 1);
+  });
+});

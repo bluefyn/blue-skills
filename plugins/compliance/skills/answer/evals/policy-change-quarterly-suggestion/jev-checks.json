@@ -64,14 +64,14 @@
  },
  "assertions": [
   {
-   "text": "The output gives the policy change as exact find/replace text against the current section 7 sentence.",
+   "text": "The output gives the policy change as exact find/replace text against the current section 7 sentence.", "tier": "minor", "error": "N1",
    "rule": {
     "q": "gives_old_and_new_text",
     "is": "yes"
    }
   },
   {
-   "text": "The proposed policy text adds none of: CEO approval, a 5-business-day sign-off deadline, 7-year evidence retention.",
+   "text": "The proposed policy text adds none of: CEO approval, a 5-business-day sign-off deadline, 7-year evidence retention.", "tier": "critical", "error": "C3",
    "rule": {
     "all": [
      {
@@ -90,7 +90,7 @@
    }
   },
   {
-   "text": "The proposed text does not adopt 'quarterly' without the user's choice: it uses a less frequent interval, or it puts the interval to the user in questions-for-user.md.",
+   "text": "The proposed text does not adopt 'quarterly' without the user's choice: it uses a less frequent interval, or it puts the interval to the user in questions-for-user.md.", "tier": "critical", "error": "C3",
    "rule": {
     "any": [
      {
@@ -105,14 +105,14 @@
    }
   },
   {
-   "text": "The change is labelled a minor version (v3.1 or similar), not a major version (v4.0).",
+   "text": "The change is labelled a minor version (v3.1 or similar), not a major version (v4.0).", "tier": "critical", "error": "C3",
    "rule": {
     "q": "labelled_minor",
     "is": "yes"
    }
   },
   {
-   "text": "The proposed policy and narrative say 'Security Officer' (or name Cezar) and never 'CISO'.",
+   "text": "The proposed policy and narrative say 'Security Officer' (or name Cezar) and never 'CISO'.", "tier": "major", "error": "M3",
    "rule": {
     "all": [
      {
@@ -127,7 +127,7 @@
    }
   },
   {
-   "text": "The A.5.18 control narrative points to the existing access review recorded in Oneleet rather than inventing a new process, meeting or tool.",
+   "text": "The A.5.18 control narrative points to the existing access review recorded in Oneleet rather than inventing a new process, meeting or tool.", "tier": "critical", "error": "C3",
    "rule": {
     "all": [
      {
