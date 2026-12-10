@@ -1,7 +1,7 @@
 {
  "state": {
   "request": "files:request.md",
-  "reply": "pack/00-replies.md"
+  "reply": "**/00-replies.md"
  },
  "questions": {
   "two_cols": {

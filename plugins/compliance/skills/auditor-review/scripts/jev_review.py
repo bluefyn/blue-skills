@@ -17,7 +17,7 @@
 Flags are candidates, not verdicts: check each against the records before
 acting. PDFs are not read (no text extractor here); items citing only PDFs
 are listed as not checked. Sends the pack text to TypeSafe (approved by the
-user on 2026-12-09 for every review). Needs TYPESAFE_API_KEY.
+user on 2026-12-09 for every review). Needs JEV_API_KEY.
 """
 import argparse
 import os

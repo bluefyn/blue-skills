@@ -11,6 +11,9 @@ Usage:
 spec.json:
   {
     "state": {"<name>": "<glob under run_dir/outputs, or files:<glob>>", ...},
+             (** matches any folders, so "**/00-replies.md" finds the
+              reply wherever the run saved the pack; exactly one file
+              must match)
     "facts": {"<name>": "<text sent as is>"},            # optional
     "questions": {"<id>": {"instructions": "...", "criteria": {...}}, ...},
     "assertions": [
@@ -27,7 +30,8 @@ spec.json:
        | {"absent": "<literal>" or [...], "in": "<state name>"}
        | {"max_words": N, "in": "<state name>"}
        | {"cited_exist": "<state name>", "under": "<dir in outputs>"}
-             (every itemN/<file> the text names exists there)
+             (every itemN/<file> the text names exists there; without
+              "under", in the folder of the state's file)
        | {"unchanged": "<dir in run_dir>"}   (same bytes as --files)
        | {"count": "<fan-out question>", "is": "yes"|"no", "max": N}
 
@@ -45,7 +49,7 @@ needs a person to read it.
 
 Writes <run_dir>/jev-grading.json (answers, verdicts, score, the exact
 request). scripts/eval_summary.py judges a case over several runs.
-Needs TYPESAFE_API_KEY. A failed API call is an error, never a verdict.
+Needs JEV_API_KEY (TYPESAFE_API_KEY also works). A failed API call is an error, never a verdict.
 """
 import argparse
 import filecmp
@@ -68,6 +72,9 @@ class JevError(Exception):
     pass
 
 
+STATE_PATHS = {}
+
+
 def load_state(spec, run_dir, files_dir):
     state = {}
     for name, pattern in spec.get("state", {}).items():
@@ -77,9 +84,10 @@ def load_state(spec, run_dir, files_dir):
             base, pat = files_dir, pattern[len("files:"):]
         else:
             base, pat = os.path.join(run_dir, "outputs"), pattern
-        hits = sorted(glob.glob(os.path.join(base, pat)))
+        hits = sorted(glob.glob(os.path.join(base, pat), recursive=True))
         if len(hits) != 1:
             raise JevError(f"state '{name}': {len(hits)} files match {pat} in {base}")
+        STATE_PATHS[name] = hits[0]
         with open(hits[0], encoding="utf-8") as fh:
             state[name] = fh.read()
     state.update(spec.get("facts", {}))
@@ -129,9 +137,9 @@ def fan_questions(spec, state):
 
 
 def ask(state, questions, long_context=False):
-    key = os.environ.get("TYPESAFE_API_KEY")
+    key = os.environ.get("JEV_API_KEY") or os.environ.get("TYPESAFE_API_KEY")
     if not key:
-        raise JevError("TYPESAFE_API_KEY is not set")
+        raise JevError("JEV_API_KEY is not set")
     body = {
         "model": MODEL,
         "state": state,
@@ -169,7 +177,8 @@ def evaluate(rule, answers, state, ctx):
     if "max_words" in rule:
         return len(state[rule["in"]].split()) <= rule["max_words"]
     if "cited_exist" in rule:
-        base = os.path.join(run_dir, "outputs", rule["under"])
+        base = (os.path.join(run_dir, "outputs", rule["under"]) if "under" in rule
+                else os.path.dirname(STATE_PATHS[rule["cited_exist"]]))
         cited = set(re.findall(r"item\d+/[\w.\-]+", state[rule["cited_exist"]]))
         return bool(cited) and all(os.path.isfile(os.path.join(base, c)) for c in cited)
     if "unchanged" in rule:

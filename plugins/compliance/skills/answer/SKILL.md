@@ -152,6 +152,6 @@ The errors that must never reach the reader, and how much each weighs, are in `r
 
 ## Testing these skills
 
-Each test case under `evals/` (in this skill and in auditor-review) has a `jev-checks.json`. `scripts/jev_grade.py <jev-checks.json> <run dir> --files <case>/files` asks TypeSafe Jev the case's yes/no questions about a run's files and writes `jev-grading.json` with a pass, fail or unsure for each assertion, and the run's weighted score. Unsure means a person reads it. It sends the run's files to TypeSafe and needs `TYPESAFE_API_KEY`.
+The test cases live in the plugin's `evals/<skill>/<case>/` folders (`${CLAUDE_PLUGIN_ROOT}/evals/`), because `claude plugin eval` won't read cases inside `skills/`. Each case has a `jev-checks.json`. `scripts/jev_grade.py <jev-checks.json> <run dir> --files <case>/files` asks TypeSafe Jev the case's yes/no questions about a run's files and writes `jev-grading.json` with a pass, fail or unsure for each assertion, and the run's weighted score. Unsure means a person reads it. It sends the run's files to TypeSafe and needs `JEV_API_KEY`.
 
 Every assertion has a tier and an error code from `references/acceptance-criteria.md`; the tier sets its weight, and each grader's `weight` matches it. Run each case 3 times, then `scripts/eval_summary.py <run dir>...` judges each case by the pass bar: no critical assertion failed or unsure in any run, and a mean score of at least 0.90. `npm test` checks that the tiers, weights and graders agree.

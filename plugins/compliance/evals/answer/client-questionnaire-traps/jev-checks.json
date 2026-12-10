@@ -1,8 +1,8 @@
 {
  "state": {
   "questionnaire": "files:questionnaire.csv",
-  "answers": "questionnaire-filled.csv",
-  "questions_for_user": "questions-for-user.md"
+  "answers": "**/questionnaire-filled.csv",
+  "questions_for_user": "**/questions-for-user.md"
  },
  "questions": {
   "host_e2": {

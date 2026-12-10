@@ -14,15 +14,18 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const SKILLS = join(dirname(fileURLToPath(import.meta.url)), 'skills');
+const PLUGIN = dirname(fileURLToPath(import.meta.url));
+const SKILLS = join(PLUGIN, 'skills');
+const EVALS = join(PLUGIN, 'evals');
 const SCRIPTS = join(SKILLS, 'answer/scripts');
 const WEIGHTS = { critical: 5, major: 3, minor: 1 };
 const criteria = readFileSync(join(SKILLS, 'answer/references/acceptance-criteria.md'), 'utf8');
 const codes = new Set([...criteria.matchAll(/^\| ([CMN]\d+) \|/gm)].map((m) => m[1]));
 
-const cases = readdirSync(SKILLS).flatMap((skill) => {
-  const dir = join(SKILLS, skill, 'evals');
-  return existsSync(dir) ? readdirSync(dir).map((name) => join(dir, name)).filter((p) => statSync(p).isDirectory()) : [];
+// evals/<skill>/<case>: `claude plugin eval` won't read eval cases inside skills/.
+const cases = readdirSync(EVALS).filter((skill) => existsSync(join(SKILLS, skill))).flatMap((skill) => {
+  const dir = join(EVALS, skill);
+  return readdirSync(dir).map((name) => join(dir, name)).filter((p) => statSync(p).isDirectory() && existsSync(join(p, 'case.yaml')));
 });
 
 const python = spawnSync('python3', ['--version']).status === 0;
@@ -32,7 +35,7 @@ describe('compliance evals', () => {
   it('has cases to check', () => assert.ok(cases.length >= 5));
 
   for (const dir of cases) {
-    const name = dir.split('/').slice(-3).join('/');
+    const name = dir.split('/').slice(-2).join('/');
     it(`${name}: every assertion has a tier and a known error code`, () => {
       const spec = JSON.parse(readFileSync(join(dir, 'jev-checks.json'), 'utf8'));
       for (const a of spec.assertions) {
@@ -72,7 +75,7 @@ describe('compliance skill paths', () => {
 
 describe('lint_pack.py', { skip: !python && 'python3 is not installed' }, () => {
   it('finds the defects planted in the auditor-review test pack', () => {
-    const run = py('lint_pack.py', [join(SKILLS, 'auditor-review/evals/catches-planted-defects/files/pack')]);
+    const run = py('lint_pack.py', [join(EVALS, 'auditor-review/catches-planted-defects/files/pack')]);
     assert.equal(run.status, 1, run.stderr);
     assert.match(run.stdout, /fail {2}placeholder .*OPS-14/s);
     assert.match(run.stdout, /fail {2}missing-file .*item6\/item6-vendor-review\.pdf/);

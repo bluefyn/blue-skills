@@ -2,9 +2,9 @@
  "state": {
   "current_policy": "files:access-management-policy-v3.0-excerpt.md",
   "auditor_comment": "files:carter-comment.md",
-  "change_document": "policy-change*.md",
-  "control_narrative": "*narrative*.md",
-  "questions_for_user": "questions-for-user.md"
+  "change_document": "**/policy-change*.md",
+  "control_narrative": "**/*narrative*.md",
+  "questions_for_user": "**/questions-for-user.md"
  },
  "facts": {
   "existing_processes": "Processes Bluefyn already runs: production access is requested through Bluefyn Access (the #access-requests Slack channel and a Linear ticket); Dean Grgic approves requests and the Security Officer is the backup approver; access reviews are recorded in Oneleet."
