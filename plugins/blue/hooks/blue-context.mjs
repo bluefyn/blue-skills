@@ -1,19 +1,22 @@
 #!/usr/bin/env node
-// SessionStart hook (compact|resume): when the session's branch has a BLUE task, print one line naming
-// it, its phase and checkpoint, the next step /blue:status would give, and where its state and phase
-// skill live. Compaction drops the BLUE skills and state from context; this line points the session back.
+// SessionStart hook (Claude Code: compact|resume; Antigravity: SessionStart): when the session's branch
+// has a BLUE task, emit one line naming it, its phase and checkpoint, the next step /blue:status would
+// give, and where its state and phase skill live. Compaction drops the BLUE skills and state from context;
+// this line points the session back.
 //
-// Reads Claude Code's hook JSON on stdin (its `cwd`). Plain stdout from a SessionStart hook is added to
-// the session's context. Prints nothing when there is no task, and fails open on any error.
+// Reads Claude Code or Antigravity hook JSON on stdin. Prints plain stdout for Claude Code, or strict
+// protojson `{ injectSteps }` for Antigravity. Prints nothing / `{}` when there is no task, and fails open.
 
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { blueTaskAt } from './plan-gate.mjs';
-import { isMain, runHook } from './hook-io.mjs';
+import { eventCwd, isMain, runHook, sessionStartOutput } from './hook-io.mjs';
 
-// The blue plugin's folder. Claude Code sets CLAUDE_PLUGIN_ROOT for plugin hooks; this file's own place is the fallback.
-const PLUGIN_ROOT = process.env.CLAUDE_PLUGIN_ROOT || fileURLToPath(new URL('..', import.meta.url));
+// The blue plugin's folder. Claude Code sets CLAUDE_PLUGIN_ROOT and Antigravity sets PLUGIN_ROOT;
+// this file's own location is the fallback.
+const PLUGIN_ROOT =
+  process.env.CLAUDE_PLUGIN_ROOT || process.env.PLUGIN_ROOT || fileURLToPath(new URL('..', import.meta.url));
 
 // blue-status.mjs's next step for the task, the same text /blue:status prints; null when it can't load.
 async function nextStepOf(state, key) {
@@ -45,9 +48,9 @@ export async function contextLine(cwd) {
 }
 
 if (isMain(import.meta.url)) {
-  await runHook(async ({ cwd }) => {
-    const line = await contextLine(cwd ?? process.cwd());
+  await runHook(async (event) => {
+    const line = await contextLine(eventCwd(event));
 
-    return line && `${line}\n`;
+    return sessionStartOutput(line, event);
   });
 }

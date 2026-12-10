@@ -40,6 +40,8 @@ Install blue-skills plugins in Claude Code.
                                     local = this repo, only you
   --local                           use this checkout as the marketplace instead of github.com/bluefyn/blue-skills
                                     (to try changes before they're pushed)
+  --antigravity                     also install the picked plugins into Antigravity (~/.gemini/config/plugins)
+  --antigravity-only                install only into Antigravity (does not require the claude CLI)
   --codex                           also link the picked plugins' skills into ~/.agents/skills (Codex, Gemini CLI)
   -y, --yes                         don't ask before removing plugins or older copies
   --dry-run                         print what would run, change nothing
@@ -53,6 +55,8 @@ SCOPE=user
 MODE=menu
 ONLY=""
 LOCAL=0
+ANTIGRAVITY=0
+ANTIGRAVITY_ONLY=0
 CODEX=0
 YES=0
 DRY=0
@@ -64,6 +68,8 @@ while [ $# -gt 0 ]; do
     --scope) case "${2:-}" in user|project|local) SCOPE="$2" ;; *) echo "--scope is user, project or local" >&2; exit 2 ;; esac
       shift 2 ;;
     --local) LOCAL=1; shift ;;
+    --antigravity) ANTIGRAVITY=1; shift ;;
+    --antigravity-only) ANTIGRAVITY=1; ANTIGRAVITY_ONLY=1; shift ;;
     --codex) CODEX=1; shift ;;
     -y|--yes) YES=1; shift ;;
     --dry-run) DRY=1; shift ;;
@@ -95,7 +101,18 @@ index_of() { # index_of name -> prints the index in NAMES, or nothing
 
 has_marketplace() { claude plugin marketplace list --json 2>/dev/null | grep -q "\"name\": *\"$1\""; }
 
-command -v claude >/dev/null 2>&1 || { echo "The claude CLI isn't on PATH. Install Claude Code first: https://claude.com/claude-code" >&2; exit 1; }
+if [ "$ANTIGRAVITY_ONLY" -eq 1 ]; then
+  agy_args=()
+  case "$MODE" in
+    all|menu) agy_args+=(--all) ;;
+    only) agy_args+=(--plugins "$ONLY") ;;
+  esac
+  [ "$DRY" -eq 1 ] && agy_args+=(--dry-run)
+  say "Installing plugins for Antigravity"
+  exec "$HERE/scripts/install-antigravity.sh" "${agy_args[@]}"
+fi
+
+command -v claude >/dev/null 2>&1 || { echo "The claude CLI isn't on PATH. Install Claude Code first (or use --antigravity-only): https://claude.com/claude-code" >&2; exit 1; }
 
 # ---------------------------------------------------------------- what is installed
 
@@ -317,6 +334,30 @@ if [ "$blue_on" -eq 1 ] && ! printf '%s\n' "$INSTALLED_LIST" | grep -q '^fronten
   if ask "Install frontend-design@claude-plugins-official?"; then
     has_marketplace claude-plugins-official || run claude plugin marketplace add anthropics/claude-plugins-official
     run claude plugin install frontend-design@claude-plugins-official --scope "$SCOPE"
+  fi
+fi
+
+# ---------------------------------------------------------------- Antigravity
+
+if [ "$ANTIGRAVITY" -eq 1 ]; then
+  agy_picked=()
+  agy_removed=()
+  for i in "${!NAMES[@]}"; do
+    if [ "${TICK[$i]}" -eq 1 ]; then agy_picked+=("${NAMES[$i]}")
+    elif [ "${WAS[$i]}" -eq 1 ]; then agy_removed+=("${NAMES[$i]}"); fi
+  done
+  if [ ${#agy_picked[@]} -gt 0 ] || [ ${#agy_removed[@]} -gt 0 ]; then
+    say ""
+    say "Updating plugins for Antigravity"
+    agy_args=()
+    if [ ${#agy_picked[@]} -gt 0 ]; then
+      old_ifs="$IFS"; IFS=','; agy_args+=(--plugins "${agy_picked[*]}"); IFS="$old_ifs"
+    fi
+    if [ ${#agy_removed[@]} -gt 0 ]; then
+      old_ifs="$IFS"; IFS=','; agy_args+=(--remove "${agy_removed[*]}"); IFS="$old_ifs"
+    fi
+    [ "$DRY" -eq 1 ] && agy_args+=(--dry-run)
+    run "$HERE/scripts/install-antigravity.sh" "${agy_args[@]}"
   fi
 fi
 

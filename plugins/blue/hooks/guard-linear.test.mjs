@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, it } from 'node:test';
+import { after, describe, it } from 'node:test';
 
-import { decideIssue } from './guard-linear.mjs';
+import { configuredProject, decideIssue, isProject } from './guard-linear.mjs';
 
 const script = fileURLToPath(new URL('./guard-linear.mjs', import.meta.url));
 const settings = JSON.parse(readFileSync(new URL('./hooks.json', import.meta.url), 'utf8'));
+const agyHooks = JSON.parse(readFileSync(new URL('../hooks.json', import.meta.url), 'utf8'));
+const scratch = mkdtempSync(join(tmpdir(), 'guard-linear-'));
+
+after(() => rmSync(scratch, { recursive: true, force: true }));
 
 const create = (input, tool = 'mcp__linear__save_issue') => decideIssue({ tool_name: tool, tool_input: { team: 'BLU', title: 'ar: x', ...input } });
 
@@ -68,5 +74,134 @@ describe('the hook', () => {
     assert.ok(entry, 'guard-linear.mjs is not registered');
     assert.ok(new RegExp(`^(?:${entry.matcher})$`).test('mcp__linear__save_issue'));
     assert.ok(!new RegExp(`^(?:${entry.matcher})$`).test('mcp__linear__get_issue'));
+  });
+
+  it('supports Antigravity call_mcp_tool and direct save_issue payloads and root hooks.json', () => {
+    const deny = run(
+      JSON.stringify({
+        hookEventName: 'PreToolUse',
+        toolCall: {
+          id: 't1',
+          name: 'call_mcp_tool',
+          args: { ServerName: 'linear_linear', ToolName: 'save_issue', Arguments: { team: 'BLU', title: 'x' } },
+        },
+      }),
+    );
+    assert.equal(deny.status, 0);
+    assert.equal(JSON.parse(deny.stdout).decision, 'deny');
+
+    const allow = run(
+      JSON.stringify({
+        hookEventName: 'PreToolUse',
+        toolCall: {
+          id: 't2',
+          name: 'call_mcp_tool',
+          args: { ServerName: 'linear_linear', ToolName: 'save_issue', Arguments: { team: 'BLU', assignee: 'me' } },
+        },
+      }),
+    );
+    assert.deepEqual(JSON.parse(allow.stdout), { decision: 'allow' });
+
+    const otherTool = run(
+      JSON.stringify({
+        hookEventName: 'PreToolUse',
+        toolCall: {
+          id: 't3',
+          name: 'call_mcp_tool',
+          args: { ServerName: 'linear_linear', ToolName: 'list_issues', Arguments: {} },
+        },
+      }),
+    );
+    assert.deepEqual(JSON.parse(otherTool.stdout), { decision: 'allow' });
+
+    const directDeny = run(
+      JSON.stringify({
+        hookEventName: 'PreToolUse',
+        toolCall: { id: 't4', name: 'linear_save_issue', args: { team: 'BLU', title: 'x' } },
+      }),
+    );
+    assert.equal(JSON.parse(directDeny.stdout).decision, 'deny');
+
+    const eagerDeny = run(
+      JSON.stringify({
+        hookEventName: 'PreToolUse',
+        toolCall: { id: 't4b', name: 'mcp_linear_save_issue', args: { team: 'BLU', title: 'x' } },
+      }),
+    );
+    assert.equal(JSON.parse(eagerDeny.stdout).decision, 'deny');
+
+    const agyEntry = agyHooks['blue-guard-linear'].PreToolUse[0];
+    assert.ok(new RegExp(`^(?:${agyEntry.matcher})$`).test('call_mcp_tool'));
+    assert.ok(new RegExp(`^(?:${agyEntry.matcher})$`).test('linear_save_issue'));
+    assert.ok(new RegExp(`^(?:${agyEntry.matcher})$`).test('mcp_linear_save_issue'));
+  });
+
+  it('enforces taskSource.project when a repo commits .blue.json', () => {
+    const repoDir = join(scratch, 'repo-with-project');
+    mkdirSync(join(repoDir, '.git'), { recursive: true });
+    writeFileSync(
+      join(repoDir, '.blue.json'),
+      JSON.stringify({
+        taskSource: {
+          type: 'linear',
+          team: 'BLU',
+          project: 'Proactive agents (eng)',
+          projectSlug: 'proactive-agents-eng-87a61d466b7b',
+          projectSlugId: '87a61d466b7b',
+        },
+      }),
+    );
+
+    const proj = configuredProject(repoDir);
+    assert.equal(proj.name, 'Proactive agents (eng)');
+    assert.equal(isProject('proactive agents (ENG)', proj), true);
+    assert.equal(isProject('87a61d466b7b', proj), true);
+    assert.equal(isProject('https://linear.app/bluefyn/project/proactive-agents-eng-87a61d466b7b/overview', proj), true);
+    assert.equal(isProject('Billing', proj), false);
+
+    const missing = run(
+      JSON.stringify({
+        cwd: repoDir,
+        tool_name: 'mcp__linear__save_issue',
+        tool_input: { team: 'BLU', title: 'x', assignee: 'me' },
+      }),
+    );
+    assert.equal(JSON.parse(missing.stdout).hookSpecificOutput.permissionDecision, 'deny');
+    assert.match(JSON.parse(missing.stdout).hookSpecificOutput.permissionDecisionReason, /Proactive agents \(eng\)/);
+
+    const wrong = run(
+      JSON.stringify({
+        hookEventName: 'PreToolUse',
+        cwd: '',
+        workspacePaths: [repoDir],
+        toolCall: {
+          id: 't5',
+          name: 'call_mcp_tool',
+          args: {
+            ServerName: 'linear_linear',
+            ToolName: 'save_issue',
+            Arguments: { team: 'BLU', title: 'x', assignee: 'me', project: 'Billing' },
+          },
+        },
+      }),
+    );
+    assert.equal(JSON.parse(wrong.stdout).decision, 'force_ask');
+
+    const ok = run(
+      JSON.stringify({
+        hookEventName: 'PreToolUse',
+        workspacePaths: [repoDir],
+        toolCall: {
+          id: 't6',
+          name: 'call_mcp_tool',
+          args: {
+            ServerName: 'linear_linear',
+            ToolName: 'save_issue',
+            Arguments: { team: 'BLU', title: 'x', assignee: 'me', project: 'Proactive agents (eng)' },
+          },
+        },
+      }),
+    );
+    assert.deepEqual(JSON.parse(ok.stdout), { decision: 'allow' });
   });
 });

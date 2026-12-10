@@ -1,4 +1,5 @@
 ---
+name: add-mcp-tool
 description: Scaffold a new agent tool in libs/agent-tools (shared by the MCP server, copilot and Slack agent) with its tool class, zod input schema, test, AgentToolsModule registration, a scope if needed, and every catalog it must be synced into.
 ---
 

@@ -107,4 +107,19 @@ describe('blue-context: CLI', () => {
 
     assert.match(out.stdout, /BLUE task task-x/);
   });
+
+  it('emits Antigravity injectSteps protojson on SessionStart and {} when there is no task', async () => {
+    const withTask = repo({ state: inCode });
+    const out = run(JSON.stringify({ hookEventName: 'SessionStart', workspacePaths: [withTask] }));
+
+    assert.equal(out.status, 0);
+    const parsed = JSON.parse(out.stdout);
+    assert.equal(parsed.injectSteps.length, 1);
+    assert.match(parsed.injectSteps[0].systemMessage.systemMessage, /BLUE task task-x/);
+
+    const withoutTask = repo();
+    const empty = run(JSON.stringify({ hookEventName: 'SessionStart', workspacePaths: [withoutTask] }));
+    assert.equal(empty.status, 0);
+    assert.deepEqual(JSON.parse(empty.stdout), {});
+  });
 });

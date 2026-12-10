@@ -4,9 +4,8 @@
 
 # blue-skills
 
-Bluefyn's skills for AI agents, as a plugin marketplace. They work in Claude Code, Grok Build, Codex and Gemini CLI.
-This repo is where they live: the backend repo, the films folder and the public design-skills repo now take their
-skills from here.
+Bluefyn's skills for AI agents, packaged as native plugins for Claude Code and Antigravity, and compatible with Grok Build, Codex, and Gemini CLI.
+This repo is the single source of truth: `bluefyn/backend`, `bluefyn/blue`, the films folder and the public design-skills repo all take their skills from here.
 
 ## Plugins
 
@@ -68,6 +67,17 @@ you open the repo, so engineers don't need to tick it. Tick it only to have it i
 
 ### Other agents
 
+**Antigravity** (App, CLI `agy`, and IDE, including Gemini 4 Neon) loads native plugins from `~/.gemini/config/plugins/`. Each plugin ships an `.antigravity-plugin/plugin.json` manifest, Antigravity `hooks.json` (for `blue`), and `mcp_config.json` (for `marketing`). Install them with:
+
+```bash
+scripts/install-antigravity.sh                       # every plugin (symlinks into ~/.gemini/config/plugins)
+scripts/install-antigravity.sh --plugins blue,writing
+scripts/install.sh --all --antigravity               # Claude Code + Antigravity together
+scripts/install.sh --all --antigravity-only          # Antigravity only (no claude CLI needed)
+```
+
+Links point into this checkout, so `git pull` updates Antigravity on the next turn. In Antigravity, plugin skills are invoked as `/<skill-name>` (for example `/blue-status`, `/blue-start`, `/verify-all`, `/unslop`).
+
 **Grok Build** (Cursor's new name since November 2026) reads Claude Code's plugins, marketplaces, skills and hooks
 with no setup. Install with the installer above, open Grok Build and type `/skills` to see them. Without Claude Code on
 the machine, link the skills into Grok Build's own folder instead (skills only, no hooks or commands):
@@ -77,7 +87,7 @@ scripts/link-skills.sh ~/.grok/skills
 ```
 
 **Codex and Gemini CLI** read `~/.agents/skills/`. Link the skills there (add `--codex` to the installer, or run
-this). They get the skills; `blue`'s slash commands and hooks are Claude Code plugin features and stay there.
+this). They get the skills; `blue`'s slash commands and hooks are plugin features (Claude Code and Antigravity) and stay there.
 
 ```bash
 scripts/link-skills.sh                     # every plugin
@@ -221,16 +231,21 @@ gives every plugin `/writing:unslop` and `/writing:bro`.
 ## Layout
 
 ```
-.claude-plugin/marketplace.json       lists the plugins and their versions
+.claude-plugin/marketplace.json            lists the plugins and their versions (Claude Code)
 plugins/<plugin>/.claude-plugin/plugin.json
+plugins/<plugin>/.antigravity-plugin/plugin.json
 plugins/<plugin>/skills/<skill>/SKILL.md
-plugins/blue/commands/*.md            the /blue:* lifecycle commands
-plugins/blue/hooks/                   BLUE's hooks: plan gate, task line, Linear owner, review cap, shared memory
-plugins/marketing/src, dist           the film tools (a local MCP server and the bluefyn-film CLI)
-scripts/install.sh                    the checkbox installer
-scripts/link-skills.sh                links skills for Codex, Gemini CLI and Grok Build
-scripts/check.test.mjs                the marketplace rules
-docs/readme/                          the pictures on this page
+plugins/blue/antigravity-skills/*/SKILL.md Antigravity slash-command skills (/blue-status, /blue-yolo)
+plugins/blue/commands/*.md                 the /blue:* lifecycle commands (Claude Code)
+plugins/blue/hooks/                        BLUE's hooks (Claude Code and Antigravity dual-protocol)
+plugins/blue/hooks.json                    Antigravity plugin root hooks manifest
+plugins/marketing/mcp_config.json          Antigravity MCP server config (bluefyn-film)
+plugins/marketing/src, dist                the film tools (a local MCP server and the bluefyn-film CLI)
+scripts/install.sh                         the checkbox installer (Claude Code, + --antigravity / --codex)
+scripts/install-antigravity.sh             installs plugins into Antigravity (~/.gemini/config/plugins)
+scripts/link-skills.sh                     links skills for Codex, Gemini CLI and Grok Build
+scripts/check.test.mjs                     the marketplace and Antigravity plugin rules
+docs/readme/                               the pictures on this page
 ```
 
 ## Changing a skill
@@ -243,8 +258,7 @@ docs/readme/                          the pictures on this page
    `dependencies`.
 3. Keep coding and non-coding apart (above). A skill that could fire on the same words as another one says which
    requests are not for it.
-4. Bump `version` in the plugin's `plugin.json` and in `marketplace.json`. Claude Code updates a plugin only when its
-   version changes.
+4. Bump `version` in the plugin's `.claude-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, and `marketplace.json`. Claude Code and Antigravity update a plugin when its version changes.
 5. Run `npm test` and `claude plugin validate .` before you push. To try changes before they're pushed:
    `scripts/install.sh --local`.
 
