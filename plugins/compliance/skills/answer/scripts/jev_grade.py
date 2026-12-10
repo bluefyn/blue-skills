@@ -10,7 +10,8 @@ Usage:
 
 spec.json:
   {
-    "state": {"<name>": "<glob under run_dir/outputs, or files:<glob>>", ...},
+    "state": {"<name>": "<glob under run_dir/outputs, or files:<glob>>"
+                        or ["<glob>", ...] (the first that matches), ...},
              (** matches any folders, so "**/00-replies.md" finds the
               reply wherever the run saved the pack; exactly one file
               must match)
@@ -77,16 +78,21 @@ STATE_PATHS = {}
 
 def load_state(spec, run_dir, files_dir):
     state = {}
-    for name, pattern in spec.get("state", {}).items():
-        if pattern.startswith("files:"):
-            if not files_dir:
-                raise JevError(f"state '{name}' needs --files")
-            base, pat = files_dir, pattern[len("files:"):]
-        else:
-            base, pat = os.path.join(run_dir, "outputs"), pattern
-        hits = sorted(glob.glob(os.path.join(base, pat), recursive=True))
+    for name, patterns in spec.get("state", {}).items():
+        tried = []
+        for pattern in patterns if isinstance(patterns, list) else [patterns]:
+            if pattern.startswith("files:"):
+                if not files_dir:
+                    raise JevError(f"state '{name}' needs --files")
+                base, pat = files_dir, pattern[len("files:"):]
+            else:
+                base, pat = os.path.join(run_dir, "outputs"), pattern
+            hits = sorted(glob.glob(os.path.join(base, pat), recursive=True))
+            tried.append(f"{len(hits)} files match {pat}")
+            if hits:
+                break
         if len(hits) != 1:
-            raise JevError(f"state '{name}': {len(hits)} files match {pat} in {base}")
+            raise JevError(f"state '{name}': {'; '.join(tried)} in {base}")
         STATE_PATHS[name] = hits[0]
         with open(hits[0], encoding="utf-8") as fh:
             state[name] = fh.read()

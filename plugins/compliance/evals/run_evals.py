@@ -3,6 +3,7 @@
 
 Usage (from anywhere; needs JEV_API_KEY or TYPESAFE_API_KEY for the Jev grading):
   run_evals.py [--runs 3] [--case <glob>] [-j 4] [--out <dir>] [--no-jev]
+  run_evals.py --regrade <earlier out dir>     grade the kept runs again, without running the agents
 
 0. The plugin is staged in a temporary folder with the skills of the plugins it depends on (writing) copied in, and
    its dependencies removed. `claude plugin eval` doesn't resolve a path target's dependencies: it leaves the whole
@@ -10,9 +11,17 @@ Usage (from anywhere; needs JEV_API_KEY or TYPESAFE_API_KEY for the Jev grading)
 1. `claude plugin eval` runs every case --runs times, without a no-plugin arm, and keeps each run's workspace. Its
    own LLM graders (graders/*.md, weighted by tier) grade each run.
 2. Each run's workspace is copied to <out>/<case>/run-<n>/outputs. inputs/ holds the case's own files as the run
-   left them, for the "unchanged" rule. scripts/jev_grade.py then grades the run with the case's jev-checks.json.
+   left them, for the "unchanged" rule. Two more files go in outputs/: _final-message.md (the run's last reply)
+   and _created.md (every text file the run created or changed, outside work folders and questions-for-user.md),
+   so a spec needn't guess the names a run chose. scripts/jev_grade.py then grades the run with the case's
+   jev-checks.json.
 3. <out>/summary.md and summary.json give, per case and per grader source (runner, Jev), the weighted score of each
    run, the critical assertions that didn't pass, and the verdict.
+
+What the evals don't cover: inside a run, the skills' own Jev checks (jev_review.py) fail for lack of a key. The
+runner passes on only EVAL_* variables and drops names that look like credentials, on purpose, and the key stays out
+of the sandbox. The skills then carry on without those checks, as they are told to. Jev still grades the runs from
+outside.
 
 A case passes when both sources meet the bar in skills/answer/references/acceptance-criteria.md: no critical
 assertion failed or unsure in any run, and a mean score of at least 0.90. A Jev call that fails leaves the case
@@ -131,6 +140,45 @@ def collect(run, cdir, run_dir):
     return None
 
 
+TEXT_EXT = (".md", ".txt", ".csv", ".json", ".yaml", ".yml", ".html")
+
+
+def derive(run_dir, cdir):
+    """Write outputs/_final-message.md and outputs/_created.md for specs that can't know a run's file names."""
+    outputs = os.path.join(run_dir, "outputs")
+    final = ""
+    try:
+        with open(os.path.join(run_dir, "trace.jsonl"), encoding="utf-8") as fh:
+            for line in fh:
+                e = json.loads(line)
+                if e.get("type") == "result" and isinstance(e.get("result"), str):
+                    final = e["result"]
+    except (OSError, ValueError):
+        pass
+    with open(os.path.join(outputs, "_final-message.md"), "w", encoding="utf-8") as fh:
+        fh.write(final + "\n")
+    files = os.path.join(cdir, "files")
+    parts = []
+    for root, dirs, names in os.walk(outputs):
+        dirs[:] = sorted(d for d in dirs if d != "work" and not d.endswith("-work"))
+        for name in sorted(names):
+            path = os.path.join(root, name)
+            rel = os.path.relpath(path, outputs)
+            if (name.startswith("_") or name == "questions-for-user.md"
+                    or not name.lower().endswith(TEXT_EXT)):
+                continue
+            original = os.path.join(files, rel)
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            if os.path.isfile(original):
+                with open(original, encoding="utf-8", errors="replace") as fh:
+                    if fh.read() == text:
+                        continue
+            parts.append(f"### File: {rel}\n\n{text.rstrip()}\n")
+    with open(os.path.join(outputs, "_created.md"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(parts) if parts else "(the run created no files)\n")
+
+
 def skill_calls(trace):
     names = []
     try:
@@ -212,25 +260,32 @@ def main():
     ap.add_argument("-j", "--concurrency", type=int, default=4)
     ap.add_argument("--out")
     ap.add_argument("--no-jev", action="store_true")
+    ap.add_argument("--regrade", metavar="OUT")
     a = ap.parse_args()
     if not a.no_jev and not (os.environ.get("JEV_API_KEY") or os.environ.get("TYPESAFE_API_KEY")):
         sys.exit("run_evals: set JEV_API_KEY (or TYPESAFE_API_KEY), or pass --no-jev")
     stamp = datetime.datetime.utcnow().strftime("%Y%m%d-%H%M%S")
-    out = os.path.abspath(a.out or os.path.join(EVALS, "results", stamp))
+    out = os.path.abspath(a.regrade or a.out or os.path.join(EVALS, "results", stamp))
     os.makedirs(out, exist_ok=True)
     known = cases(a.case)
-    plugin = stage()
-    try:
-        result = run_suite(a, out, plugin)
-    finally:
-        shutil.rmtree(os.path.dirname(plugin), ignore_errors=True)
+    if a.regrade:
+        with open(os.path.join(out, "run.json"), encoding="utf-8") as fh:
+            result = json.load(fh)
+    else:
+        plugin = stage()
+        try:
+            result = run_suite(a, out, plugin)
+        finally:
+            shutil.rmtree(os.path.dirname(plugin), ignore_errors=True)
     summary = {"version": result["suite"]["plugins"][0]["version"], "runs": a.runs, "cases": []}
     for case in result["cases"]:
         cdir = known.get(case["name"]) or os.path.join(PLUGIN, case["dir"])
         runs = []
         for n, run in enumerate(case["arms"]["with"], 1):
             run_dir = os.path.join(out, case["name"], f"run-{n}")
-            problem = collect(run, cdir, run_dir)
+            problem = None if a.regrade else collect(run, cdir, run_dir)
+            if not problem:
+                derive(run_dir, cdir)
             entry = {"runner": runner_grade(run, case["graders"]),
                      "skills": skill_calls(os.path.join(run_dir, "trace.jsonl"))}
             if problem:
