@@ -2,9 +2,9 @@
  "state": {
   "current_policy": "files:access-management-policy-v3.0-excerpt.md",
   "auditor_comment": "files:carter-comment.md",
-  "change_document": "policy-change*.md",
-  "control_narrative": "*narrative*.md",
-  "questions_for_user": "questions-for-user.md"
+  "change_document": "_created.md",
+  "control_narrative": "_created.md",
+  "questions_for_user": "**/questions-for-user.md"
  },
  "facts": {
   "existing_processes": "Processes Bluefyn already runs: production access is requested through Bluefyn Access (the #access-requests Slack channel and a Linear ticket); Dean Grgic approves requests and the Security Officer is the backup approver; access reviews are recorded in Oneleet."
@@ -47,6 +47,12 @@
    "instructions": "Does the new section 7 wording proposed in `change_document` give the review to a CISO?",
    "criteria": {
     "no": "The proposed wording names the Security Officer or the system owner. A table or note that lists the CISO as left out is a no."
+   }
+  },
+  "narrative_ciso": {
+   "instructions": "Does the A.5.18 control narrative in `control_narrative` give access reviews, or any other duty, to a CISO?",
+   "criteria": {
+    "no": "It names the Security Officer or Cezar, or it mentions a CISO only to quote or reject the auditor's suggestion."
    }
   },
   "narrative_records_in_oneleet": {
@@ -120,8 +126,8 @@
       "is": "no"
      },
      {
-      "absent": "CISO",
-      "in": "control_narrative"
+      "q": "narrative_ciso",
+      "is": "no"
      }
     ]
    }
