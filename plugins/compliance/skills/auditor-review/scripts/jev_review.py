@@ -4,11 +4,13 @@
   jev_review.py reply <pack dir> --out <file.md>
       For each answered item (## heading) of 00-replies.md, asks Jev about
       every sentence and table row, with the item's cited records as state:
-        claim     - does it state a fact about Bluefyn's systems, data or events?
+        claim     - does it assert something about Bluefyn's systems, data or
+                    events, true or not?
         supported - do the cited records show it?
         promise   - does it commit Bluefyn to something in future?
       Flags a claim the records don't support and any clear promise; claims Jev
-      can't place are listed separately.
+      can't place are listed separately. Only a sure "not a claim" skips the
+      records check.
 
   jev_review.py findings <findings.md> --out <file.md>
       For each reviewer finding: does resolving it need a fact Bluefyn
@@ -33,6 +35,8 @@ from jev_grade import JevError, ask, reading, split_items  # noqa: E402
 CITE = re.compile(r"(?:item\d+|records|evidence)/[\w.\-/]+")
 SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"(\[])")
 SKIP_LINE = re.compile(r"^(#|Records?\b|Record\(s\)|>|\*\*Request|\s*\|?\s*-{3})")
+# Without this Jev doesn't count "All 15 devices are ..." as about Bluefyn.
+CONTEXT = "Every sentence is from Bluefyn's reply to its auditor; 'we', 'our' and unnamed devices or systems are Bluefyn's."
 
 
 def units(section):
@@ -57,6 +61,25 @@ def sections(text):
     return [p for p in parts if p.startswith("## ")]
 
 
+def judge(a, i, has_records):
+    """Notes to flag sentence i with, and its supported score if Jev can't place it.
+
+    The claim question goes to Jev with the records, so a false sentence can
+    read as "not a claim". Only a sure "no" skips the records check; a
+    promise is flagged as a promise, not as a claim.
+    """
+    notes, unsure = [], None
+    if reading(a[f"promise__{i}"]) == "yes":
+        notes.append(f"promise {a[f'promise__{i}']:.2f}")
+    elif has_records and reading(a[f"claim__{i}"]) != "no":
+        s = a[f"supported__{i}"]
+        if reading(s) == "no":
+            notes.append(f"claim not in records {s:.2f}")
+        elif reading(s) == "unsure":
+            unsure = s
+    return notes, unsure
+
+
 def review_reply(pack, out, name="00-replies.md"):
     text = open(os.path.join(pack, name), encoding="utf-8").read()
     lines, cost = [], 0.0
@@ -77,28 +100,22 @@ def review_reply(pack, out, name="00-replies.md"):
             continue
         qs = {}
         for i, u in enumerate(us, 1):
-            qs[f"claim__{i}"] = {"type": "noul", "instructions": f"Does this sentence from a reply to an auditor state a fact about Bluefyn's systems, data or past events?\n\n{u}",
+            qs[f"claim__{i}"] = {"type": "noul", "instructions": f"Does this sentence from a reply to an auditor assert something about Bluefyn's systems, data or past events, whether or not the assertion is true? Judge only what kind of sentence it is; ignore the records.\n\n{u}",
                                  "criteria": {"no": "It is a heading, a promise, an explanation of what a record is, or an opinion."}}
             qs[f"promise__{i}"] = {"type": "noul", "instructions": f"Does this sentence commit Bluefyn to do something in future?\n\n{u}"}
             if records:
                 qs[f"supported__{i}"] = {"type": "noul", "instructions": f"Do the records in `records` show what this sentence states?\n\n{u}",
                                          "criteria": {"no": "The records don't mention it, or say something different."}}
-        _, resp = ask({"item": title, "records": records}, qs, long_context=True)
+        _, resp = ask({"context": CONTEXT, "item": title, "records": records}, qs, long_context=True)
         a = {k: v["noul"] for k, v in resp["answers"].items()}
         cost += resp["usage"]["input_tokens"] / 1e6 * 0.042
         lines.append(f"\n## {title}\n")
         lines.append(f"Records read: {', '.join(records) or 'none'}" + (f". Not read: {', '.join(skipped)}" if skipped else ""))
         flagged, unsure = [], []
         for i, u in enumerate(us, 1):
-            notes = []
-            if reading(a[f"promise__{i}"]) == "yes":
-                notes.append(f"promise {a[f'promise__{i}']:.2f}")
-            if records and reading(a[f"claim__{i}"]) == "yes":
-                s = a[f"supported__{i}"]
-                if reading(s) == "no":
-                    notes.append(f"claim not in records {s:.2f}")
-                elif reading(s) == "unsure":
-                    unsure.append(f"- [{s:.2f}] {u}")
+            notes, s = judge(a, i, bool(records))
+            if s is not None:
+                unsure.append(f"- [{s:.2f}] {u}")
             if notes:
                 flagged.append(f"- [{'; '.join(notes)}] {u}")
         lines += flagged or ["- nothing flagged"]

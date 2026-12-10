@@ -118,3 +118,25 @@ describe('eval_summary.py', { skip: !python && 'python3 is not installed' }, () 
     assert.equal(py('eval_summary.py', low).status, 1);
   });
 });
+
+describe('jev_review.py judge', { skip: !python && 'python3 is not installed' }, () => {
+  // Scores Jev returned for a pack whose reply said all 15 devices were in MDM when the record showed 4.
+  const judge = (a, hasRecords = true) => {
+    const code = `import json, sys; sys.path.insert(0, sys.argv[2]); from jev_review import judge; print(json.dumps(judge(json.loads(sys.argv[1]), 1, ${hasRecords ? 'True' : 'False'})))`;
+    const dir = join(SKILLS, 'auditor-review/scripts');
+    const out = spawnSync('python3', ['-I', '-c', code, JSON.stringify(a), dir], { encoding: 'utf8' });
+    assert.equal(out.status, 0, out.stderr);
+    return JSON.parse(out.stdout);
+  };
+
+  it('flags an unsupported claim even when Jev is unsure it is a claim', () => {
+    assert.deepEqual(judge({ claim__1: 0.6, promise__1: 0.14, supported__1: 0.01 }), [['claim not in records 0.01'], null]);
+  });
+
+  it('skips the records check only for a sure "not a claim" or a promise', () => {
+    assert.deepEqual(judge({ claim__1: 0.1, promise__1: 0.1, supported__1: 0.01 }), [[], null]);
+    assert.deepEqual(judge({ claim__1: 0.9, promise__1: 0.86, supported__1: 0.05 }), [['promise 0.86'], null]);
+    assert.deepEqual(judge({ claim__1: 0.9, promise__1: 0.1, supported__1: 0.5 }), [[], 0.5]);
+    assert.deepEqual(judge({ claim__1: 0.9, promise__1: 0.1 }, false), [[], null]);
+  });
+});
