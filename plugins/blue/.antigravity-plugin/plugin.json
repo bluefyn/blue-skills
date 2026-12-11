@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "blue",
+  "displayName": "Bluefyn Engineering (BLUE)",
+  "version": "1.2.0",
+  "description": "Bluefyn's coding skills and the BLUE lifecycle (start, plan, code, ship, babysit-pr, status, factory, yolo), plus engineering, review, UI, and release skills.",
+  "author": {
+    "name": "Bluefyn"
+  },
+  "repository": "https://github.com/bluefyn/blue-skills",
+  "license": "UNLICENSED",
+  "keywords": [
+    "sdlc",
+    "flow",
+    "blue",
+    "code-review",
+    "tdd",
+    "linear",
+    "github"
+  ],
+  "skills": [
+    "./antigravity-skills"
+  ],
+  "suggestedPrompts": [
+    "Run /blue-status to see where my active BLUE tasks stand",
+    "Run /verify-all on my current branch before opening a PR",
+    "Use /grill-me to stress-test my plan before writing code"
+  ]
+}

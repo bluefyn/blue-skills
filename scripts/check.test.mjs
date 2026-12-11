@@ -9,8 +9,8 @@
 //   plugin reaches into another plugin's folder. Non-coding plugins may use `writing` (unslop, bro), and only that.
 
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -19,7 +19,30 @@ const PLUGINS = join(ROOT, 'plugins');
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const marketplace = json(join(ROOT, '.claude-plugin/marketplace.json'));
 const folders = readdirSync(PLUGINS).filter((name) => statSync(join(PLUGINS, name)).isDirectory());
+const concreteFolders = folders.filter((name) => name !== 'all');
 const manifest = (name) => json(join(PLUGINS, name, '.claude-plugin/plugin.json'));
+const antigravityManifest = (name) => json(join(PLUGINS, name, '.antigravity-plugin/plugin.json'));
+
+const ANTIGRAVITY_ALLOWED_KEYS = new Set([
+  '$schema',
+  'name',
+  'displayName',
+  'description',
+  'version',
+  'disabled',
+  'logo',
+  'suggestedPrompts',
+  'skills',
+  'author',
+  'homepage',
+  'repository',
+  'license',
+  'keywords',
+  'extensions',
+]);
+const FLAT_HOOK_EVENTS = new Set(['SessionStart', 'PreInvocation', 'PostInvocation', 'Stop']);
+const GROUPED_HOOK_EVENTS = new Set(['PreToolUse', 'PostToolUse']);
+const ANTIGRAVITY_BODY_MAX_BYTES = 24_000;
 
 const NON_CODING = ['marketing', 'compliance'];
 const TEXT = /\.(md|mjs|cjs|js|ts|tsx|json|sh|py|html|yaml|yml|txt)$/;
@@ -32,8 +55,7 @@ function files(dir) {
   });
 }
 
-function skills(plugin) {
-  const dir = join(PLUGINS, plugin, 'skills');
+function skillsIn(dir) {
   try {
     return readdirSync(dir).filter((name) => statSync(join(dir, name, 'SKILL.md')).isFile());
   } catch {
@@ -41,7 +63,29 @@ function skills(plugin) {
   }
 }
 
-const frontmatterName = (path) => /^name:\s*(.+)$/m.exec(readFileSync(path, 'utf8').split('\n---')[0])?.[1].trim();
+function skills(plugin) {
+  return skillsIn(join(PLUGINS, plugin, 'skills'));
+}
+
+function antigravitySkillEntries(plugin) {
+  const root = join(PLUGINS, plugin);
+  const dirs = [join(root, 'skills')];
+  const agyPath = join(root, '.antigravity-plugin/plugin.json');
+  if (existsSync(agyPath)) {
+    const extra = antigravityManifest(plugin).skills;
+    const extras = typeof extra === 'string' ? [extra] : Array.isArray(extra) ? extra : [];
+    for (const rel of extras) dirs.push(resolve(root, rel));
+  }
+  return dirs.flatMap((dir) => skillsIn(dir).map((name) => ({ name, path: join(dir, name, 'SKILL.md') })));
+}
+
+const frontmatter = (path) => {
+  const raw = readFileSync(path, 'utf8');
+  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
+  return { head: match?.[1] ?? '', body: match?.[2] ?? raw };
+};
+const frontmatterField = (head, field) => new RegExp(`^${field}:\\s*(.+)$`, 'm').exec(head)?.[1].trim();
+const frontmatterName = (path) => frontmatterField(frontmatter(path).head, 'name');
 
 describe('the marketplace', () => {
   it('lists every plugin folder once, with the version in its plugin.json', () => {
@@ -77,11 +121,112 @@ describe('the marketplace', () => {
     }
   });
 
-  it('offers every plugin in scripts/install.sh', () => {
-    const script = readFileSync(join(ROOT, 'scripts/install.sh'), 'utf8');
-    const names = /^NAMES=\(([^)]*)\)/m.exec(script)[1].trim().split(/\s+/);
+  it('offers every plugin in scripts/install.sh and scripts/install-antigravity.sh', () => {
+    const expected = concreteFolders.slice().sort();
+    for (const rel of ['scripts/install.sh', 'scripts/install-antigravity.sh']) {
+      const script = readFileSync(join(ROOT, rel), 'utf8');
+      const names = /^NAMES=\(([^)]*)\)/m.exec(script)[1].trim().split(/\s+/);
+      assert.deepEqual([...names].sort(), expected, `${rel}: NAMES differs from plugins/`);
+    }
+  });
+});
 
-    assert.deepEqual([...names].sort(), folders.filter((name) => name !== 'all').sort());
+describe('Antigravity packaging', () => {
+  it('gives every concrete plugin a valid .antigravity-plugin/plugin.json in step with marketplace.json', () => {
+    for (const plugin of concreteFolders) {
+      const agy = antigravityManifest(plugin);
+      const claude = manifest(plugin);
+      assert.equal(agy.name, plugin, `${plugin}: antigravity name differs`);
+      assert.match(agy.name, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+      assert.equal(agy.version, claude.version, `${plugin}: antigravity and claude versions differ`);
+      assert.ok(typeof agy.description === 'string' && agy.description.trim().length > 0, `${plugin}: missing description`);
+      for (const key of Object.keys(agy)) {
+        assert.ok(ANTIGRAVITY_ALLOWED_KEYS.has(key), `${plugin}: unknown Antigravity plugin.json key "${key}"`);
+      }
+      if (agy.suggestedPrompts !== undefined) {
+        assert.ok(Array.isArray(agy.suggestedPrompts) && agy.suggestedPrompts.length <= 3, `${plugin}: suggestedPrompts max 3`);
+      }
+      if (agy.logo !== undefined) {
+        assert.ok(existsSync(join(PLUGINS, plugin, agy.logo)), `${plugin}: logo ${agy.logo} does not exist`);
+      }
+      if (agy.skills !== undefined) {
+        const extras = typeof agy.skills === 'string' ? [agy.skills] : agy.skills;
+        for (const rel of extras) {
+          assert.ok(existsSync(resolve(PLUGINS, plugin, rel)), `${plugin}: extra skills dir ${rel} does not exist`);
+        }
+      }
+    }
+  });
+
+  it('gives every Antigravity skill matching name, description, unique names, and body within 24 KB', () => {
+    const seen = new Map();
+    for (const plugin of concreteFolders) {
+      for (const entry of antigravitySkillEntries(plugin)) {
+        const { head, body } = frontmatter(entry.path);
+        const name = frontmatterField(head, 'name');
+        const desc = frontmatterField(head, 'description');
+        assert.equal(name, entry.name, `${plugin}/${entry.name}: frontmatter name must match folder for Antigravity`);
+        assert.ok(desc && desc.length > 0, `${plugin}/${entry.name}: missing frontmatter description`);
+        assert.ok(
+          Buffer.byteLength(body, 'utf8') <= ANTIGRAVITY_BODY_MAX_BYTES,
+          `${plugin}/${entry.name}: SKILL.md body exceeds Antigravity 24 KB limit`,
+        );
+        assert.ok(!seen.has(entry.name), `${entry.name} is in both ${seen.get(entry.name)} and ${plugin}`);
+        seen.set(entry.name, plugin);
+      }
+    }
+  });
+
+  it('ships valid root hooks.json with existing relative scripts', () => {
+    for (const plugin of concreteFolders) {
+      const hooksPath = join(PLUGINS, plugin, 'hooks.json');
+      if (!existsSync(hooksPath)) continue;
+      const hooks = json(hooksPath);
+      const root = join(PLUGINS, plugin);
+      for (const [groupName, group] of Object.entries(hooks)) {
+        for (const [event, entries] of Object.entries(group)) {
+          if (event === 'enabled') continue;
+          assert.ok(Array.isArray(entries), `${plugin}/hooks.json ${groupName}.${event}: must be array`);
+          if (FLAT_HOOK_EVENTS.has(event)) {
+            for (const handler of entries) {
+              assert.equal(typeof handler.command, 'string', `${plugin}/hooks.json ${groupName}.${event}: missing command`);
+              assert.ok(!handler.command.includes('${PLUGIN_ROOT}'), `${plugin}/hooks.json: use relative path instead of \${PLUGIN_ROOT}`);
+              const rel = /\.\/([^\s"']+)/.exec(handler.command)?.[1];
+              if (rel) assert.ok(existsSync(join(root, rel)), `${plugin}/hooks.json: script ./${rel} does not exist`);
+            }
+          } else if (GROUPED_HOOK_EVENTS.has(event)) {
+            for (const block of entries) {
+              assert.equal(typeof block.matcher, 'string', `${plugin}/hooks.json ${groupName}.${event}: missing matcher`);
+              assert.ok(Array.isArray(block.hooks) && block.hooks.length > 0);
+              for (const handler of block.hooks) {
+                assert.equal(typeof handler.command, 'string');
+                assert.ok(!handler.command.includes('${PLUGIN_ROOT}'));
+                const rel = /\.\/([^\s"']+)/.exec(handler.command)?.[1];
+                if (rel) assert.ok(existsSync(join(root, rel)), `${plugin}/hooks.json: script ./${rel} does not exist`);
+              }
+            }
+          } else {
+            assert.fail(`${plugin}/hooks.json: unsupported Antigravity event ${event}`);
+          }
+        }
+      }
+    }
+  });
+
+  it('ships valid root mcp_config.json with existing ${PLUGIN_ROOT} paths', () => {
+    for (const plugin of concreteFolders) {
+      const mcpPath = join(PLUGINS, plugin, 'mcp_config.json');
+      if (!existsSync(mcpPath)) continue;
+      const config = json(mcpPath);
+      const root = join(PLUGINS, plugin);
+      assert.ok(config.mcpServers && typeof config.mcpServers === 'object');
+      for (const [serverName, server] of Object.entries(config.mcpServers)) {
+        for (const arg of server.args ?? []) {
+          const match = /^\$\{PLUGIN_ROOT\}\/(.+)$/.exec(arg);
+          if (match) assert.ok(existsSync(join(root, match[1])), `${plugin}/mcp_config.json ${serverName}: missing ${match[1]}`);
+        }
+      }
+    }
   });
 });
 

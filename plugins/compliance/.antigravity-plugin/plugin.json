@@ -1,0 +1,22 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "compliance",
+  "displayName": "Bluefyn Compliance",
+  "version": "0.4.0",
+  "description": "Draft and review Bluefyn's compliance answers: auditor follow-ups, Oneleet controls and evidence, and client security questionnaires.",
+  "author": {
+    "name": "Bluefyn"
+  },
+  "repository": "https://github.com/bluefyn/blue-skills",
+  "license": "UNLICENSED",
+  "keywords": [
+    "compliance",
+    "security",
+    "audit",
+    "oneleet"
+  ],
+  "suggestedPrompts": [
+    "Draft replies to these client security questionnaire items with /answer",
+    "Run an outside-reader /auditor-review on my compliance reply pack"
+  ]
+}

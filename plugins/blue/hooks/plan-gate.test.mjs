@@ -290,3 +290,60 @@ describe('plan-gate: code review regressions', () => {
     assert.equal(JSON.parse(out.stdout).hookSpecificOutput.permissionDecision, 'deny');
   });
 });
+
+describe('plan-gate: Antigravity protocol', () => {
+  const run = (input) => spawnSync(process.execPath, [script], { input, encoding: 'utf8', env });
+
+  it('emits strict Antigravity deny JSON for edit_file with PascalCase Path while unapproved', async () => {
+    const dir = repo({ state: { phase: 'plan' } });
+    const out = run(
+      JSON.stringify({
+        hookEventName: 'PreToolUse',
+        cwd: dir,
+        workspacePaths: [dir],
+        toolCall: { id: 't1', name: 'edit_file', args: { Path: join(dir, 'libs/a/code.ts') } },
+      }),
+    );
+
+    assert.equal(out.status, 0);
+    const parsed = JSON.parse(out.stdout);
+    assert.equal(parsed.decision, 'deny');
+    assert.match(parsed.reason, /task-x/);
+    assert.equal('hookSpecificOutput' in parsed, false);
+  });
+
+  it('resolves relative Path against workspacePaths[0] when cwd is omitted', async () => {
+    const dir = repo({ state: { phase: 'plan' } });
+    const out = run(
+      JSON.stringify({
+        hookEventName: 'PreToolUse',
+        workspacePaths: [dir],
+        toolCall: { id: 't2', name: 'write_file', args: { Path: 'libs/a/new.ts' } },
+      }),
+    );
+
+    assert.equal(out.status, 0);
+    assert.equal(JSON.parse(out.stdout).decision, 'deny');
+  });
+
+  it('emits explicit Antigravity allow JSON for ungated files and missing paths', async () => {
+    const dir = repo();
+    const ok = run(
+      JSON.stringify({
+        hookEventName: 'PreToolUse',
+        workspacePaths: [dir],
+        toolCall: { id: 't3', name: 'edit_file', args: { Path: join(dir, 'libs/a/code.ts') } },
+      }),
+    );
+    const noPath = run(
+      JSON.stringify({
+        hookEventName: 'PreToolUse',
+        workspacePaths: [dir],
+        toolCall: { id: 't4', name: 'edit_file', args: {} },
+      }),
+    );
+
+    assert.deepEqual(JSON.parse(ok.stdout), { decision: 'allow' });
+    assert.deepEqual(JSON.parse(noPath.stdout), { decision: 'allow' });
+  });
+});

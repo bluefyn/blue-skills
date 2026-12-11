@@ -1,0 +1,30 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "marketing",
+  "displayName": "Bluefyn Marketing",
+  "version": "3.2.0",
+  "description": "Bluefyn brand book, decks (build-deck), one pagers (build-one-pager), launch films (build-video), product mockups (build-mockup), design options (dream), and copywriter.",
+  "logo": ".claude-plugin/icon.png",
+  "author": {
+    "name": "Bluefyn"
+  },
+  "homepage": "https://bluefyn.ai",
+  "repository": "https://github.com/bluefyn/blue-skills",
+  "license": "UNLICENSED",
+  "keywords": [
+    "bluefyn",
+    "brand",
+    "marketing",
+    "deck",
+    "one-pager",
+    "video",
+    "mockup",
+    "copywriting",
+    "design"
+  ],
+  "suggestedPrompts": [
+    "Build a Bluefyn presentation deck from my notes with /build-deck",
+    "Create a one-page PDF in the Bluefyn brand with /build-one-pager",
+    "Design three page concepts with /dream"
+  ]
+}

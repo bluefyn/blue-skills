@@ -12,31 +12,31 @@
       "name": "all",
       "source": "./plugins/all",
       "description": "Every blue-skills plugin in one install: blue (coding and code work), marketing, compliance and writing. It has no skills of its own; installing it installs the others, and updating it picks up plugins added later.",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "name": "blue",
       "source": "./plugins/blue",
       "description": "Bluefyn's coding skills and the BLUE lifecycle (formerly FLOW): /blue:start, /blue:plan, /blue:code, /blue:ship, /blue:babysit-pr and /blue:status take a task from Linear to a merged PR, plus the repo's engineering skills (spec, TDD, debugging, verify-all, review agent, UI, performance, releases). Built for the bluefyn/backend repo.",
-      "version": "1.1.1"
+      "version": "1.2.0"
     },
     {
       "name": "marketing",
       "source": "./plugins/marketing",
       "description": "Everything Bluefyn makes for marketing and sales, in the brand: decks (build-deck), one pagers (build-one-pager), promo and launch films with ElevenLabs voice, score and sound (build-video), product mockups (build-mockup), three design options from one content file (dream), copy in the Bluefyn voice (copywriter), and the brand book with the brand files (design). The film tools run on your computer.",
-      "version": "3.1.0"
+      "version": "3.2.0"
     },
     {
       "name": "compliance",
       "source": "./plugins/compliance",
       "description": "Draft and review Bluefyn's compliance answers: auditor follow-ups, Oneleet controls and evidence, client security questionnaires.",
-      "version": "0.3.1"
+      "version": "0.4.0"
     },
     {
       "name": "writing",
       "source": "./plugins/writing",
       "description": "Shared writing helpers every blue-skills plugin can use: unslop cuts AI tells from prose, bro restates the last answer in plain words.",
-      "version": "1.0.0"
+      "version": "1.1.0"
     }
   ]
 }

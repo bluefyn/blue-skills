@@ -1,21 +1,22 @@
 #!/usr/bin/env node
-// PreToolUse hook (Edit|Write|MultiEdit|NotebookEdit): hold BLUE's plan gate.
+// PreToolUse hook (Claude Code: Edit|Write|MultiEdit|NotebookEdit; Antigravity: edit_file|write_file):
+// hold BLUE's plan gate.
 //
 // The plan gate applies to the BLUE task whose .blue/<key>/state.json `branch` is the branch checked out
 // where the file lives. Before the plan is approved, and once spec.md, plan.md or tasks.json no longer
 // match the approved plan hash, it denies edits outside .blue/ (blue-factory Approvals). Ship, done and
 // adopted tasks, files under .blue/, branches without a task, autonomous runs (for the hash) and a merge
-// or rebase waiting on conflicts are never gated. Edits made through Bash (sed, redirects) don't pass
-// through this hook: it is a guardrail for the edit tools, not a sandbox.
+// or rebase waiting on conflicts are never gated. Edits made through Bash/run_command (sed, redirects)
+// don't pass through this hook: it is a guardrail for the edit tools, not a sandbox.
 //
 // It runs before every Edit and Write, so it spawns no git process: it reads HEAD and the git folder
-// directly. Reads Claude Code's hook JSON on stdin and prints a permission decision as JSON, or nothing
-// to allow. It fails open: any error exits 0 with no output, so a bug here never blocks work.
+// directly. Reads Claude Code or Antigravity hook JSON on stdin and prints a permission decision as JSON.
+// It fails open: any error exits 0 with no output, so a bug here never blocks work.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
-import { decisionJson, isMain, runHook } from './hook-io.mjs';
+import { decisionJson, eventCwd, isMain, runHook } from './hook-io.mjs';
 
 const APPROVED = new Set(['approved', 'auto']);
 const UNGATED_PHASES = new Set(['ship', 'done']);
@@ -25,7 +26,7 @@ const UNGATED_PHASES = new Set(['ship', 'done']);
 const IN_PROGRESS = ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'REBASE_HEAD', 'rebase-merge', 'rebase-apply'];
 
 // The nearest folder at or above `start` holding `.git` (a folder in a checkout, a file in a linked worktree).
-function checkoutRoot(start) {
+export function checkoutRoot(start) {
   let dir = start;
   while (!existsSync(dir)) dir = dirname(dir);
 
@@ -158,11 +159,19 @@ async function gate({ folder, dir, branch, state }) {
   };
 }
 
-if (isMain(import.meta.url)) {
-  await runHook(async ({ cwd, tool_input: input }) => {
-    const raw = input?.file_path ?? input?.notebook_path;
-    if (typeof raw !== 'string' || !raw) return '';
+export function filePathOf(event) {
+  const input = event?.toolCall?.args ?? event?.tool_input;
+  const raw = input?.file_path ?? input?.notebook_path ?? input?.Path ?? input?.path ?? input?.TargetFile;
 
-    return decisionJson(await decideEdit(isAbsolute(raw) ? raw : resolve(cwd ?? process.cwd(), raw)));
+  return typeof raw === 'string' && raw ? raw : null;
+}
+
+if (isMain(import.meta.url)) {
+  await runHook(async (event) => {
+    const raw = filePathOf(event);
+    if (!raw) return decisionJson(null, event);
+    const cwd = eventCwd(event);
+
+    return decisionJson(await decideEdit(isAbsolute(raw) ? raw : resolve(cwd, raw)), event);
   });
 }

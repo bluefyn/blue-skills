@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "writing",
+  "displayName": "Bluefyn Writing",
+  "version": "1.1.0",
+  "description": "Shared writing helpers for every Bluefyn plugin: unslop cuts AI tells from prose, bro restates the last answer plainly.",
+  "author": {
+    "name": "Bluefyn"
+  },
+  "repository": "https://github.com/bluefyn/blue-skills",
+  "license": "UNLICENSED",
+  "keywords": [
+    "writing",
+    "unslop",
+    "plain-language"
+  ],
+  "suggestedPrompts": [
+    "Run /unslop on my PR description or documentation draft",
+    "Restate your last answer plainly with /bro"
+  ]
+}

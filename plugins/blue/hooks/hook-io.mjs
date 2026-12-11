@@ -1,4 +1,5 @@
-// What the Claude Code hooks in this folder share: reading the hook JSON, writing a PreToolUse decision,
+// What the Claude Code and Antigravity hooks in this folder share: reading the hook JSON,
+// detecting which host invoked the hook, writing a PreToolUse decision or SessionStart injection,
 // failing open, and knowing when a file runs as the hook rather than as an import from a test.
 
 import { realpathSync } from 'node:fs';
@@ -15,6 +16,26 @@ export function isMain(url) {
   }
 }
 
+// Antigravity sends camelCase protojson payloads (`hookEventName`, `toolCall`, `workspacePaths`,
+// `conversationId`); Claude Code sends snake_case (`hook_event_name`, `tool_name`, `tool_input`).
+export function isAntigravityEvent(event) {
+  return Boolean(
+    event &&
+      typeof event === 'object' &&
+      ('toolCall' in event || 'hookEventName' in event || 'workspacePaths' in event || 'conversationId' in event),
+  );
+}
+
+// The workspace directory from either host's hook payload, falling back to process.cwd().
+export function eventCwd(event) {
+  if (typeof event?.cwd === 'string' && event.cwd) return event.cwd;
+  if (Array.isArray(event?.workspacePaths) && typeof event.workspacePaths[0] === 'string' && event.workspacePaths[0]) {
+    return event.workspacePaths[0];
+  }
+
+  return process.cwd();
+}
+
 // Reads the hook JSON from stdin, passes it to `handle`, and writes whatever text `handle` returns.
 // Any error writes nothing and leaves the exit code at 0, so a bug in a hook never blocks the session.
 export async function runHook(handle) {
@@ -28,9 +49,20 @@ export async function runHook(handle) {
   }
 }
 
-// A PreToolUse permission decision ({decision: 'deny' | 'ask', reason}) as Claude Code reads it, or
-// nothing to let the tool call run.
-export function decisionJson(result) {
+// A PreToolUse permission decision ({decision: 'deny' | 'ask', reason}) formatted for whichever host
+// sent `event`. For Claude Code, nothing lets the tool call run; for Antigravity, `"allow"` delegates
+// to the next hook or default policy, and `"ask"` maps to `"force_ask"` so cached Always-Allow grants
+// cannot bypass safety prompts.
+export function decisionJson(result, event) {
+  if (isAntigravityEvent(event)) {
+    if (!result) return JSON.stringify({ decision: 'allow' });
+
+    return JSON.stringify({
+      decision: result.decision === 'ask' ? 'force_ask' : result.decision,
+      reason: result.reason,
+    });
+  }
+
   if (!result) return '';
 
   return JSON.stringify({
@@ -40,4 +72,18 @@ export function decisionJson(result) {
       permissionDecisionReason: result.reason,
     },
   });
+}
+
+// SessionStart context injection formatted for whichever host sent `event`. Claude Code reads plain
+// stdout lines; Antigravity parses strict protojson `{ injectSteps: [{ systemMessage: { systemMessage } }] }`.
+export function sessionStartOutput(text, event) {
+  if (isAntigravityEvent(event)) {
+    if (!text) return '{}';
+
+    return JSON.stringify({
+      injectSteps: [{ systemMessage: { systemMessage: text } }],
+    });
+  }
+
+  return text ? `${text}\n` : '';
 }

@@ -1,6 +1,6 @@
 {
   "name": "all",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Every blue-skills plugin in one install: blue (coding and code work), marketing, compliance and writing. It has no skills of its own; installing it installs the others, and updating it picks up plugins added later.",
   "author": {
     "name": "Bluefyn"

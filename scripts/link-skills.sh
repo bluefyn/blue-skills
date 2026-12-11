@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Link skills from this repo into ~/.agents/skills, where Codex and Gemini CLI look for them.
-# Grok Build reads the Claude Code plugins directly; pass ~/.grok/skills as the target to link for it without them.
-# Claude Code doesn't need this: install the plugins instead (scripts/install.sh, or see README.md).
+# Grok Build reads Claude Code plugins directly; pass ~/.grok/skills as the target to link for it without them.
+# Claude Code uses plugins (scripts/install.sh); Antigravity uses native plugins (scripts/install-antigravity.sh).
 #
 # Usage: scripts/link-skills.sh [--plugins blue,marketing] [target dir]
 #   --plugins   only these plugins' skills (default: every plugin)
