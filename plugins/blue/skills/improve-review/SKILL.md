@@ -1,6 +1,6 @@
 ---
 name: improve-review
-description: Add, change or remove an entry in REVIEW.md, the guide every review step in this repo judges its findings against, from a real case - a bug review missed, a finding reviewers keep getting wrong - or audit the whole file. Manual only. Run it with /blue:improve-review and the case.
+description: "Updates or audits REVIEW.md using missed bugs or false positives from real reviews."
 argument-hint: "<PR, review comment, commit or bug that review got wrong> | audit"
 disable-model-invocation: true
 ---
@@ -55,7 +55,7 @@ On every run, check the entries you touched. On `audit`, check all of them and l
 
 ## 7. Prove it
 
-When the case has a diff, give one fresh read-only subagent (Agent tool, `general-purpose`) the edited `REVIEW.md` and that diff, and ask for a review in the file's own format. An Important or Evidence entry works when the finding comes back. A "Don't report" entry works when the finding stops coming back. If it doesn't work, rewrite the entry once with what the subagent missed, then report the result either way.
+When the case has a diff, test the updated guide against that diff in its own format. Use a fresh read-only reviewer if available and permitted. Label a self-check as such. An Important or Evidence entry works when the finding comes back. A "Don't report" entry works when the finding stops coming back. If it doesn't work, rewrite the entry once with what the review missed, then report the result either way.
 
 ## 8. Keep its readers in step
 

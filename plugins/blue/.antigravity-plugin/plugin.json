@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "blue",
   "displayName": "Bluefyn Engineering (BLUE)",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Bluefyn's coding skills and the BLUE lifecycle (start, plan, code, ship, babysit-pr, status, factory, yolo), plus engineering, review, UI, and release skills.",
   "author": {
     "name": "Bluefyn"
@@ -17,9 +17,6 @@
     "tdd",
     "linear",
     "github"
-  ],
-  "skills": [
-    "./antigravity-skills"
   ],
   "suggestedPrompts": [
     "Run /blue-status to see where my active BLUE tasks stand",

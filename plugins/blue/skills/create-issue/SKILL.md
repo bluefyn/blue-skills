@@ -1,6 +1,6 @@
 ---
 name: create-issue
-description: Turn a bug or request someone spotted (usually QA) into one Linear issue and one matching GitHub issue, linked to each other - researched against the code, checked for duplicates, written to a fixed structure with a goal and acceptance criteria, cleaned with unslop, and with screenshots embedded in Linear for UI problems. Manual only - run it with /blue:create-issue and a description of what was seen.
+description: "Files a linked Linear and GitHub issue pair for one reported bug or request. Only on explicit request."
 argument-hint: "<what you saw, where, and any screenshot paths>"
 disable-model-invocation: true
 ---
@@ -34,14 +34,14 @@ Start from what the reporter wrote. Ask for anything missing in **one** message,
 
 **Screenshots:**
 - Ask for file paths.
-- If you're capturing them yourself, use the `chrome-devtools` MCP: `take_screenshot` with a `filePath` under `tmp/pr-screenshots/` (it only writes inside the repo), and `emulate` for a mobile width. See `browser-testing-with-devtools`. Screenshots from the built-in browser pane come back to you as images, not files, so they can't be uploaded.
-- Before uploading anything, look at each image. If it shows a token, a password, another client's data or personal details, tell the reporter and ask for a cropped one.
+- If you're capturing them yourself, follow `browser-testing-with-devtools` and save image files under `tmp/pr-screenshots/`. Confirm files exist before upload.
+- Before uploading anything, look at each image. If it shows a token, a password, another client's data or personal details, tell the reporter and use a redacted copy or request one.
 
 ## 2. Research
 
 Run both of these before writing anything.
 
-**Where it lives.** Launch one read-only `Explore` subagent with the screen or URL, the error text and the steps. Ask it to return:
+**Where it lives.** Trace the screen, URL and reproduction in the checkout, read-only. Record
 
 - the chain from route to component, API endpoint and service, with `file:line` for each
 - commits in the last 30 days that touched those files (`git log --since=30.days --oneline -- <paths>`)
@@ -121,10 +121,10 @@ Show the title, the labels, the owner, the priority and its reason, the duplicat
 
 Do these steps in order:
 
-1. **Linear issue.** Call `save_issue` with `team: "BLU"`, `title`, `description`, `assignee` (`"me"`, or the owner chosen in step 3), `labels: ["Bug"]` (or the chosen label) and `priority`. Keep the returned identifier (`BLU-…`) and URL. `${CLAUDE_PLUGIN_ROOT}/skills/blue-factory/references/linear.md` has the rule for the owner (Create) and the read-back that follows the call (Check).
+1. **Linear issue.** Call `save_issue` with `team: "BLU"`, `title`, `description`, `assignee` (`"me"`, or the owner chosen in step 3), `labels: ["Bug"]` (or the chosen label) and `priority`. Keep the returned identifier (`BLU-…`) and URL. `../blue-factory/references/linear.md` has the rule for the owner (Create) and the read-back that follows the call (Check).
 
 2. **Screenshots into Linear.** One file at a time, because each signed URL expires after 60 seconds:
-   - Call `prepare_file_upload` with `filename`, `contentType` and the exact `size` (`stat -f%z <file>`).
+   - Call `prepare_file_upload` with `filename`, `contentType` and the exact `size` (`wc -c < "<file>"`).
    - Upload the file bytes, sending every returned header exactly as given:
 
      ```bash
@@ -145,7 +145,7 @@ Do these steps in order:
 
 4. **Link back.** Call `save_issue` with `id` and `links: [{ url: "<GitHub issue URL>", title: "GitHub #<n>" }]`.
 
-If a step fails after the Linear issue exists, don't create it again. Report what exists and finish the missing steps.
+On an uncertain write, check both trackers before retrying. Resume only missing steps. If a tracker is unavailable, return the draft, existing links and outstanding actions.
 
 ## 7. Report
 

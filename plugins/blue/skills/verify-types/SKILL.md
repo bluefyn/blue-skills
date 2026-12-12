@@ -1,6 +1,6 @@
 ---
 name: verify-types
-description: Fix failures of the pre-merge type gate, `pnpm verify:types` (oxlint on the whole repo, tsc on every project the branch changes), with the smallest change that keeps behavior. Use when that gate fails, after a large refactor, or when the user says "verify types", "fix lint" or "fix type errors".
+description: "Diagnoses and fixes Bluefyn pnpm verify:types failures, including oxlint and affected TypeScript projects."
 ---
 
 # Verify types
@@ -36,4 +36,4 @@ The repo rules still apply: custom error classes (rule 4), `LoggerService` inste
 
 ## Report
 
-Run the gate again after each batch of fixes, until it exits 0. Then report the rules fixed with counts, the files touched, and anything you stopped on for the user to decide.
+Recheck each batch. If the same error persists without new evidence, diagnose it before retrying. Respect the BLUE retry limit when applicable. Then report the rules fixed with counts, the files touched, and anything you stopped on for the user to decide.

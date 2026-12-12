@@ -161,7 +161,7 @@ if [ -n "$INSTALLED" ] && [ -d "$HOME/.agents/skills" ] && [ "$DRY" -eq 0 ]; the
   dupes=()
   IFS=',' read -r -a final_list <<<"$INSTALLED"
   for name in "${final_list[@]+"${final_list[@]}"}"; do
-    for skill_dir in "$HERE/plugins/$name/skills"/*/ "$HERE/plugins/$name/antigravity-skills"/*/; do
+    for skill_dir in "$HERE/plugins/$name/skills"/*/; do
       [ -d "$skill_dir" ] || continue
       sname="$(basename "$skill_dir")"
       if [ -e "$HOME/.agents/skills/$sname" ]; then

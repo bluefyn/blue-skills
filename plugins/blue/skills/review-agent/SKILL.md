@@ -1,40 +1,15 @@
 ---
 name: review-agent
-description: Run the automated PR review agent on a pull request, or backtest it on merged PRs. It finds issues in parallel (repo rules, bugs, security), verifies each finding with a 0-100 confidence, and scores the PR's merge confidence 0-100 for auto-approval, which runs in shadow mode for now. Manual only, because every run costs tokens. Run /blue:review-agent <pr> or /blue:review-agent backtest.
+description: "Runs Bluefyn's automated PR reviewer, backtests merged PRs or reports a run on explicit request."
 argument-hint: "<pr-number> | backtest [--limit n] | report <dir>"
 disable-model-invocation: true
 ---
 
 # Review agent
 
-A headless review pipeline. `scripts/review-agent/run.mjs` drives it and Claude Code runs each stage on its own (`claude -p`), with read-only tools, in a detached checkout of the PR head. Locally it runs on your Claude subscription. The same scripts can run later in a GitHub Action with an API key.
+Use the backend checkout's `scripts/review-agent/` pipeline. New reviews need GitHub access and the `claude` CLI even when invoked from another host. For `report <dir>` read the saved report directly. If a prerequisite is unavailable, identify it without substituting an invented score.
 
-```
-gh PR ──► triage tier (scripts/pr-review/triage.mjs)
-      ├─► rules ──────┐
-      ├─► bugs ───────┤
-      ├─► security ───┼─► candidates ─► verify (0-100 per finding) ─┐
-      └─► frontend* ──┘                                             ├─► score (4 × 25) ─► gates.mjs ─► verdict
-          follow-up only: earlier findings ─► followup (fixed/open/gone) ┘
-```
-
-\* only when the PR touches UI code. On a follow-up the finders read only `delta.patch` (`scripts/review-agent/stages/_delta.md`).
-
-| File | Role |
-|---|---|
-| `scripts/review-agent/stages/_common.md` | Inputs, evidence rules and the prompt-injection rule every stage gets |
-| `scripts/review-agent/stages/rules.md`, `bugs.md`, `security.md` | The three finders. They run in parallel; a prose-only PR runs `rules` alone |
-| `scripts/review-agent/stages/frontend.md` | A fourth finder for PRs that touch UI code: races, stale state after an `await`, effects, cache updates. It found #1873's save races, which the bugs stage missed with Sonnet and with Opus |
-| `scripts/review-agent/stages/followup.md`, `scripts/review-agent/stages/_delta.md` | Follow-ups: re-check each earlier finding, and scope the finders to what the push changed |
-| `scripts/review-agent/stages/verify.md` | A fresh session tries to disprove each finding and gives it a 0-100 confidence. Findings under 80 don't count |
-| `scripts/review-agent/stages/score.md` | Merge confidence = blast radius + test evidence + review coverage + clarity, 0-25 each |
-| `scripts/review-agent/gates.mjs` | Hard rules the score can't override: critical tier, CI not green, a verified important finding, or a diff over 800 lines blocks approval. Shadow mode by default |
-| `scripts/review-agent/backtest.mjs` | Labels merged PRs that later needed a fix, reviews them, and writes the calibration table and the CodeRabbit comparison |
-| `scripts/review-agent/escapes.mjs` | A judge that reads both diffs of each possible escape (a later fix PR on the same files) and proposes whether the earlier PR caused it |
-| `scripts/review-agent/match.mjs` | A judge that pairs the agent's findings with CodeRabbit's comments (same issue, any line) and says which comments were important |
-| `scripts/review-agent/post.mjs` | Posts `verdict.md` as one PR comment, as the GitHub App only |
-
-The stages read `REVIEW.md` from this checkout (copied into the run's input folder), so an edit there applies to old PRs in a backtest too. `AGENTS.md` and `.claude/rules/` come from the PR's own checkout.
+The pipeline reads an isolated PR head, checks rules, bugs, security and UI where relevant, then verifies each finding. Confidence below 80 is excluded. Score and approval gates are separate. Report the actual action from the verdict. Review is local unless the user separately requests posting.
 
 ## Run it
 
@@ -44,9 +19,9 @@ The stages read `REVIEW.md` from this checkout (copied into the run's input fold
 node scripts/review-agent/run.mjs <pr>            # writes .review-agent/<pr>/
 ```
 
-It takes 5 to 15 minutes. Show the user `verdict.md`: the merge confidence, the decision, the blockers and each counted finding. Nothing is posted to GitHub.
+Show the user `verdict.md`: the merge confidence, the decision, the blockers and each counted finding. Nothing is posted to GitHub.
 
-**Follow-ups** happen on their own: when `.review-agent/<pr>/` already holds a review of an older commit, that run moves to `history/<sha>/` and the new run builds on it. The `followup` stage checks each earlier finding against the new head (✅ fixed, ⏳ open, 🗑️ gone), and the finders review only `delta.patch`: what the push changed in the PR's own files. A merge from `main` adds no new files to it, but it can bring `main`'s changes to files the PR also touches, so `_delta.md` tells the finders to report only lines the PR's own diff changes too. Open earlier findings still count toward the score and the gates. After a force-push the old commit is gone from the branch, so the run falls back to a full review. It also does when the earlier review left a candidate the verifier never ruled on: a follow-up carries only counted findings, so that candidate would stop blocking approval. `--since-dir <dir>` builds on a review in another folder, and `--full` forces a fresh review.
+Follow-ups reuse the earlier review and examine `delta.patch` plus unresolved findings. The script falls back to a full review after missing history or incomplete verification. Use `--since-dir <dir>` for a different prior run and `--full` to start over.
 
 **Backtest** (`/blue:review-agent backtest`):
 

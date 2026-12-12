@@ -7,9 +7,9 @@
 //   node time-limit.mjs <minutes> -- <command> [args…]
 
 import { spawn } from 'node:child_process';
-import { realpathSync } from 'node:fs';
 import { constants } from 'node:os';
-import { pathToFileURL } from 'node:url';
+
+import { isMain } from './is-main.mjs';
 
 const TIMED_OUT = 124;
 
@@ -78,6 +78,6 @@ async function main(args) {
 }
 
 // Real paths, as in code-review-guard.mjs: through a symlink the command would otherwise exit 0 without running.
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+if (isMain(import.meta.url)) {
   process.exitCode = await main(process.argv.slice(2));
 }

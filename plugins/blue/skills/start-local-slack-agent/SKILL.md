@@ -1,11 +1,6 @@
 ---
 name: start-local-slack-agent
-description: >-
-  Run and QA the Slack agent locally: Cloudflare tunnel, the local Slack app, core-api and worker
-  bundles, Add to Slack, then live DM tests checked against logs and the database. Use when the
-  user wants to test, run, connect, debug or QA the Slack agent locally or during development,
-  mentions the local Slack app, `pnpm slack-agent:local` or the tunnel, Slack events not arriving
-  locally, or reproducing a Slack thread bug on their machine.
+description: "Runs, tests or debugs Bluefyn's local Slack agent, Cloudflare tunnel, app installation and event delivery."
 argument-hint: '[up|test|restart|status|down] [scenario or Slack thread link]'
 ---
 
@@ -15,9 +10,9 @@ Real Slack ↔ local backend round trip. Everything here is local-dev only; neve
 Slack apps ("Bluefyn agent", "Bluefyn agent dev") at your machine. Details, gotchas and
 verification queries: [REFERENCE.md](REFERENCE.md).
 
-## Argument (`$ARGUMENTS`)
+## Requested action
 
-Default `up` then `test`. **up** — preflight, tunnel, app URLs, env, build + start both bundles, Add
+Use `up` for setup and `test` for requested live QA. Only send DMs or change Slack settings within the user’s authorization. A status request is read-only. **up** — preflight, tunnel, app URLs, env, build + start both bundles, Add
 to Slack, confirm the `slack_workspaces` row. **test** — run the scenario(s) in a DM and verify each
 turn against the worker log, `agent_tool_invocations` (surface `slack`) and the domain tables; a
 pasted Slack thread link means reproduce that thread locally first, then fix, then re-run.
@@ -38,7 +33,7 @@ Manifest), set `SLACK_OAUTH_REDIRECT_URL` in `apps/core-api/.env`, restart core-
 ## Workflow
 
 1. **Preflight.** `docker compose up -d postgres redis minio minio-init`; `brew install cloudflared` once;
-   local DB migrated (`TS_NODE_TRANSPILE_ONLY=true pnpm migrate:up` — drift shows up as enum
+   local DB migrated (with permission, `TS_NODE_TRANSPILE_ONLY=true pnpm migrate:up` — drift shows up as enum
    errors in the worker, e.g. `no_active_plan`); pick the client (one client per workspace,
    demo-company locally) and enable its flags: `slack-agent`, plus `agent.pricing-flow` for the
    guided pricing/agreement flow (`client_features`).
@@ -56,9 +51,8 @@ Manifest), set `SLACK_OAUTH_REDIRECT_URL` in `apps/core-api/.env`, restart core-
    `granted_scopes` carries `files:read`, `channels:history`, `assistant:write`. The install
    finishes only in the browser that clicked Add to Slack (REFERENCE → *OAuth relay*, and the
    `state_mismatch` row under *Known failures*).
-5. **Test in Slack** (Chrome, user's session): Agents & tools → open the local app → Messages.
-   Every top-level DM is a new task thread; follow-ups go in the thread reply box. Attach files
-   through the hidden composer `input[type=file]` (`file_upload` tool), never the picker. Read
+5. **Test in Slack** (authorized browser session): Agents & tools → open the local app → Messages.
+   Every top-level DM is a new task thread; follow-ups go in the thread reply box. Use the available browser upload control for requested test files. Read
    answers from the thread flexpane; Block Kit buttons/modals need coordinate clicks. Gotchas in
    REFERENCE → *Driving Slack web*.
 6. **Verify every turn** with the worker log + `agent_tool_invocations` (surface `slack`) + the
@@ -66,7 +60,7 @@ Manifest), set `SLACK_OAUTH_REDIRECT_URL` in `apps/core-api/.env`, restart core-
    without the tunnel for repeat tests.
 7. **After any code or bundle-`.md` change:** rebuild the affected app(s) and restart — no hot
    reload; a cached Nx build is fine only when inputs really did not change.
-8. **Teardown.** `pnpm slack-agent:local services stop`, `pkill cloudflared`. The app's URLs go stale with the
+8. **Teardown.** `pnpm slack-agent:local services stop`, then stop only the tunnel process started for this session. The app's URLs go stale with the
    tunnel; leave a note in the handoff.
 
 ## Definition of done for a Slack QA session

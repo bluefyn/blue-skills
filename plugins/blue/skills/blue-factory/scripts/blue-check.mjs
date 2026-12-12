@@ -5,14 +5,15 @@
 //   node blue-check.mjs tasks <dir>   validate <dir>/tasks.json against <dir>/spec.md and print the waves
 //   node blue-check.mjs plan-hash <dir>  plan hash over the bytes of spec.md, plan.md and tasks.json
 //   node blue-check.mjs tree          fingerprint of the working tree's content, untracked files included
+//   node blue-check.mjs snapshot <base>  identify both sides of the diff used for verification
 
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
+import { isMain } from './is-main.mjs';
 import { isProseFile } from './triage.mjs';
 
 const WORKSTREAMS = ['backend', 'frontend', 'infra', 'integration', 'docs'];
@@ -42,7 +43,7 @@ export function checkTasks(tasksDoc, specText) {
   const byId = new Map();
 
   for (const task of tasks) {
-    if (!task.id) {
+    if (typeof task?.id !== 'string' || !task.id.trim()) {
       errors.push(`a task has no id: ${JSON.stringify(task).slice(0, 60)}`);
       continue;
     }
@@ -50,25 +51,26 @@ export function checkTasks(tasksDoc, specText) {
     if (byId.has(task.id)) errors.push(`duplicate task id ${task.id}`);
     byId.set(task.id, task);
 
-    if (!task.title) errors.push(`${task.id}: no title`);
+    if (typeof task.title !== 'string' || !task.title.trim()) errors.push(`${task.id}: no title`);
     if (!WORKSTREAMS.includes(task.workstream)) errors.push(`${task.id}: workstream must be one of ${WORKSTREAMS.join(', ')}`);
-    if (!Array.isArray(task.criteria) || task.criteria.length === 0) errors.push(`${task.id}: no acceptance criteria ids`);
+    if (!hasEntries(task.criteria)) errors.push(`${task.id}: no acceptance criteria ids`);
+    if (task.dependsOn !== undefined && !stringList(task.dependsOn)) errors.push(`${task.id}: invalid dependsOn list`);
     // A prose-only task (Markdown, text, docs/) has nothing to run: review is its check.
-    const proseOnly = Array.isArray(task.files) && task.files.length > 0 && task.files.every(isProseFile);
-    if (!proseOnly && (!Array.isArray(task.verify) || task.verify.length === 0)) errors.push(`${task.id}: no verify command`);
-    if (!Array.isArray(task.files) || task.files.length === 0) errors.push(`${task.id}: no files listed`);
+    const proseOnly = hasEntries(task.files) && task.files.every(isProseFile);
+    if (!proseOnly && !hasEntries(task.verify)) errors.push(`${task.id}: no verify command`);
+    if (!hasEntries(task.files)) errors.push(`${task.id}: no files listed`);
     else if (task.files.length > MAX_FILES_PER_TASK) warnings.push(`${task.id}: ${task.files.length} files, consider splitting`);
   }
 
   for (const task of byId.values()) {
-    for (const dep of task.dependsOn ?? []) {
+    for (const dep of dependencies(task)) {
       if (!byId.has(dep)) errors.push(`${task.id}: depends on unknown task ${dep}`);
     }
   }
 
   const criteria = specCriteria(specText);
   if (criteria.length === 0) errors.push('spec.md has no numbered acceptance criteria (AC1, AC2, …)');
-  const covered = new Set(tasks.flatMap((task) => task.criteria ?? []));
+  const covered = new Set(tasks.flatMap((task) => stringList(task?.criteria) ? task.criteria : []));
 
   for (const ac of criteria) {
     if (!covered.has(ac)) errors.push(`${ac} is not covered by any task`);
@@ -85,11 +87,15 @@ export function checkTasks(tasksDoc, specText) {
   return { errors, warnings, waves: errors.length === 0 ? waves : [], criteria };
 }
 
+const stringList = (value) => Array.isArray(value) && value.every((item) => typeof item === 'string' && item.trim());
+const hasEntries = (value) => stringList(value) && value.length > 0;
+const dependencies = (task) => stringList(task.dependsOn) ? task.dependsOn : [];
+
 // Kahn's algorithm, one wave at a time: every task in a wave has all its dependencies in earlier waves.
 // Unknown dependencies are reported by the caller and ignored here. blue-status.mjs reuses it.
 export function planWaves(byId) {
   const remaining = new Map(
-    [...byId.values()].map((task) => [task.id, new Set((task.dependsOn ?? []).filter((dep) => byId.has(dep)))]),
+    [...byId.values()].map((task) => [task.id, new Set(dependencies(task).filter((dep) => byId.has(dep)))]),
   );
   const waves = [];
 
@@ -171,8 +177,21 @@ function main([command, dir]) {
     return 0;
   }
 
+  if (command === 'snapshot' && dir) {
+    // Pin the ref before finding the merge base. A fetch can move it without changing our tree.
+    const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: 'pipe' }).trim();
+    try {
+      const baseSha = git('rev-parse', '--verify', '--end-of-options', `${dir}^{commit}`);
+      const mergeBase = git('merge-base', baseSha, 'HEAD');
+      out(JSON.stringify({ baseSha, mergeBase, tree: treeFingerprint() }));
+      return 0;
+    } catch (error) {
+      throw new BlueCheckError(`cannot snapshot against ${dir}: ${error.message}`, { cause: error });
+    }
+  }
+
   if (!dir || !['tasks', 'plan-hash'].includes(command)) {
-    out('usage: blue-check.mjs tasks <dir> | plan-hash <dir> | tree');
+    out('usage: blue-check.mjs tasks <dir> | plan-hash <dir> | tree | snapshot <base>');
 
     return 2;
   }
@@ -193,7 +212,7 @@ function main([command, dir]) {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (error) {

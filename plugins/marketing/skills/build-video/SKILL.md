@@ -1,6 +1,6 @@
 ---
 name: build-video
-description: Make a Bluefyn product, feature or launch video in the house format set by the Bots launch film ("Cut from the mark", accepted 2026-11-30) — the product UI rebuilt in HTML on Bluefyn paper, oversized with fit-to-content close-ups, a typed prompt in a giant pill, a pointing hand, one night pause, a burst of full-frame hits and the ledger lockup — always with an ElevenLabs voiceover (Bella), an ElevenLabs score and sound effects, mixed to −16 LUFS and rendered with motion blur. Use whenever someone asks for a Bluefyn video, film, demo video, feature video, launch clip, promo, teaser or walkthrough of a Bluefyn feature, or to redo, extend or localise one of these films. Drives the plugin's bluefyn-film tools (voiceover, sound, mix, stills, render) and uses onetake for the composition and the build-mockup skill (Stageshow) for faux-UI craft. Not for a screen recording of the real app (that's /blue:record-demo in the backend repo).
+description: "Produces or localises a Bluefyn promo, teaser or launch film with recreated UI, narration and sound. Excludes live screen recordings."
 ---
 
 # Bluefyn film
@@ -30,38 +30,21 @@ needs review, a match that needs a decision) — skip it only if the feature tru
 
 ## The tools
 
-The plugin runs a local MCP server, **bluefyn-film**, on the user's computer, in Claude Code and in the Claude app
-(Cowork). Its tools do every step that is not writing: `doctor`, `set_elevenlabs_key`, `new_film`, `list_films`,
-`voiceover`, `sound`, `build`, `mix`, `stills` (returns the contact sheet as an image), `render` and `make` (in the
-background: poll with `job_status`, not more often than once a minute for a draft), `share`, `verify`. A film is
-named by folder: absolute, `~/…`, or a name inside the films folder (the plugin's *Films folder* setting, by default
-`~/Documents/bluefyn-videos/bluefyn-video`).
+Use the local `bluefyn-film` MCP tools when present. Identify films by absolute path or by name under the configured films directory. For background MCP renders check `job_status` at most once per minute.
 
-You write the files yourself (`vo/lines.json`, `film.json`, `sound.json`, `comp.html`), so you need access to the
-film's folder: in Cowork, ask the user to give the session the films folder. In a terminal without Claude, the same
-steps are the `bluefyn-film` command (`npm link` in the plugin folder; `bluefyn-film help`).
+Write `vo/lines.json`, `film.json`, `sound.json` and `comp.html` in the selected film folder. Without MCP use `node "<plugin>/dist/cli.mjs" help`, where `<plugin>` is two levels above this skill's real directory. Use `setup --browser` for key entry, `new` for `new_film` and `render --final` for final output. CLI jobs run in the foreground.
 
 ## Before anything
 
 1. `doctor`. Every line must be ✓. No key → call `set_elevenlabs_key`: it opens a private page in the user's
    browser where they paste it, and it is saved on their computer only. Never ask for the key in chat, never print
    it, never write it anywhere yourself. Anything else ✗ → give the user the fix line `doctor` printed.
-2. Load the `onetake` skill (the composition rules, render, oracle) and read Stageshow's `references/craft.md` and
-   `references/motion.md` (in this plugin's `skills/build-mockup/`) for the UI rebuild. Read
-   [references/template-map.md](references/template-map.md) before touching `comp.html`.
-3. If the user shared reference clips, analyse them (`analyze_ref.py`) and let their style lead inside this format.
+2. Use `onetake` when installed for composition and render guidance. Read `../build-mockup/references/craft.md` and `../build-mockup/references/motion.md` for UI, and `references/template-map.md` before editing `comp.html`.
+3. For supplied clips, use an available video analyzer or the installed onetake `analyze_ref.py` to extract timing and style cues.
 
 ## The protocol
 
-**1 · Find the feature, newest version.** It lives in `~/Documents/backend` (a monorepo; the web app under
-`apps/web/src/features/…`). The newest work is usually in a worktree or branch, not on main:
-```bash
-git -C ~/Documents/backend worktree list
-git -C ~/Documents/backend for-each-ref --sort=-committerdate --format='%(committerdate:short) %(refname:short)' refs/heads | head -15
-```
-Take the worktree/branch with the latest commits touching the feature; read its UI components (exact strings,
-layout, states), its server logic (schedules, triggers, approvals, limits) and any templates/blueprints. Note the
-branch and date in `film.json` → `feature`.
+**1 · Locate the feature.** Use the requested backend checkout and branch. For the latest version, inspect `git worktree list` and recent commits touching `apps/web/src/features/` and the related server code. Check strings, states, schedules, triggers, limits and approvals. Record branch and date in `film.json` under `feature`.
 
 **2 · Script the narration.** 10–14 lines in `vo/lines.json` (`id`, `gap` = seconds of silence before it, `text`).
 Plain, second person, the mechanism said simply ("it stops and asks"), never parameters ("within 3 days"); a

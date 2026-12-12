@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "writing",
   "displayName": "Bluefyn Writing",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Shared writing helpers for every Bluefyn plugin: unslop cuts AI tells from prose, bro restates the last answer plainly.",
   "author": {
     "name": "Bluefyn"

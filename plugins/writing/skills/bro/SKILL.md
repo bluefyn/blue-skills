@@ -1,7 +1,6 @@
 ---
 name: bro
-description: Restate the last message in plain human language, with no jargon.
-disable-model-invocation: true
+description: "Restates the assistant's previous answer in plain language on request."
 ---
 
-Restate your last message. Stop using jargon and speak coherently. State it more simply and concisely, like one human talking to another.
+Restate your last answer in fewer, everyday words. Preserve numbers, uncertainty and anything the reader still needs to do.

@@ -1,15 +1,11 @@
 ---
 name: shipping-and-launch
-description: Ship a change to production the way this repo does - merges to main deploy to development, staging is Cut RC (a staging dispatch of Deploy that tags an rc-vX.Y.Z-N), production is Promote (a production dispatch of Deploy that releases an RC as `release-vX.Y.Z`), and new features launch dark behind a `FeatureKey` with `defaultEnabled false`, turned on client by client. Use when preparing or checking a production release, launching a feature to clients, planning a per-client rollout, checking a deploy after it lands, or deciding how to roll back.
+description: "Handles Bluefyn staging RCs, production promotion, client feature flags, rollout checks, hotfixes and rollback."
 ---
 
 # Shipping and Launch
 
 > Adapted for this repo on 2026-10-28 from `addyosmani/agent-skills` (`skills/shipping-and-launch`). Edit it here, in blue-skills. Branching, PR titles and version bumps live in the `git-workflow-and-versioning` skill.
-
-## Overview
-
-Every launch should be reversible, observable and incremental. Here, incremental means client by client through feature flags, not a percentage canary. Reversible means a flag you can turn off in minutes, or the previous release tag you can redeploy.
 
 ## Hard rules
 
@@ -38,7 +34,7 @@ Every Deploy run (`.github/workflows/deploy.yml`) runs the `db-ops` migrate task
 
    The tag is created before anything is applied and stays if the deploy fails. Retry with "Re-run failed jobs" on that run, or fix on `main` and cut again for the next N. Cutting again with no new commit does nothing.
 
-3. **Production (user's call) is Promote.** A production dispatch takes the RC to release, normally the one QA signed off on staging. It names the release from the RC (`rc-v2.8.0-2` becomes `release-v2.8.0`), creates that annotated tag on the RC's commit, and deploys the images development recorded for that commit, the same ones staging ran. No Docker image is built and no test suite runs: the merge commit's development deploy built and tested them. Only `web` and `web-admin` are built, in `Deploy … to CloudFront`, with production's configuration, as on every environment. It also tags those images `release-vX.Y.Z` in ECR, so they aren't expired while the release is one of the last 10. `setup` refuses a name that isn't `rc-vX.Y.Z-N`, a tag that doesn't exist, a commit main doesn't contain, and an RC cut before Promote existed (cut a new one); `Verify images` refuses a commit whose images aren't recorded or are gone. Choosing the right RC is the releaser's job, and the approver's check. The run is titled `Promote <rc tag>` and waits at `Approve release (production)` until a reviewer on the `deploy-approval-production` environment approves it. The person who started the run can't approve it, so ask another of that environment's reviewers. With two reviewers, a release one of them starts needs the other. A run a bot account started fails at `Setup Environment`. A release waiting for approval holds the production deploy queue, and a newer production run replaces any run already queued behind it. So before promoting another RC, cancel the run still waiting at `Approve release` with `gh run cancel <id>`, and don't approve it just to clear the queue. The release tag is created before the approval, so a rejected Promote leaves it: promote the same RC again, or cut a fix (the next minor). To retry a release that failed, promote its RC again; a re-run deploys nothing and fails at `Deployment Summary`. Once production fully landed, `Publish the GitHub Release` publishes the tag's GitHub Release, marked Latest, with notes since the highest lower version that has a Release (a failed Promote leaves a tag but no Release, so it is skipped; a hotfix `release-v2.8.1` counts from `release-v2.8.0`). It can't fail the run: if it warns, run the command the warning prints, `gh release create` for a new Release or `gh release edit <tag> --latest` on a rollback. When the printed command ends in `--notes-start-tag <the release before it that has a Release>`, replace that placeholder with the highest lower version that has a Release, or drop `--notes-start-tag` and the placeholder when there is none.
+3. **Production (user's call) is Promote.** A production dispatch takes the RC to release, normally the one QA signed off on staging. It names the release from the RC (`rc-v2.8.0-2` becomes `release-v2.8.0`), creates that annotated tag on the RC's commit, and deploys the images development recorded for that commit, the same ones staging ran. No Docker image is built and no test suite runs: the merge commit's development deploy built and tested them. Only `web` and `web-admin` are built, in `Deploy … to CloudFront`, with production's configuration, as on every environment. It also tags those images `release-vX.Y.Z` in ECR, so they aren't expired while the release is one of the last 10. `setup` refuses a name that isn't `rc-vX.Y.Z-N`, a tag that doesn't exist, a commit main doesn't contain, and an RC cut before Promote existed (cut a new one); `Verify images` refuses a commit whose images aren't recorded or are gone. Choosing the right RC is the releaser's job, and the approver's check. The run is titled `Promote <rc tag>` and waits at `Approve release (production)` until a reviewer on the `deploy-approval-production` environment approves it. The person who started the run can't approve it, so ask another of that environment's reviewers. With two reviewers, a release one of them starts needs the other. A run a bot account started fails at `Setup Environment`. A release waiting for approval holds the production deploy queue, and a newer production run replaces any run already queued behind it. So before promoting another RC, obtain authorization to cancel the run still waiting at `Approve release` with `gh run cancel <id>`, and don't approve it just to clear the queue. The release tag is created before the approval, so a rejected Promote leaves it: promote the same RC again, or cut a fix (the next minor). To retry a release that failed, promote its RC again; a re-run deploys nothing and fails at `Deployment Summary`. Once production fully landed, `Publish the GitHub Release` publishes the tag's GitHub Release, marked Latest, with notes since the highest lower version that has a Release (a failed Promote leaves a tag but no Release, so it is skipped; a hotfix `release-v2.8.1` counts from `release-v2.8.0`). It can't fail the run: if it warns, run the command the warning prints, `gh release create` for a new Release or `gh release edit <tag> --latest` on a rollback. When the printed command ends in `--notes-start-tag <the release before it that has a Release>`, replace that placeholder with the highest lower version that has a Release, or drop `--notes-start-tag` and the placeholder when there is none.
 
    ```bash
    gh workflow run deploy.yml --ref main -f environment=production -f rc_tag=rc-vX.Y.Z-N
@@ -73,7 +69,7 @@ Every Deploy run (`.github/workflows/deploy.yml`) runs the `db-ops` migrate task
 
 ### UI and performance
 
-- [ ] UI changes pass the `frontend-ui-engineering` checklist (keyboard, states, 320 to 1440px)
+- [ ] UI changes pass the `frontend-ui-engineering` checklist (keyboard, states, 375 to 1440px)
 - [ ] Anything performance-sensitive has before and after numbers (`performance-optimization`)
 
 ### Docs
@@ -146,27 +142,10 @@ gh workflow run deploy.yml --ref main -f environment=production -f rc_tag=rc-vPR
 - Its release tag is already on that RC's commit, so Promote goes on with it and marks its GitHub Release Latest again, and its images carry the release tag in ECR, so they're still there while it's one of the last 10 releases. Its digest record is kept 90 days.
 - It runs today's `deploy.yml` from `main`, with the same checks and approval as any release, against the RC's commit, and applies that commit's Terraform.
 - Releases from before Promote (`release-v2.7.x` and earlier) have no RC and can't be promoted. Rolling back that far needs a deploy of a release's recorded image digests, which is a follow-up (BLU-254).
-- If a release is still waiting for approval, cancel it first, because it holds the production deploy queue. There is no break-glass: administrators can't bypass the gate, so line up a second reviewer before an urgent rollback.
+- If a release is still waiting for approval, get authorization to cancel it first, because it holds the production deploy queue. There is no break-glass: administrators can't bypass the gate, so line up a second reviewer before an urgent rollback.
 - The migrate step runs the previous release's migrations, which are already applied, so the schema stays where it is. That's why migrations must be backward-compatible.
 - If one isn't, migrating down is the user's decision. No management command does it today: `deploy.yml` leaves `pnpm migrate down` to a person, and the management-commands rule forbids laptop scripts against prod. Adding a command follows that rule's "Adding a command".
 - A revert is a branch and a PR, never a direct push to main.
 - After the rollback, fix forward on main, cut an RC and promote it. Log the incident.
 - A hotfix is fixed forward the same way: a PR into main, merge, Cut RC, Promote. Releasing a fix from a branch while main can't ship isn't possible yet (BLU-344).
 - Once it's fixed, ask which earlier check should have caught it. If the answer is "none of them", suggest `/blue:correct` to add a type, lint rule or test so the same mistake can't ship again.
-
-## Verification
-
-Before Promote:
-
-- [ ] Pre-launch checklist done
-- [ ] New client-facing features ship with `defaultEnabled: false`, gated in both core-api and web
-- [ ] Migrations are backward-compatible with the previous release
-- [ ] The rollback lever is known: which flag, or which previous RC to promote
-- [ ] The user asked for the release
-
-After the deploy:
-
-- [ ] Deploy run green, targets healthy
-- [ ] No new error alerts tied to the change
-- [ ] Critical flow smoke-tested
-- [ ] Flags enabled only for the clients the user named

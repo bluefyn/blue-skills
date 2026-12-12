@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PreToolUse hook (Claude Code: Edit|Write|MultiEdit|NotebookEdit; Antigravity: edit_file|write_file):
+// PreToolUse hook (Claude Code edits, Codex apply_patch, Antigravity edit_file and write_file):
 // hold BLUE's plan gate.
 //
 // The plan gate applies to the BLUE task whose .blue/<key>/state.json `branch` is the branch checked out
@@ -10,7 +10,7 @@
 // don't pass through this hook: it is a guardrail for the edit tools, not a sandbox.
 //
 // It runs before every Edit and Write, so it spawns no git process: it reads HEAD and the git folder
-// directly. Reads Claude Code or Antigravity hook JSON on stdin and prints a permission decision as JSON.
+// directly. Reads hook JSON on stdin and prints a permission decision as JSON.
 // It fails open: any error exits 0 with no output, so a bug here never blocks work.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -166,12 +166,25 @@ export function filePathOf(event) {
   return typeof raw === 'string' && raw ? raw : null;
 }
 
+function editPaths(event) {
+  // Codex matches the Edit/Write hook but sends the whole patch in tool_input.command.
+  // Inspect header lines only. A single patch can span both planning files and source.
+  const patch = event?.tool_input?.command;
+  if (event?.tool_name === 'apply_patch' && typeof patch === 'string') {
+    const headers = /^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm;
+    return [...patch.matchAll(headers)].map((match) => match[1]);
+  }
+  const path = filePathOf(event);
+  return path ? [path] : [];
+}
+
 if (isMain(import.meta.url)) {
   await runHook(async (event) => {
-    const raw = filePathOf(event);
-    if (!raw) return decisionJson(null, event);
     const cwd = eventCwd(event);
-
-    return decisionJson(await decideEdit(isAbsolute(raw) ? raw : resolve(cwd, raw)), event);
+    for (const raw of editPaths(event)) {
+      const decision = await decideEdit(resolve(cwd, raw));
+      if (decision) return decisionJson(decision, event);
+    }
+    return decisionJson(null, event);
   });
 }

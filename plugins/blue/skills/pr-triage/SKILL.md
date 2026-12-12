@@ -1,6 +1,6 @@
 ---
 name: pr-triage
-description: Sort a change into critical, mid or minor risk from the changed paths and the diff, and say whether it touches UI; the tier sets how deep verify-all goes and the PR's risk/<tier> label. Use when the verify-all flow reaches triage, or when the user asks how risky a change is or wants the risk tier on a PR.
+description: "Classifies a Bluefyn diff by risk tier and UI impact for pre-PR checks or a requested risk label."
 ---
 
 # PR triage
@@ -21,16 +21,18 @@ Every PR needs one approval, whatever its tier: that is what the `main` ruleset 
 
 ## Step 1: path floor
 
+Refresh the selected base (`state.base` for BLUE, otherwise the PR target or `origin/main`). Use one private work directory per change, `.blue/<key>/evidence` in BLUE or `mktemp -d` standalone. Keep its absolute path as `$work` across steps and the target ref as `$base`.
+
 ```bash
-git fetch origin main --quiet
-node scripts/pr-review/triage.mjs > "${TMPDIR:-/tmp}/blue:pr-triage.json"
+git fetch origin --quiet
+node scripts/pr-review/triage.mjs --base "$base" > "$work/triage.json"
 ```
 
-The script reads every change since the merge-base with `origin/main`: commits, uncommitted edits and untracked files. It prints `floor`, `uiAffected`, `uiFiles`, `codeAffected`, the `matches` per rule, and the size. `codeAffected` is false when every changed file is prose (Markdown, MDX, plain text or `docs/`, outside `apps/` and `libs/`); `/blue:verify-all` then takes its review-only shortcut. The rules live in `scripts/pr-review/triage.mjs` and the tests in `scripts/pr-review/triage.test.mjs` (`pnpm test:pr-review`). Change a rule there, with a test, not here.
+The script reads every change since the merge-base with the selected target: commits, uncommitted edits and untracked files. It prints `floor`, `uiAffected`, `uiFiles`, `codeAffected`, the `matches` per rule, and the size. `codeAffected` is false when every changed file is prose (Markdown, MDX, plain text or `docs/`, outside `apps/` and `libs/`); `/blue:verify-all` then takes its review-only shortcut. The rules live in `scripts/pr-review/triage.mjs` and the tests in `scripts/pr-review/triage.test.mjs` (`pnpm test:pr-review`). Change a rule there, with a test, not here.
 
 ## Step 2: read the diff and raise if needed
 
-Read the diff (`git diff $(git merge-base origin/main HEAD)`, plus the untracked files). In a large diff, read the files the floor didn't already mark critical. Raise the tier when the change:
+Read the diff (`git diff "$(git merge-base "$base" HEAD)"`, plus the untracked files). In a large diff, read the files the floor didn't already mark critical. Raise the tier when the change:
 
 **To critical:**
 - Changes money math outside the money paths the floor covers: rounding, sign, currency, BigNumber handling, USD hydration, the client-impact field
@@ -50,9 +52,9 @@ Each raise gets one reason that names the file and what it changes, for example 
 Leave the JSON as the script printed it. Pass the final tier and one `--reason` per raise to the renderer:
 
 ```bash
-node scripts/pr-review/pr-body.mjs --triage "${TMPDIR:-/tmp}/blue:pr-triage.json" \
+node scripts/pr-review/pr-body.mjs --triage "$work/triage.json" \
   --tier critical --reason "libs/domain/src/ar/invoice-totals.ts rounds before converting to USD" \
-  > "${TMPDIR:-/tmp}/pr-body.md"
+  > "$work/pr-body.md"
 ```
 
 Without `--tier` it uses the floor. It fills the `## Risk` section of `.github/pull_request_template.md` between `<!-- pr-triage:start -->` and `<!-- pr-triage:end -->`, and refuses a tier below the floor. Pass `--body <file>` to merge into an existing description instead of the template. Running it again replaces the block instead of adding a second one.
@@ -71,14 +73,13 @@ Show the user the rendered block, which reads like this:
 Editing a PR is visible to the team, so do it only when the user asks, usually as part of opening the PR:
 
 ```bash
-gh pr view <n> --json body --jq .body > "${TMPDIR:-/tmp}/pr-current.md"
-node scripts/pr-review/pr-body.mjs --triage "${TMPDIR:-/tmp}/blue:pr-triage.json" --tier <tier> [--reason "<why>"]... \
-  --body "${TMPDIR:-/tmp}/pr-current.md" > "${TMPDIR:-/tmp}/pr-body.md"
-gh label create "risk/<tier>" --force --color <color> --description "<description>"   # once per repo, and again when the table below changes: --force updates an existing label
-gh pr edit <n> --body-file "${TMPDIR:-/tmp}/pr-body.md" --add-label "risk/<tier>"
+gh pr view <n> --json body --jq .body > "$work/pr-current.md"
+node scripts/pr-review/pr-body.mjs --triage "$work/triage.json" --tier <tier> [--reason "<why>"]... \
+  --body "$work/pr-current.md" > "$work/pr-body.md"
+gh pr edit <n> --body-file "$work/pr-body.md" --add-label "risk/<tier>"
 ```
 
-If the PR already has another `risk/*` label from an earlier run, remove it in the same `gh pr edit` with `--remove-label`.
+Use existing labels. Create or edit repository labels only if authorized. If the PR already has another `risk/*` label from an earlier run, remove it in the same `gh pr edit` with `--remove-label`.
 
 | Label | Colour | Description |
 |---|---|---|

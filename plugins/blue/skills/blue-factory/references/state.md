@@ -74,7 +74,7 @@ BLUE was called FLOW, and kept its state in `.flow/`. A checkout that still has 
   "checks": [
     { "name": "T2 unit", "cmd": "pnpm nx test ar-engine --testPathPatterns=footer", "exit": 0, "result": "Tests: 6 passed", "at": "…" }
   ],
-  "verification": { "tier": "mid", "tree": "9a0b…", "at": "…" },
+  "verification": { "tier": "mid", "checkIndexes": [0], "tree": "9a0b…", "baseSha": "8b2b…", "mergeBase": "117f…", "at": "…" },
   "skipped": [{ "what": "shipping-and-launch", "why": "internal change, no rollout" }],
   "escalations": [],
   "commits": [],
@@ -89,6 +89,7 @@ BLUE was called FLOW, and kept its state in `.flow/`. A checkout that still has 
 - `status`: `in_progress`, `awaiting_approval`, `blocked`, `in_review` (PR open) or `complete`.
 - `approvals.plan.status`: `pending`, `approved` or `auto`. While pending, `pendingHash` holds the hash the user is being asked to approve.
 - `tasks.<id>`: progress for each task in tasks.json. `status` is `pending`, `in_progress`, `done` or `blocked`; `attempts` counts the task loop; `evidence` holds the command and result line that proved it.
+- `verification.checkIndexes` lists the zero-based entries in `checks[]` verified for this snapshot and tier. Append new checks. Reuse only a matching successful command from those entries. Missing indexes mean no reusable results.
 - `checks[].result` is the line that matters, quoted. Mark a failure proven on the base as `"preexisting": true`. A `/code-review` row also has `level` (the level asked for) and `header` (the level its header printed), so a review that ran above its cap shows in state.
 - `loops.review.attempts` counts every `/code-review` run for the task, capped by `config.review.maxRounds`.
 - `loops.babysit` is what `/blue:babysit-pr` carries from round to round: `attempts` (rounds that wrote to GitHub), the `pr` it stays on, `seenUpTo` (the mark of the feedback already handled), `ruledOut` (red checks proven not to be this PR's on the current commit) and `asked` (urls of the questions it asked an engineer). Each is always this shape, an object, never a bare number.
@@ -129,19 +130,20 @@ BLUE was called FLOW, and kept its state in `.flow/`. A checkout that still has 
 
 ## blue-check
 
-`node ${CLAUDE_PLUGIN_ROOT}/skills/blue-factory/scripts/blue-check.mjs <command>`:
+`node "<factory>/scripts/blue-check.mjs" <command>`:
 
 | Command | Does |
 |---|---|
 | `tasks .blue/<key>` | Validates `tasks.json` against `spec.md`: unique IDs, known dependencies, no cycles, every AC covered by a task, every task with criteria, files and a verify command (a prose-only task may leave verify empty). Prints the waves of tasks that can run together. Exit 1 on errors. |
 | `plan-hash .blue/<key>` | The plan hash: sha256 over the bytes of spec.md, plan.md and tasks.json. |
-| `tree` | Fingerprint of the working tree's content: the tree object git would write for it, untracked files included and ignored files left out. Committing the same content keeps the fingerprint. Ship reuses code-phase verification only while it matches. |
+| `tree` | Fingerprint of the working tree's content: the tree object git would write for it, untracked files included and ignored files left out. Committing the same content keeps the fingerprint. |
+| `snapshot <base>` | Returns JSON with `tree`, the full target `baseSha` and `mergeBase`. Match all three, the tier and the exact check before reusing verification. A legacy record without them needs fresh checks. |
 
 Its tests: `npm test` in the blue-skills repo.
 
 ## blue-status
 
-`node ${CLAUDE_PLUGIN_ROOT}/skills/blue-factory/scripts/blue-status.mjs [all | <key>] [--offline] [--line]` is what `/blue:status` runs. It reads `.blue/` in every worktree and writes nothing.
+`node "<factory>/scripts/blue-status.mjs" [all | <key>] [--offline] [--line]` is what `/blue:status` runs. It reads `.blue/` in every worktree and writes nothing.
 
 | Argument | Shows |
 |---|---|
@@ -195,7 +197,7 @@ A `statusLine` in a project's settings replaces this one.
 | `autonomy` | `standard` | `cautious`, `standard` or `high` (blue-factory, Autonomy). |
 | `approvals.plan` | `required` | `required` or `auto`. `auto` is reported on every report's first line. |
 | `retries` | spec 3, task 3, verify 3, ship 2, babysit 5 | Attempt caps per loop before escalating. `babysit` caps the rounds of `/blue:babysit-pr` that write to GitHub: a push, a rerun, a reply or a review request. |
-| `review` | levels minor `low`, mid `medium`, critical `medium`; maxLevel `medium`; repeatLevel `low`; maxRounds 3 | `/code-review` level per tier, the highest level any review may use, the level of a second pass on the fixes, and how many `/code-review` runs a task gets before BLUE stops and asks. They are ceilings. An override can lower them, never raise them, and `pnpm test:flow` fails if this file goes above `medium` or 3 rounds. |
+| `review` | levels minor `low`, mid `medium`, critical `medium`; maxLevel `medium`; repeatLevel `low`; maxRounds 3 | `/code-review` level per tier, the highest level any review may use, the level of a second pass on the fixes, and how many `/code-review` runs a task gets before BLUE stops and asks. They are ceilings. An override can lower them, never raise them, and `npm test` in blue-skills fails if this file goes above `medium` or 3 rounds. |
 | `waits` | reviewMinutes 30, checkMinutes 40, ciWatchMinutes 45, prWatchMinutes 480 | How long a background review or security agent may run before BLUE stops it, the time limit `time-limit.mjs` puts on a background check (e2e, builds), the one on babysit's watch while checks run, and the one on its watch while the PR waits on people or is ready to merge. |
 | `parallel` | on, 3 agents | Run independent tasks of one wave in subagents when their files don't overlap. |
 | `linear.transitions` | start In Progress, prOpened Code review, merged QA / Staging | The only Linear status changes BLUE makes on its own. Set one to `null` to skip it. |

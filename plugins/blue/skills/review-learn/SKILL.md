@@ -1,6 +1,6 @@
 ---
 name: review-learn
-description: Improve the PR review agent from its own results. It finds the agent's misses and false positives in a backtest, proposes edits to the stage prompts or REVIEW.md, and keeps an edit only when a rerun on held-out PRs shows it didn't get worse. It never commits, and it never touches the approval gates. Manual only. Run it with /blue:review-learn <backtest dir>.
+description: "Tunes review prompts or REVIEW.md from a backtest and validates changes against held-out PRs."
 argument-hint: "<backtest dir> [PR or case]"
 disable-model-invocation: true
 ---
@@ -26,7 +26,7 @@ Run `match.mjs` on a first-review backtest and `escapes.mjs` on a head backtest 
 The argument is a backtest folder (`.review-agent/backtest-<date>/`, from `/blue:review-agent backtest`). Read `report.json` and, for each PR in the **train** split only (`number % 5 !== 0`, step 3), `prs/<n>/{review.json,coderabbit.json,diff.patch}`. Don't read test PRs' findings or cases: an edit chosen from a test PR would make the test split measure a case it was tuned on. Sort what you find into:
 
 1. **Misses:** escaped PRs (confirmed, or judged by `escapes.mjs`) the review didn't flag, and important CodeRabbit comments the author fixed that `match.json` pairs with no candidate. Read the fixing PR's diff (`gh pr diff <n>`) to see what was wrong, and work out which stage should have caught it.
-2. **CodeRabbit-only issues:** CodeRabbit comments the agent didn't match, where a later commit in the same PR changed that code (`gh api repos/{owner}/{repo}/pulls/<n>/commits`). An issue someone fixed was real.
+2. **CodeRabbit-only issues:** CodeRabbit comments the agent didn't match, where a later commit in the same PR changed that code (`gh api repos/{owner}/{repo}/pulls/<n>/commits`). Confirm the edit actually addressed the reported concern before counting it.
 3. **False positives:** counted findings on PRs that didn't escape, which nobody fixed, and that don't stand up when you read the code. Check each one yourself before you call it false.
 4. **Score misses:** escaped PRs with a high merge confidence. Read `verdict.json`'s `score.reasons` to see which rubric part was too generous.
 
@@ -55,7 +55,7 @@ node scripts/review-agent/backtest.mjs --target <t> --out <backtest dir>-r1 --sp
 node scripts/review-agent/backtest.mjs --target <t> --out <backtest dir>-r1 --split test
 ```
 
-Before you run, tell the user how many PRs each run covers (each PR runs five or six sessions) and wait for a yes.
+Before running the backend scripts, confirm their `claude` and GitHub dependencies are available. For a rerun, tell the user how many PRs each run covers (each PR runs five or six sessions) and wait for a yes.
 
 Then rebuild both reports and compare them. Only PRs reviewed in both runs count:
 
@@ -65,7 +65,7 @@ node scripts/review-agent/backtest.mjs --report-only --target <t> --out <backtes
 node scripts/review-agent/compare.mjs --before <backtest dir> --after <backtest dir>-r1
 ```
 
-Keep the edit only when, on the **test** split:
+Require comparable held-out cases. An empty overlap is inconclusive. Keep the edit only when, on the **test** split:
 
 - escaped PRs flagged (`caught`) doesn't go down
 - the escape rate at the current `approveThreshold` doesn't go up

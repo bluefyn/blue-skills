@@ -2,9 +2,9 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "marketing",
   "displayName": "Bluefyn Marketing",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Bluefyn brand book, decks (build-deck), one pagers (build-one-pager), launch films (build-video), product mockups (build-mockup), design options (dream), and copywriter.",
-  "logo": ".claude-plugin/icon.png",
+  "logo": "skills/design/assets/brand/avatars/linkedin/bluefyn-linkedin-avatar-blue-400.png",
   "author": {
     "name": "Bluefyn"
   },

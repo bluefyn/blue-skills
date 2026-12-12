@@ -1,17 +1,11 @@
 ---
 name: build-shader
-description: Build or change a shader surface in the Bluefyn UI, such as the Dawn sky behind AI cost and agent cards, the still Silk header, Paper Design backgrounds, or a new WebGL/GLSL or CSS "picture" field. Use when someone runs /blue:build-shader or asks for a shader, WebGL or GLSL effect, animated or living background, gradient field, mesh gradient, silk or brand-coloured header, mouse or hover reactive background, smoke, noise or grain surface, or when touching ShaderCard, ShaderHeader, DawnSky, DawnAtmosphere, atmosphere-renderer, Silk, SILK_PALETTES or ShaderBackground.
+description: "Builds or changes Bluefyn UI shader backgrounds, WebGL, GLSL, mesh gradients, Dawn, Silk or ShaderCard surfaces."
 ---
 
 # Build shader
 
-A shader here is a **picture surface**: a field of colour that sits behind content and never carries meaning. Every one we have follows the same contract, so a new one plugs into cards, headers and asides like the existing ones. This skill gets you to the cheapest surface that does the job, built from the brand palette, shipped as a component.
-
-Read before you start:
-- `references/catalog.md`: what exists, where it is, which component wears it. **Reuse before building.**
-- `references/palettes.md`: the brand colour schema as shader palettes, and the contrast contract.
-- `references/renderer.md`: custom WebGL2 renderer anatomy, pointer interaction, performance budget, known bugs. Only for a custom GLSL surface.
-- `references/verification.md`: tests, Storybook, live checks and the evidence to show.
+Start with `references/catalog.md` to find existing materials. Use `references/palettes.md` for color and contrast, `references/renderer.md` only for custom WebGL2 and `references/verification.md` for checks.
 
 ## The three types
 
@@ -71,12 +65,6 @@ One ground, many hosts: `DawnSky` is worn by `ShaderCard`, `ShaderHeader`, the r
 - **Errors**: shader compile or link failures throw a named error class (`AtmosphereRendererError` pattern, repo rule 4). The component catches it, logs through `logger` from `@bluefyn/ui-utils` (never `console`) and keeps the still picture.
 - **Budgets** (live canvas): render at 0.6× device pixels with DPR capped at 2 and a total pixel cap. Context options `alpha:false, antialias:false, depth:false, stencil:false, powerPreference:'low-power'`. Glass blur over a live canvas stays at or below 20px (`--glass-blur` is 16px).
 
-## Build steps
+## Verification
 
-1. Write the brief in one line: type, host(s) it goes in, palette, what the pointer does (if anything). Check the brief against frontend-design. One bold surface per screen.
-2. Walk the decision ladder. If you can reuse, the work is a palette and/or a host. Skip to step 5.
-3. Palette first (`references/palettes.md`): stops from the brand schema, plus a still gradient in the same stops and a contrast test against the text colour that sits on it.
-4. Build the ground: CSS material (static), `ShaderBackground` preset (animated), or a custom renderer (`references/renderer.md`).
-5. Build or extend the host(s): the layout, the text-colour contract, the `pointerTarget` ref, `label`.
-6. Export it, add a story under `Surfaces/<Name>` (still, live and a host in context, light and dark), and write the tests (`references/verification.md`).
-7. Verify live and show evidence: a screenshot of the surface on its real page in both themes, `data-state="live"` read from the DOM, no WebGL errors in the console, and for interactive surfaces the pointer response.
+Add a story under `Surfaces/<Name>`, cover the palette and lifecycle with tests and show the actual page in both themes. For live canvases confirm `data-state="live"`, no WebGL errors, pointer response when applicable and the reduced-motion fallback. A static surface needs no live-state check.

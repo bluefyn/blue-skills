@@ -56,15 +56,17 @@ function files(dir) {
 }
 
 function skillsIn(dir) {
-  try {
-    return readdirSync(dir).filter((name) => statSync(join(dir, name, 'SKILL.md')).isFile());
-  } catch {
-    return [];
-  }
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+    .map(({ name }) => {
+      const path = join(dir, name, 'SKILL.md');
+      assert.ok(existsSync(path) && statSync(path).isFile(), `missing ${relative(ROOT, path)}`);
+      return name;
+    });
 }
 
 function skills(plugin) {
-  return skillsIn(join(PLUGINS, plugin, 'skills'));
+  return plugin === 'all' ? [] : skillsIn(join(PLUGINS, plugin, 'skills'));
 }
 
 function antigravitySkillEntries(plugin) {
@@ -84,10 +86,32 @@ const frontmatter = (path) => {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
   return { head: match?.[1] ?? '', body: match?.[2] ?? raw };
 };
-const frontmatterField = (head, field) => new RegExp(`^${field}:\\s*(.+)$`, 'm').exec(head)?.[1].trim();
-const frontmatterName = (path) => frontmatterField(frontmatter(path).head, 'name');
+const frontmatterField = (head, field) => new RegExp(`^${field}:[ \\t]*(.+)$`, 'm').exec(head)?.[1].trim();
 
 describe('the marketplace', () => {
+  it('offers the same skill plugins in the local Codex catalog', () => {
+    const catalog = json(join(ROOT, '.agents/plugins/marketplace.json'));
+    assert.equal(catalog.name, marketplace.name);
+    assert.deepEqual(catalog.plugins.map((p) => p.name).sort(), [...concreteFolders].sort());
+    for (const { name, source } of catalog.plugins) {
+      assert.deepEqual(source, { source: 'local', path: `./plugins/${name}` });
+    }
+  });
+
+  it('uses the Codex plugin root for the film server without Claude-only variables', () => {
+    const root = join(PLUGINS, 'marketing');
+    const plugin = json(join(root, '.codex-plugin/plugin.json'));
+    assert.equal(plugin.name, 'marketing');
+    assert.equal(plugin.version, manifest('marketing').version);
+    assert.equal(plugin.skills, './skills/');
+    const film = plugin.mcpServers['bluefyn-film'];
+    assert.equal(film.cwd, '.');
+    const agyFilm = json(join(root, 'mcp_config.json')).mcpServers['bluefyn-film'];
+    assert.equal(film.command, agyFilm.command);
+    assert.deepEqual(film.args, agyFilm.args.map((arg) => arg.replace('${PLUGIN_ROOT}', '.')));
+    for (const arg of film.args) assert.ok(existsSync(join(root, arg)), arg);
+  });
+
   it('lists every plugin folder once, with the version in its plugin.json', () => {
     const listed = marketplace.plugins.map((plugin) => plugin.name);
 
@@ -164,9 +188,12 @@ describe('Antigravity packaging', () => {
       for (const entry of antigravitySkillEntries(plugin)) {
         const { head, body } = frontmatter(entry.path);
         const name = frontmatterField(head, 'name');
-        const desc = frontmatterField(head, 'description');
+        // Quoted, single-line descriptions are valid in both JSON and YAML, including colons and '#'.
+        const desc = JSON.parse(frontmatterField(head, 'description'));
         assert.equal(name, entry.name, `${plugin}/${entry.name}: frontmatter name must match folder for Antigravity`);
-        assert.ok(desc && desc.length > 0, `${plugin}/${entry.name}: missing frontmatter description`);
+        assert.match(name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+        assert.ok(name.length <= 64 && typeof desc === 'string' && desc.trim() && desc.length <= 1024, entry.path);
+        assert.ok(body.trim(), `${entry.path}: empty skill`);
         assert.ok(
           Buffer.byteLength(body, 'utf8') <= ANTIGRAVITY_BODY_MAX_BYTES,
           `${plugin}/${entry.name}: SKILL.md body exceeds Antigravity 24 KB limit`,
@@ -231,16 +258,53 @@ describe('Antigravity packaging', () => {
 });
 
 describe('the skills', () => {
-  it('match their folder names and are unique across plugins', () => {
-    const seen = new Map();
-
-    for (const plugin of folders) {
+  it('keeps invocation policies and routing examples in sync with the installed skills', () => {
+    const prompts = json(join(ROOT, 'scripts/skill-prompts.json'));
+    const actual = { automatic: [], manual: [] };
+    for (const plugin of concreteFolders) {
       for (const skill of skills(plugin)) {
-        const name = frontmatterName(join(PLUGINS, plugin, 'skills', skill, 'SKILL.md'));
-        // No name means the folder's name, which Claude Code uses.
-        if (name) assert.equal(name, skill, `${plugin}/${skill}: name and folder differ`);
-        assert.ok(!seen.has(skill), `${skill} is in both ${seen.get(skill)} and ${plugin}`);
-        seen.set(skill, plugin);
+        const dir = join(PLUGINS, plugin, 'skills', skill);
+        const { head } = frontmatter(join(dir, 'SKILL.md'));
+        const manual = frontmatterField(head, 'disable-model-invocation') === 'true';
+        const policy = join(dir, 'agents/openai.yaml');
+        const explicit = existsSync(policy) && /^  allow_implicit_invocation: false$/m.test(readFileSync(policy, 'utf8'));
+        assert.equal(explicit, manual, `${skill}: Claude and Codex invocation settings differ`);
+        actual[manual ? 'manual' : 'automatic'].push(skill);
+      }
+    }
+    for (const mode of Object.keys(actual)) assert.deepEqual(actual[mode].sort(), Object.keys(prompts[mode]).sort());
+    const cases = [...Object.values(prompts.automatic), ...Object.values(prompts.manual), ...prompts.unrelated];
+    assert.ok(cases.every((prompt) => prompt.trim()));
+    assert.equal(new Set(cases).size, cases.length);
+  });
+
+  it('forwards each Claude BLUE command to the corresponding shared skill', () => {
+    const blue = join(PLUGINS, 'blue');
+    const commands = readdirSync(join(blue, 'commands')).filter((file) => file.endsWith('.md'));
+    const phases = skills('blue').filter((name) => name.startsWith('blue-'));
+    assert.deepEqual(commands.sort(), phases.map((name) => name.slice(5) + '.md').sort());
+    for (const file of commands) {
+      const name = 'blue-' + file.slice(0, -3);
+      const skill = frontmatter(join(blue, 'skills', name, 'SKILL.md'));
+      const command = frontmatter(join(blue, 'commands', file));
+      assert.equal(frontmatterField(skill.head, 'user-invocable'), 'false', name);
+      assert.equal(frontmatterField(command.head, 'description'), frontmatterField(skill.head, 'description'), name);
+      assert.ok(command.body.includes(`\${CLAUDE_PLUGIN_ROOT}/skills/${name}/SKILL.md`), name);
+      assert.match(command.body, /\$ARGUMENTS\b/);
+    }
+  });
+
+  it('resolves bundled references and sibling skills without Claude plugin variables', () => {
+    for (const plugin of concreteFolders) {
+      for (const name of skills(plugin)) {
+        const dir = join(PLUGINS, plugin, 'skills', name);
+        const { body } = frontmatter(join(dir, 'SKILL.md'));
+        assert.ok(!body.includes('${CLAUDE_PLUGIN_ROOT}'), name);
+        // Bare scripts/ paths can refer to the target checkout. Only check explicitly bundled helpers.
+        const refs = /(?:^|[\s`"('])(\.\.\/[\w-]+\/(?:SKILL\.md|(?:references|scripts|examples)\/[\w./-]+\.\w+)|references\/[\w./-]+\.md|<skill>\/[\w./-]+\.\w+)/g;
+        for (const [, path] of body.matchAll(refs)) {
+          assert.ok(existsSync(join(dir, path.replace(/^<skill>\//, ''))), `${name}: missing ${path}`);
+        }
       }
     }
   });

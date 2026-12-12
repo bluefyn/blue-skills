@@ -8,7 +8,7 @@ Every ticket an agent creates or BLUE works on has an owner: the engineer runnin
 
 Pass `assignee: "me"` in the `save_issue` call that creates the ticket, whichever step creates it: blue-ship step 0b, a ticket per module after a plan split (blue-plan step 2), or a ticket the user asks for along the way. Pass another person only when the user names them.
 
-A hook backs this up (`.claude/hooks/guard-linear.mjs`). It denies a create that leaves `assignee` out, and it asks the user before a create that passes `assignee: null`.
+Where active, the plugin hook `hooks/guard-linear.mjs` backs this up. It denies a create that leaves `assignee` out, and it asks the user before a create that passes `assignee: null`.
 
 ## Pick up
 

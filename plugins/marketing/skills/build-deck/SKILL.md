@@ -1,27 +1,12 @@
 ---
 name: build-deck
-description: Build a Bluefyn deck for marketing and sales, such as a pitch, a sales or customer deck, a launch or partner deck, or a board or investor update, as 16:9 slides in the brand book (navy title and close, paper or dark slides, Geist, the cube of records and the other brand drawings). It writes an HTML deck to present from the browser, a PDF to send and a contact sheet to review, and checks that every slide fits. Use it whenever someone asks for a Bluefyn deck, slides, a pitch or a presentation for customers, prospects, partners, investors or a launch, or wants notes, a one pager or a document turned into one. Not for engineering decks about the codebase, and not for .pptx or Google Slides files.
+description: "Builds Bluefyn sales, customer, launch, pitch or investor decks in HTML and PDF. Excludes engineering slides and PPTX."
 argument-hint: "<who it's for, what it should get them to do, and the notes, doc or one pager to build from>"
 ---
 
 # Build a Bluefyn deck
 
-A deck has one job: the audience leaves ready to do one thing, such as book the call, sign, approve the budget
-or try the launch. Every slide serves that: **a story** (titles that read as an argument), **one idea per
-slide**, and **proof** (every number from the material the person gave you).
-
-The design is already decided. `scripts/deck.py` builds every slide from a content file, in the brand book's
-colors, Geist, the logo and the brand drawings, the same way the build-one-pager skill builds a one pager. Your
-work is the story and the words: decide what goes on each slide, write the content file, build, look at the
-result and fix what doesn't fit. Don't hand-write the HTML for a normal request: a deck laid out from scratch
-drifts from the brand.
-
-## Read first
-
-1. design `SKILL.md` and `references/brand.md`: colors, Geist, the logo, the leave-out list and the review
-   points. Once per session.
-2. `references/content-schema.md` (next to this file): the layouts, their fields and what fits.
-3. `examples/acme/deck.json`: a complete deck for a made-up company. Copy its shape, not its words.
+Build with `scripts/deck.py`. `<skill>` is this file's absolute directory. Use `../design/references/brand.md` for brand rules, `references/content-schema.md` for layouts and `examples/acme/deck.json` for structure. Trace every number to the supplied material.
 
 ## Workflow
 
@@ -37,7 +22,7 @@ sources:   the notes, call summary, doc or one pager to build from
 mode:      light (default) | dark | both
 ```
 
-Ask only what the request leaves open, in one `AskUserQuestion` call of at most four questions, recommended
+Ask only what the request leaves open, in one message with at most four questions, recommended
 option first. "No questions" or "just build it" skips this: take the defaults and say them in one line.
 
 ### 2. Write the story before any slide
@@ -67,12 +52,12 @@ one message (the titles, and the sources you'll use) and start building in the s
 ### 4. Build
 
 ```bash
-python3 <this skill's folder>/scripts/deck.py build deck.json --out out --mode light
+python3 "<skill>/scripts/deck.py" build deck.json --out out --mode light
 ```
 
 It writes `<name>-<mode>.pdf` (one 16:9 page per slide, the file to send), `<name>-<mode>.html` (to present:
 open it, then arrow keys, space, Home and End; `#5` opens slide 5) and `<name>-<mode>-sheet.png` (every
-slide on one image). `python3 scripts/deck.py layouts` lists the layouts.
+slide on one image). `python3 "<skill>/scripts/deck.py" layouts` lists the layouts.
 
 A `problem:` line means the deck isn't ready: a slide whose text runs past it, a title over three lines, a
 line too wide, or copy the brand leaves out (dashes as punctuation, dot separators, arrows, exclamation points,

@@ -1,22 +1,11 @@
 ---
 name: answer
-description: Draft, review and finish Bluefyn's compliance answers - auditor follow-up requests (SOC 2 Type 2, SOC 1, ISO 27001, ISO 42001; Constellation questions relayed by Carter at Oneleet), Oneleet control narratives, evidence and policy changes, and client security questionnaires (Lightspark, Yellow Card and the like). Runs intake, a short grill, a draft held to "answer what was asked, no more", simplify and unslop, up to 3 internal review rounds, then hands the pack to auditor-review for up to 5 outside-reader rounds. Use it whenever the user pastes auditor or client questions, asks to fill or fix a control, evidence or policy text, asks "is this reply ok", "review this as the auditor", "final read", or prepares a pack to send, even if they don't name the skill.
+description: "Drafts or revises Bluefyn audit replies, Oneleet controls, evidence, policies and client security questionnaires from records."
 ---
 
 # Compliance answer
 
-Bluefyn's Security Officer (Cezar) answers auditors, fills controls in Oneleet and fills client questionnaires. This skill writes those answers and gets them ready to send. It follows the BLUE lifecycle's shape (intake, grill, draft, simplify, review, ship), with prose in place of code.
-
-## Why the rules below exist
-
-Earlier sessions went wrong in the same few ways, over about 200 corrections:
-
-- **Over-commitment.** Claude promised frequencies, deadlines, approvers, sign-offs and major policy versions nobody had decided. Each one becomes something the auditor tests next year. ("must end no more than 90 days after approval. this is again overcommiting", "can't we say we review on regular basis?")
-- **Gap-hunting.** Each review round found something new and started work: log scans, forensics, tickets, Notion clean-ups. The task was to answer questions. ("we are doing a lot of actions still, instead of validating from external perspective", "did auditors asked for it?", "you'll always find something")
-- **Wrong or stale facts.** Wrong titles, approvers, vendor scope and dates, and items marked open that Oneleet or a merged PR had already closed.
-- **Unverified claims.** Claude said a write happened when it hadn't, cited records it never opened, or wrote "each run" and "came from" without proof.
-
-The job is narrow: **each answer addresses its question, is true, is backed by an existing record, matches the policy in force, and goes no further.** Sometimes writing an answer shows a gap. Then the answer states the gap plainly. Fixing it is a separate decision for the user.
+Answer only the questions asked. Use records and policies in force during the period, disclose deviations and gaps, and avoid new commitments. Remediation is a separate decision. Resolve scripts from this skill's directory and pass absolute paths to work files.
 
 ## The work folder
 
@@ -35,13 +24,13 @@ Keep working files apart from what gets sent. For a pack at `~/Downloads/<Pack>/
 ### 1. Intake
 
 - Copy each question or control into `questions.md` word for word. Carter's or a client's wording is the scope: answer it, not what it reminds you of.
-- Name the **period** (SOC 2 Type 2: 24 Aug – 24 Nov 2026; SOC 1 Type II: 1 Dec 2026 – 28 Feb 2027; ISO 27001 evidence from about 20 Nov 2026) and any instruction about later dates ("answer through the date of your reply").
+- Verify the period and any later reporting cutoff from the engagement or request. Flag uncertainty before relying on dates.
 - Name the **policy versions in force during the period**. An answer about the period is judged against those versions, not the ones published later. Note any later version as "replaced on <date>, after the period".
 - Note what the requester said about records (for example, "send the existing file, export, or ticket"). That rules out new exports unless a question can't be answered otherwise.
 
 ### 2. Read before asking
 
-Read `references/company-facts.md` first. Then answer what the sources can answer: Oneleet (MCP: policies, controls, evidence, vendors, risks), Notion (incident log, postmortems, ISMS pages), Linear, GitHub `main` and recently merged PRs, Slack, Google Docs and Sheets, and earlier packs. Never ask the user something these sources settle. Two corrections recurred: "you can find all the answers in code/github/slack" and "DE-12 you can't answer from oneleet/code/internet?".
+Use `references/company-facts.md` for context. Check relevant existing Oneleet, Notion, Linear, GitHub, Slack, document and prior pack records before asking. State which records were unavailable.
 
 If a live source contradicts the facts file, trust the source. Tell the user, and update the file once they confirm (step 9).
 
@@ -49,7 +38,7 @@ If a live source contradicts the facts file, trust the source. Tell the user, an
 
 ### 3. Grill: only what the user alone can decide
 
-Use AskUserQuestion (grill-me is blocked in auto mode), up to 4 questions per call, recommended option first. Ask only about:
+Group unresolved decisions in one message, with a recommendation for each.
 
 - management decisions: keep or remove an access, accept a risk, call something significant or not significant, incident or not;
 - whether to disclose an item the question touches but doesn't require;
@@ -62,31 +51,7 @@ Record each answer in `decisions.md`. If the user says "don't share that example
 
 ### 4. Draft
 
-**Split by question when there are 20 or more.** Spawn one agent per question (Agent tool, `general-purpose`, all in one message so they run in parallel); group two or three short questions that share records into one agent. Each agent gets:
-
-- its question word for word, the period and the policy versions in force;
-- `references/company-facts.md`, `references/answer-rules.md` and `decisions.md`;
-- the records and sources that bear on its question, and the paths of the others only if it needs them.
-
-Each agent writes `work/answers/Qn.md` and nothing else: the answer, its `Record(s):` line, the claims it makes with the record behind each, any question for the user with a recommended answer, and anything it would park. It doesn't ask the user itself.
-
-Then aggregate in the main session:
-
-- ask the agents' user questions once, merged and deduplicated (step 3);
-- make the answers agree: each number, name, date and policy version the same everywhere (rule 8); one disclosure stated once and referred to after; cross-references between answers;
-- check the length budget and that no answer drifts into a neighbour's question.
-
-Why: an agent that holds only its own question and records doesn't wander into the next question, and the answers come back in parallel. The reviews in steps 6 and 7 still read the whole pack, because contradictions between answers are what they catch. With fewer than 20 questions, draft them yourself: on a 12-question questionnaire (2026-12-09 test) the split and unsplit runs scored the same, and the split took about 55% longer.
-
-Read `references/answer-rules.md` and follow it. In short:
-
-- answer exactly the question;
-- disclose deviations, never omit them;
-- use the lightest wording that still meets the control;
-- reuse what exists;
-- attach the least evidence that proves the point, scoped to the period;
-- state each number once and keep it the same everywhere;
-- leave no placeholder in anything meant to be sent.
+Follow `references/answer-rules.md`. For 20 or more questions, batch by shared evidence. Work directly or delegate independent batches when authorised. Supply exact questions, applicable dates, rules, decisions and relevant records. Collect draft answers with citations, claims, gaps and decisions needed in the work folder. Deduplicate questions and reconcile facts, dates, terms and cross-references across the whole pack.
 
 Fill `claims.md` as you write. A claim with no record behind it gets cut, or reworded to what the record does show.
 
@@ -106,7 +71,7 @@ Output by kind:
 
 Fixes from review rounds replace text; they don't add paragraphs. After each round's fixes, check the length budget again.
 
-Each round is a fresh agent (Agent tool, `general-purpose`). It reads only; it edits nothing and runs no production queries. Give it `references/internal-review-brief.md` and the paths of `questions.md`, `claims.md`, `decisions.md`, the draft, the record folders and the facts file. Round 1 at medium effort; later rounds at high effort, framed as "find what round N-1 missed".
+Apply `references/internal-review-brief.md` to questions, claims, decisions, draft, records and company facts. Use a fresh read-only reviewer when permitted. Otherwise label the pass a self-review. No production queries.
 
 - Fix each **blocking** finding. A finding that asks for new investigation or new controls goes to `parked.md`, not into the answer. The exception: if the answer currently claims something that isn't proven, cut or soften the claim.
 - Give later rounds the earlier rounds' findings with how each was settled ("fixed", "parked", "rejected by user: <words>"), so nothing settled is raised again.
@@ -114,7 +79,7 @@ Each round is a fresh agent (Agent tool, `general-purpose`). It reads only; it e
 
 ### 7. Auditor review: up to 5 rounds
 
-Read the auditor-review skill (`../auditor-review/SKILL.md` from this skill's folder) and run it as it says. It starts fresh agents that see only what the auditor would see. Fix what it reports the same way as in step 6. If a fix changes a number or a claim, update `claims.md` and regenerate the PDF before the next round.
+Read the auditor-review skill (`../auditor-review/SKILL.md` from this skill's folder) and run it as it says. Fix what it reports the same way as in step 6. If a fix changes a number or a claim, update `claims.md` and regenerate the PDF before the next round.
 
 ### 8. Show and stop
 
@@ -134,7 +99,7 @@ When the user corrects a fact, or a live source shows `company-facts.md` is out 
 
 ## Final check before showing
 
-Run the pack check and fix every `fail` it reports:
+For file packs, run the pack check before step 8. Resolve or report every `fail` as blocking.
 
 ```
 python3 -I scripts/lint_pack.py <pack dir> --questions <work>/questions.md
@@ -149,11 +114,3 @@ Then check by reading, because code can't:
 - No answer goes past its question.
 
 The errors that must never reach the reader, and how much each weighs, are in `references/acceptance-criteria.md`.
-
-## Testing these skills
-
-The test cases live in the plugin's `evals/<skill>/<case>/` folders (`${CLAUDE_PLUGIN_ROOT}/evals/`), because `claude plugin eval` won't read cases inside `skills/`. Each case has a `jev-checks.json`. `scripts/jev_grade.py <jev-checks.json> <run dir> --files <case>/files` asks TypeSafe Jev the case's yes/no questions about a run's files and writes `jev-grading.json` with a pass, fail or unsure for each assertion, and the run's weighted score. Unsure means a person reads it. It sends the run's files to TypeSafe and needs `TYPESAFE_API_KEY`.
-
-Every assertion has a tier and an error code from `references/acceptance-criteria.md`; the tier sets its weight, and each grader's `weight` matches it. Run each case 3 times, then `scripts/eval_summary.py <run dir>...` judges each case by the pass bar: no critical assertion failed or unsure in any run, and a mean score of at least 0.90. `npm test` checks that the tiers, weights and graders agree.
-
-To run the whole suite: `python3 -I ${CLAUDE_PLUGIN_ROOT}/evals/run_evals.py` (needs `TYPESAFE_API_KEY`). It runs every case 3 times with the skills loaded, grades each run with the runner's graders and with Jev, and writes `summary.md` with a verdict per case. The skills' own Jev checks inside a run get no key, because the eval sandbox keeps credentials out, so the evals don't cover them.

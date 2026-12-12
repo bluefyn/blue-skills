@@ -1,7 +1,6 @@
 ---
 name: grill-me
-description: Interviews the engineer one question at a time until a Linear ticket or a plan is specified well enough to build, then hands the answers to spec-driven-development to write the spec. Manual only - run it with /blue:grill-me when a ticket has no usable description, can't be classified as a bug, feature or improvement, or a plan still has open questions.
-disable-model-invocation: true
+description: "Runs a requested requirements interview about a ticket or plan, one question at a time, and records decisions for a spec."
 ---
 
 # Grill me
@@ -55,7 +54,7 @@ Assumptions: ...
 
 ## 5. Hand off to spec-driven-development
 
-Load the `spec-driven-development` skill next and give it the decision record. It writes the spec from the record, asks only about what stays open, and stops for the engineer's approval. A small bug gets a short spec.
+In BLUE, return the record to blue-plan now. Otherwise give the record to `../spec-driven-development/SKILL.md` when the user wants a spec. It writes the spec from the record, asks only about what stays open, and stops for the engineer's approval. A small bug gets a short spec.
 
 - **Ticket:** once the spec is approved, offer to save the brief (2–4 sentences plus the acceptance criteria) as the Linear description with `save_issue` (`id`, `description`). Save only after a yes.
 - **Plan or spec that already exists:** the record updates it, and what stays deferred goes under its Open Questions.
