@@ -1,4 +1,4 @@
-// What the Claude Code and Antigravity hooks in this folder share: reading the hook JSON,
+// What the Claude Code, Codex and Antigravity hooks in this folder share: reading the hook JSON,
 // detecting which host invoked the hook, writing a PreToolUse decision or SessionStart injection,
 // failing open, and knowing when a file runs as the hook rather than as an import from a test.
 
@@ -17,7 +17,7 @@ export function isMain(url) {
 }
 
 // Antigravity sends camelCase protojson payloads (`hookEventName`, `toolCall`, `workspacePaths`,
-// `conversationId`); Claude Code sends snake_case (`hook_event_name`, `tool_name`, `tool_input`).
+// `conversationId`); Claude Code and Codex send snake_case (`hook_event_name`, `tool_name`, `tool_input`).
 export function isAntigravityEvent(event) {
   return Boolean(
     event &&
@@ -26,7 +26,7 @@ export function isAntigravityEvent(event) {
   );
 }
 
-// The workspace directory from either host's hook payload, falling back to process.cwd().
+// The workspace directory from the host's hook payload, falling back to process.cwd().
 export function eventCwd(event) {
   if (typeof event?.cwd === 'string' && event.cwd) return event.cwd;
   if (Array.isArray(event?.workspacePaths) && typeof event.workspacePaths[0] === 'string' && event.workspacePaths[0]) {

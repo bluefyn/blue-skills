@@ -1,6 +1,6 @@
 ---
 name: leaving-pr-comments
-description: Use whenever leaving comments on GitHub.
+description: "Formats attributed GitHub PR comments, review replies and thread resolutions. Excludes PR descriptions and commit messages."
 ---
 
 # Leaving PR Comments
@@ -20,7 +20,7 @@ user's name or GitHub login.
 
 If the harness does not expose a model name, use the harness name. Do not guess.
 
-Before posting, check the entire comment, including quoted text and
+Post or resolve only when authorized. Before posting, check the entire comment, including quoted text and
 attachments, for secrets and private details.
 
 Keep the attribution inside the note and the actual reply outside it. The

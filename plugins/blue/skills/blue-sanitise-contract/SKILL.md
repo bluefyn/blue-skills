@@ -1,6 +1,6 @@
 ---
 name: blue-sanitise-contract
-description: Anonymise client contracts (PDF, Word .docx, Markdown or TXT, one file or a folder) with the contract sanitiser CLI, `pnpm sanitise-contract` from `libs/contract-sanitiser`, so they can be used as dev or test data. Asks for the file or folder, proposes the three presets (PII only first, the contract read by Claude Code under the subscription), lets the user mask, fake or keep each field group instead, runs it, links the output folder, and runs the correction loop. Use when someone asks to sanitise, anonymise, redact, scrub or de-identify a contract or agreement, to make a test fixture from a real contract, or to correct a sanitiser run. Loaded only by /blue:sanitise-contract.
+description: "Redacts or anonymises real contracts with Bluefyn's contract sanitiser for test fixtures, including corrections to prior runs."
 disable-model-invocation: true
 user-invocable: false
 ---
@@ -15,9 +15,7 @@ pnpm sanitise-contract <contract.pdf|.docx|.md|.txt> --out-dir <folder> --preset
 
 ## Who reads the contract
 
-By default you read the contract yourself, under the Claude Code subscription; the CLI then cleans what you found. That is approved for real contracts and needs no API key. The API (BLU-234) and local only are the alternatives the user can pick.
-
-A preset turns the API on by itself, as `--ai` does. So every command this skill builds carries `--no-ai`, except when the user picks the API.
+Confirm who may process the file before reading any values. Default to local CLI only. Every preset enables the Anthropic API unless you pass `--no-ai`. Omit that flag only for an explicitly authorised API run.
 
 - Never write a contract value in the chat: no names, addresses, fees or identifiers in your replies, plans or summaries. Report counts and field types. The values go only into the review file.
 - A review file with `added` entries holds contract values. With `--ai` or local only, where you don't read the contract, don't read a review file the user edited; touch it only with `jq` filters that print no `value`, such as `jq '.added | length'`.
@@ -40,71 +38,26 @@ The CLI holds three presets (BLU-381), the same three the portal offers. `pnpm s
 | PII and client | `pii_client` | Also fakes company names, defined terms and company and contract IDs. Fees stay real |
 | PII, client and fees | `pii_client_fees` | The same, and every fee moves by one factor |
 
-Always propose PII only, read under the subscription (step 3). The CLI part of it:
+Start with PII only unless the request specifies more. Local processing has limited coverage.
 
 ```bash
 pnpm sanitise-contract <contract> --preset pii_only --no-ai --out-dir <folder>
 ```
 
-Ask in one `AskUserQuestion` call, the default first and marked "(Recommended)":
+Ask once for any missing choices.
 
-1. **What to remove:** "PII only (Recommended)", "PII and client", "PII, client and fees", "Choose per group". Each preset sets `--preset` to its name.
-2. **Who reads the contract:** "Claude Code, subscription (Recommended)": you read it and find party names, people, addresses, fees in words and count thresholds; no API key; `--no-ai`. "API key": the CLI sends the text to the Anthropic API and finds them itself; leave `--no-ai` out, the preset turns the API on. "Local only": nothing leaves the machine, and names, people and addresses stay as written; `--no-ai`.
+1. Choose a preset or customise by field group.
+2. **Local only** uses `--no-ai` and leaves contextual values including people, addresses, party names and fees in words exposed. **Claude Code subscription** adds manual review with `--no-ai` only in an approved Claude Code session with permission to read this contract. **API** sends contract text to Anthropic.
 
 After "PII, client and fees", ask how the fees move: "Let the tool pick (Recommended)", or a percent the user gives, from -90 to 300, not 0, with up to two decimals. A given percent goes in as `--fee-offset <percent>`; 15 gives every fee times 1.15. With it, the output gives the original prices back, so pass it to the CLI and write it nowhere else: not in a summary, a file name or a note.
 
 Show the final command to the user before you run it, with `--fee-offset <percent>` in place of the number.
 
-### Terms of the user's own
-
-When the user wants a word or a format gone that no field covers (a project code name, an internal ticket id), it goes in a custom entries file passed as `--terms <file>` (BLU-440). Don't ask about it unless they bring it up. The README's "Custom entries" section is the reference. In short:
-
-```json
-{ "entries": [{ "name": "project", "term": "…", "action": "replace" }, { "name": "ticket ids", "pattern": "…", "action": "mask" }] }
-```
-
-- Have the user write the file, or write it from what they tell you, in the output folder's parent (inside this repo: under `tmp/`). Don't echo the terms back.
-- `name` is a label that goes into the report, so it must not hold the term. `term` is cleaned in any case as a whole word; `pattern` is a JavaScript regular expression matched in any case. `action` is `mask` or `replace`, per entry.
-- An entry found nowhere is no error. The CLI prints the mentions per entry name, and the report lists them under `settings.customEntries`.
-- Custom findings aren't in the review file and can't be rejected there. To stop cleaning a term, take it out of the file and run again.
-
-For "Choose per group", start from `--preset pii_only` and ask one question per group (at most 4 per call), each with the options **Fake** (replace with a format-valid fake), **Mask** (black box in a PDF, `█` in text and DOCX) and **Keep as written**. Logos and signatures have no Fake. Always include fees and pricing, where Fake moves every fee by one factor.
-
-| Group | Field types |
-| --- | --- |
-| Parties and people | `counterparty_name`, `defined_term`, `person`, `address` |
-| Contact | `email`, `phone` |
-| Bank and card | `iban`, `bic`, `account_number`, `card_number` |
-| Company and contract IDs | `vat_number`, `lei`, `company_number`, `licence_number`, `merchant_id`, `contract_reference` |
-| Secrets | `secret` |
-| Logos and signatures | `logo_signature` (images in a PDF or DOCX) |
-| File details | `file_details` (output name, PDF or DOCX metadata) |
-| Dates | `date` |
-| Fees and pricing | `fees_pricing` |
-| PSP brand | `psp_brand` |
-
-Map the answers to flags; they change single fields on top of the preset, and the report then names the run `custom`:
-
-| Answer | Flag |
-| --- | --- |
-| Fake | `--replace <types>` |
-| Mask | `--mask <types>` |
-| Keep as written | `--off <types>` |
-
-A type goes in only one of `--on`, `--off`, `--mask` and `--replace`, and only one of them can be `all`. A field the preset leaves as written needs `--replace` or `--mask` to switch it on. For Markdown, TXT or DOCX, `--mask-style chars|label|block` sets how a masked value reads (`label` gives `[iban removed]`); it fails on a PDF.
-
-Tell the user what a choice costs when it applies:
-
-- **Fees and pricing, Fake** (the offset preset) multiplies every fee by one factor: the one `--fee-offset` gives, or one the tool picks between 0.70 and 0.90 or between 1.10 and 1.40. A given offset is never adjusted: when a new fee would equal or hold a value the contract already has, or a percentage would pass 100%, the run stops with exit 2 and the user gives another. Tiers keep their order and ratios, so pricing extraction tests still work, but one known original fee (an EU interchange cap the contract quotes) gives the factor away. Mask when the price level matters. The report's `feesPricing` section lists each fake with its unit, kind, tier and rank, and whether the offset was given or drawn, never the offset, the factor or an original.
-- **Dates, Fake** moves every date by the same number of weeks, so one known real date reveals the rest. Mask when that matters.
-- **PSP brand** stays readable by default because extraction tests need the provider. `--psp-party-rule strict|exact|distinctive` decides which provider-named parties stay readable.
-- **Local only** misses party names, people and addresses, fees in words and count thresholds.
-
-Only for the API, check that `ANTHROPIC_API_KEY` is set (`[ -n "$ANTHROPIC_API_KEY" ]`), since neither pnpm nor the script reads `.env`. If it isn't, ask the user to export it in a terminal outside this chat and start Claude Code again from that shell. Don't suggest a `!` command for it: shell-mode commands and their output enter the chat. Don't read or print the key.
+For custom terms, per-group choices or masking tradeoffs, read `references/custom.md`. For API processing check only that `ANTHROPIC_API_KEY` is set. If missing, use the host's secret setup. Never print or request a key in chat.
 
 ## 3. Run it
 
-**Subscription (the default)**
+**Approved Claude Code subscription only**
 
 1. Run the CLI with the chosen flags and `--no-ai`. This local pass cleans the strict formats, keyword identifiers, dates and fees with a currency or `%`, and writes the review file. Its sanitised file still holds party names, people and addresses.
 2. Read the original contract with the Read tool. A PDF over 10 pages takes `pages`, at most 20 per call; read every page. The Read tool can't open a `.docx`: run `pnpm sanitise-contract <file.docx> --print-text` and read what it prints, the text the sanitiser reads (body, headers, footers, notes, then hidden values such as link targets and alt text). It writes nothing.
@@ -145,7 +98,7 @@ From `<run id>.sanitised.report.json` give the user the counts per field type an
 The user checks the output by eye against the original. Each review file entry is one value: field type, confidence, mentions, pages and the first location, never the value itself.
 
 - **A value that isn't sensitive:** set its `"decision"` to `"reject"`.
-- **A value the run missed:** add `{ "value": "…", "fieldType": "person" }` under `"added"`. The user can name it by type and location ("the second signatory on page 4") and you find and add it, or they add it in their editor.
+- **A value the run missed:** add `{ "value": "…", "fieldType": "person" }` under `"added"`. In subscription mode use the type and location to find it. In other modes the user adds it in their editor.
 
 Then run again with **the same flags as the first run**, `--preset`, `--fee-offset` and `--terms` included, or it stops with exit 2:
 

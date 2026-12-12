@@ -13,8 +13,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
+import { isMain } from './is-main.mjs';
 import { LEVELS, allowedHeaders, headerWithin, rank, reviewLevel } from './blue-contract.mjs';
 
 // A cache entry lives 5 minutes for subagents: a gap longer than that, followed by more cache writes than reads,
@@ -265,7 +265,7 @@ function main(args) {
   return args.includes('--check') && flagged.length > 0 ? 1 : 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (error) {

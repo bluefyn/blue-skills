@@ -1,19 +1,12 @@
 ---
 name: build-slides
-description: Build a Bluefyn presentation deck on one engineering topic (a feature, a design, a roadmap, an incident, a launch, part of the platform) as 16:9 slides in the Bluefyn deck design, light and dark, with every number and claim checked against the repo. It writes an HTML deck to present, a PDF to share and a contact sheet, and checks that every slide fits. Use only when someone runs /blue:build-slides or explicitly asks for Bluefyn slides, a deck or a presentation about the platform or the code, or to turn a spec, doc or artifact page into one. "yolo", "no questions" or "just build it" skips the scoping questions. Not for .pptx or Google Slides files, product UI, or sales and marketing material.
+description: "Builds HTML and PDF engineering slides from Bluefyn code, specs or incidents with repo citations. Excludes sales decks and PPTX."
 argument-hint: "[yolo] <topic, audience, length, optional sources (spec path, artifact link)>"
 ---
 
 # /blue:build-slides
 
-Turns one topic into a deck in the Bluefyn deck design: navy title and closing slides, paper (light) or ink
-(dark) slides, Geist, the logo and the brand drawings. Every Bluefyn deck is built by the same engine, so an
-engineering deck looks like every other deck the company sends. `scripts/deck.py` builds the slides from a content
-file; your work is the story, the facts and the words.
-
-A deck has one job: the audience leaves knowing one thing they didn't, or ready to make one decision.
-Everything below serves that: **a story** (titles that read as an argument), **one idea per slide**, and
-**trust** (every number checked against the code, the detail in speaker notes).
+`<skill>` is the absolute directory containing this SKILL.md. Run bundled commands from the target checkout.
 
 ## Workflow
 
@@ -30,7 +23,7 @@ mode:      light | dark | both (default both)
 title:     the deck's claim, not its topic ("Bots do the busywork", not "Bots")
 ```
 
-- **Interview (default).** Ask only what the request leaves open, in one `AskUserQuestion` call of at most four
+- **Interview (default).** Ask only what the request leaves open, in one message with at most four
   questions (goal, audience, length, sources), recommended option first. Then post the outline (step 1) and
   start building in the same turn.
 - **Yolo**: `/blue:build-slides yolo <requirements>`, or "no questions", "just build it". Ask nothing. Take
@@ -53,12 +46,11 @@ Use a section slide only when the deck has three or more parts. End on the ask o
 (the `close` layout), never on "Questions?".
 
 ### 2. Research and verify
-Facts come from the code, as in `/blue:build-artifact`; its `references/research.md` has the agent briefs and
-the untrusted-source policy.
+See `../build-artifact/references/research.md` for repo locations and source verification.
 
 - From a spec, doc or artifact: read it, then spot-check every number, name and status in it against the repo
   (`grep`, `git show origin/main:<path>`). Specs drift; say what you corrected.
-- From code: launch 2 or 3 `Explore` agents on `model: "opus"` in one message, one slice each.
+- From code: trace each claim to the implementation and keep its path and lines.
 - Say what isn't on main: "on branch x" or "proposed" in the slide text, never a claim that it shipped.
 - A `code` slide quotes the code as it is on main, with its `path:lines` in `file`.
 
@@ -67,7 +59,7 @@ One JSON file; `examples/blue-lifecycle/deck.json` is a complete engineering dec
 layouts and their fields with:
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/build-slides/scripts/deck.py layouts
+python3 "<skill>/scripts/deck.py" layouts
 ```
 
 The engineering layouts: `flow` (a path through boxes with labelled arrows; `accent` marks the one the slide is
@@ -78,7 +70,7 @@ marked `done`, `now`, `next` or `later`). The rest: `title`, `section`, `stateme
 
 ### 4. Build and fix
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/skills/build-slides/scripts/deck.py build deck.json --out <folder> --mode both
+python3 "<skill>/scripts/deck.py" build deck.json --out <folder> --mode both
 ```
 It writes `<name>-light.pdf` and `<name>-dark.pdf` (one page per slide), the matching `.html` decks to present
 (arrow keys, space, Home and End, N for notes, `#5` opens slide 5) and a `-sheet.png` of every slide. A
@@ -92,7 +84,7 @@ make the same point, that each flow and table is readable at a glance, and that 
 the thing the slide is about. Fix what is wrong and build again.
 
 ### 6. Share and report
-Give the PDF to share and the HTML to present. To share a link instead, publish the `.html` as a private Claude
+Give the PDF to share and the HTML to present. Only on request and with the Artifact tool available, publish the `.html` as a private Claude
 artifact with the Artifact tool (`file_path`, a one-sentence `description`, `icon: "slides"` on the first
 publish); it is self-contained. Republish the same path to update the same link.
 

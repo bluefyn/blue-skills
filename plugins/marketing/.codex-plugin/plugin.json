@@ -1,0 +1,13 @@
+{
+  "name": "marketing",
+  "version": "3.3.0",
+  "description": "Bluefyn brand assets, copy, sales decks, one-pagers, product illustrations and films.",
+  "skills": "./skills/",
+  "mcpServers": {
+    "bluefyn-film": {
+      "command": "sh",
+      "cwd": ".",
+      "args": ["./scripts/node.sh", "./dist/mcp.mjs"]
+    }
+  }
+}

@@ -1,18 +1,12 @@
 ---
 name: correct
-description: "Find the mistakes agents keep repeating in this repo and make each one impossible. Try architecture first, then types, then a lint whose error names the fix, then a test, and write docs last. Prove each check fails on a real past mistake. Repeat this each time the operator corrects you. Use for /blue:correct."
+description: "Turns recurring agent mistakes into enforceable repo checks when asked to prevent repeats."
 disable-model-invocation: true
 ---
 
 # Correct
 
-The operator keeps correcting agents in this repo for the same mistakes. Change the repo so the next agent can't make them.
-
-Assume every contributor is an agent that sees only the files it opened, copies the nearest example, and takes the shortest path that compiles. Design the repo so a change that looks right from one file is right for the whole repo.
-
-## Find the mistake classes
-
-First, read recent commits, reverts, review comments, agent instruction files, and comments that explain workarounds. Group the mistakes into classes. A class counts once it has happened twice.
+Find repeat mistakes in the reported cases, recent reverts, review comments and existing rules. Group by cause and cite at least two occurrences before treating a pattern as recurring. Stay within the requested area.
 
 ## Fix each class at the highest level that works
 
@@ -23,10 +17,6 @@ First, read recent commits, reverts, review comments, agent instruction files, a
 
 ## Fix and prove
 
-Then fix the most frequent classes now, each as its own change set. Commit or push only when the user asks. Prove each new check fails on a real past mistake. Run the same command locally and in CI. Exceptions go on the offending line with a reason, an expiry date, and a human's approval.
+Prioritize the most frequent in-scope class. Prove the check fails on a real past example and passes on corrected code. Run the same command CI uses. Keep unrelated fixes separate. Commit or push only on request.
 
-## Keep the rule table
-
-Last, next to each rule in the agent instruction file, name what enforces it (a lint, type, test or hook), the way AGENTS.md rule 4 names the pre-commit hook. When the operator corrects you, fix the mistake and add the rule. If the rule was already there and nothing enforces it, that's a repeat, so fix it at the highest level in the same change. Drop a rule once its mistake can't happen. If a shared agent memory already recorded this lesson, name it in your reply as a promotion candidate: once the check is on `main`, it gets retired as AGENTS.md (Shared agent memory, Promote) says.
-
-**Reply:** each class with its evidence, the level you picked, and why a higher level didn't work.
+Point existing guidance to its enforcement and remove redundant rules. Report the evidence, chosen control, tradeoff and any shared-memory entry the new check supersedes.

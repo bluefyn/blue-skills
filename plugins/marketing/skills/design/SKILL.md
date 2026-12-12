@@ -1,40 +1,13 @@
 ---
 name: design
-description: Bluefyn's design system for marketing and sales pieces people look at. It holds the brand book (colors, type, logo, graphics, layout rules, what to leave out) and a design method for layout, hierarchy and copy. Use it whenever you design or restyle a Bluefyn document, deck slide, poster, social image, landing or marketing page, email or branded PDF, and whenever someone asks what the Bluefyn brand allows, even if they only say "make it look like us". Not for product UI in a codebase (components, app pages, app styles) or for engineering pages and decks about the code. For a deck, a one pager or a film, use build-deck, build-one-pager or build-video, which build on this one.
+description: "Applies the Bluefyn brand book to marketing materials or supplies logos, colors, fonts and graphics. Excludes product UI."
 ---
 
 # Bluefyn design
 
-This skill holds two things, and you need both.
+For existing files, use `references/assets.md` to locate the requested logo, pattern, profile picture or banner in `assets/brand/`. Return it directly. For the illustrated guide, use `references/brand-book.pdf`.
 
-- **The brand book.** It decides the identity: which colors, which typeface, how the logo is used, which
-  graphics exist and what never appears. These are settled. Do not invent a palette, a second typeface or
-  a new graphic style.
-- **A design method.** It decides whether the page is good: what leads, what sits where, how much is on
-  it, what the words say. The brand book cannot do this for you. Two pages can follow every brand rule and
-  one can still be cluttered and flat.
-
-Work in the brand's vocabulary and spend your judgment on composition.
-
-## Before you design
-
-Read these, in this order. They are short.
-
-1. `references/brand.md`: the brand rules, with the hex values, the type sizes, the grid, the list of things
-   to leave out, and the nine points from design review that explain why the rules are what they are.
-2. `references/frontend-design.md`: the design method. It is Anthropic's `frontend-design` skill, included
-   here whole. The next section says how to apply it under a fixed brand.
-3. `references/graphics.md`, when the piece needs a drawing: what each brand graphic is and how to draw it
-   with `scripts/brand.py`.
-4. `references/assets.md`, when the piece needs a logo file, a profile picture, a social banner or a
-   background pattern: the finished files in `assets/brand/` and which one to pick.
-
-When the job is a one pager through the build-one-pager template, this file and `brand.md` are enough:
-the template has already made the layout decisions. When someone wants design options, use the
-dream skill, which builds three different concepts on these rules.
-
-`references/brand-book.pdf` is the illustrated brand book. Open it when you need to see a rule applied, or
-give it to a person who asks for the brand guide.
+For new work, use `references/brand.md` for colors, type, logo and layout constraints. Consult `references/frontend-design.md` for original compositions and `references/graphics.md` for drawings. Use `../build-one-pager/SKILL.md` for a standard PDF or `../dream/SKILL.md` for three alternatives.
 
 ## How the method applies under a fixed brand
 

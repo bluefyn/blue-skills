@@ -1,11 +1,13 @@
 ---
 name: blue-record-demo
-description: BLUE demo video. Records a feature, page or flow as a Bluefyn product video in the house style - the real screens driven by a script, a title sting, cards, captions, zooms and a sound track - and renders a 1080p MP4 with a poster. Loaded only by /blue:record-demo.
+description: "Records real Bluefyn app screens as a local MP4 demo with captions and a poster. For actual UI recordings only."
 disable-model-invocation: true
 user-invocable: false
 ---
 
 # BLUE record demo
+
+`<skill>` is the absolute directory containing this SKILL.md. Run bundled commands from the target checkout.
 
 Every Bluefyn demo video is built from the same kit, so they all look and sound alike. The kit is in `kit/`. A demo adds two files of its own: `demo.tsx` (the screens and their fake data) and `script.mjs` (what happens on screen, in order). Everything else is copied from the kit and left as it is.
 
@@ -53,7 +55,7 @@ Keep it to what a viewer needs to use the feature. Two to five sections and 60 t
 ### 2. Create the demo folder
 
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/skills/blue-record-demo/kit/new-demo.sh <name>
+bash "<skill>/kit/new-demo.sh" <name>
 ```
 
 `<name>` is lowercase with hyphens, for example `key-issuance`. The script copies the kit and the `hello` example into `apps/web/tmp/demo-video/<name>/`. Run it with `--refresh` later to pull a newer kit into an existing demo; it leaves `demo.tsx` and `script.mjs` alone.
@@ -131,27 +133,4 @@ Give the user the paths of the MP4 and the poster, the length, and one line per 
 
 Posting the video (Slack, a PR, Linear) is the user's call: draft the post when asked, and send it only on a clear yes. Delete `apps/web/tmp/demo-video/<name>/.build/` once the video is accepted; the frames take more than a gigabyte.
 
-## The house style is in the kit
-
-Don't edit `stage.tsx`, the audio or the encoder for one demo. They are the house style, and a change there belongs in the kit, in its own PR, so every later video gets it. To add a card kind, a graphic or a sound:
-
-1. Change the file in `${CLAUDE_PLUGIN_ROOT}/skills/blue-record-demo/kit/`.
-2. Render `examples/hello` with `new-demo.sh hello` and `make-video.sh`, and check its frames.
-3. Update `references/cards.md` or `references/direction.md`.
-
-The style follows the brand guide (Figma, Brand Guide page): paper with a fine grain, ink type in Geist, Bluefyn blue as the accent. Colour comes from the plates on section cards (blue, navy, light blue, night); the title, the intro and the outro stay on paper with nothing moving behind them. Green and red only ever mean a verdict, and the verdict's word sits next to them.
-
-The typing is a recorded Cherry MX Black keyboard (`kit/sounds/mxblack/`, MIT, with its licence next to the files). `make-audio.mjs` synthesizes the rest of the sound: the mouse clicks, the whooshes and the music.
-
-## When something goes wrong
-
-| Symptom | Cause and fix |
-| --- | --- |
-| `Nothing answers on http://localhost:4410` | Vite isn't running. Start it (step 5). Check `apps/web/tmp/vite-4410.log`. |
-| `never mounted the stage, so demo.tsx did not load` | `demo.tsx` threw while loading. The lines under the message are the page's errors. A wrong import path is the usual cause. |
-| A locator times out | The element isn't there under that name. Open the page, find its real role and name, or check that the previous step finished (a dialog still open, a request still pending). |
-| A screen stays on its skeleton | `stubApi()` has no answer for a request. The run ends with the list (`2 API calls had no answer ...`). A stubbed call never reaches the network, so no browser tool shows it. |
-| `Can't tell which folder serves port 4410` | `lsof` found no working directory for the server, so it may be another checkout's. Check that it is Vite from this checkout's `apps/web`, then run again with `DEMO_TRUST_SERVER=1`. |
-| `Port 4410 is served from ...` | Another worktree's Vite owns the port and would serve its own files. Stop it, or start Vite here on another port and pass `DEMO_PORT`. |
-| Vite reports "could not be resolved" for a package | Stale `node_modules`. Run `pnpm install` at the root and in `apps/web`, then `pnpm nx reset`. |
-| The lint hook rewrote an import in `demo.tsx` and the page broke | Import app code through `@/...` and UI through `@/components/ui`, never by a relative path into `libs/`. |
+For recording or render errors, see `references/troubleshooting.md`. If another checkout owns the port, use a free port and set `DEMO_PORT` for the kit.

@@ -156,6 +156,21 @@ describe('plan-gate: CLI', () => {
     assert.equal(JSON.parse(out.stdout).hookSpecificOutput.permissionDecision, 'deny');
   });
 
+  it('checks every Codex patch path including move destinations, ignoring patch content', () => {
+    const cwd = repo({ state: { phase: 'plan' } });
+    const patch = (...lines) => run(JSON.stringify({
+      cwd, tool_name: 'apply_patch',
+      tool_input: { command: ['*** Begin Patch', ...lines, '*** End Patch'].join('\n') },
+    })).stdout;
+    const spec = '*** Update File: .blue/task-x/spec.md';
+    assert.equal(patch(spec, '@@', '+*** Delete File: libs/a/code.ts'), '');
+    for (const header of ['Add File: libs/new file.ts', 'Update File: libs/a/code.ts',
+      'Delete File: libs/a/code.ts', 'Move to: libs/a/code.ts']) {
+      const output = patch(spec, '*** ' + header);
+      assert.equal(JSON.parse(output).hookSpecificOutput.permissionDecision, 'deny', header);
+    }
+  });
+
   it('prints nothing for an ordinary file', async () => {
     const input = JSON.stringify({ tool_name: 'Edit', tool_input: { file_path: join(repo(), 'libs/a/code.ts') } });
 

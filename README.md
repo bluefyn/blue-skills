@@ -4,7 +4,7 @@
 
 # blue-skills
 
-Bluefyn's skills for AI agents, packaged as native plugins for Claude Code and Antigravity, and compatible with Grok Build, Codex, and Gemini CLI.
+Bluefyn's skills for Claude Code, Codex, ChatGPT desktop, Antigravity, Grok Build and Gemini CLI.
 This repo is the single source of truth: `bluefyn/backend`, `bluefyn/blue`, the films folder and the public design-skills repo all take their skills from here.
 
 ## Plugins
@@ -13,7 +13,7 @@ Four groups. Install the ones you need: each one is a checkbox in the installer.
 
 | Plugin | What it does | Start it with |
 | --- | --- | --- |
-| `blue` | Coding, and the BLUE lifecycle (formerly FLOW) that takes a task from Linear to a merged PR. Built for bluefyn/backend, whose settings turn it on there. | `/blue:start BLU-123`, `/blue:plan`, `/blue:code`, `/blue:ship`, `/blue:babysit-pr`, `/blue:status`, `/blue:factory`, `/blue:yolo`, `/blue:record-demo`, `/blue:sanitise-contract`, and skills such as `/blue:grill-me`, `/blue:verify-all`, `/blue:how` |
+| `blue` | Coding, and the BLUE lifecycle (formerly FLOW) that takes a task from Linear through PR preparation and optional monitoring. Built for bluefyn/backend, whose settings turn it on there. | `/blue:start BLU-123`, `/blue:plan`, `/blue:code`, `/blue:ship`, `/blue:babysit-pr`, `/blue:status`, `/blue:factory`, `/blue:yolo`, `/blue:record-demo`, `/blue:sanitise-contract`, and skills such as `/blue:grill-me`, `/blue:verify-all`, `/blue:how` |
 | `marketing` | Everything for marketing and sales, in the brand: decks, one pagers, promo and launch films with ElevenLabs voice and sound, product mockups, three design options from one content file, copy in the Bluefyn voice, and the brand book. | `/marketing:build-deck`, `/marketing:build-one-pager`, `/marketing:build-video`, `/marketing:build-mockup`, `/marketing:dream`, `/marketing:copywriter`, `/marketing:design`, or just "make a deck for Acme from these notes" |
 | `compliance` | Auditor follow-ups, Oneleet controls and evidence, client security questionnaires, and an outside-reader review. | paste the questions, `/compliance:answer`, `/compliance:auditor-review` |
 | `writing` | `unslop` (cut AI tells from prose) and `bro` (restate the last answer plainly). Every plugin above uses it, so it installs with any of them. | `/writing:unslop`, `/writing:bro` |
@@ -59,7 +59,7 @@ Or inside Claude Code, one plugin at a time:
 /plugin install marketing@blue-skills
 ```
 
-Start a new session after installing. Plugin skills carry the plugin's name: `/blue:plan`, `/marketing:one-pager`.
+Start a new session after installing. Plugin skills carry the plugin's name: `/blue:plan`, `/marketing:build-one-pager`.
 
 **Where `blue` belongs.** Its skills follow bluefyn/backend's rules (pnpm, `apps/web`, Linear team BLU). The backend
 repo's `.claude/settings.json` turns `blue@blue-skills` on there, and Claude Code offers to install it the first time
@@ -86,12 +86,24 @@ the machine, link the skills into Grok Build's own folder instead (skills only, 
 scripts/link-skills.sh ~/.grok/skills
 ```
 
-**Codex and Gemini CLI** read `~/.agents/skills/`. Link the skills there (add `--codex` to the installer, or run
-this). They get the skills; `blue`'s slash commands and hooks are plugin features (Claude Code and Antigravity) and stay there.
+**Codex and ChatGPT desktop.** Choose one install method per host to avoid duplicate skills. For a local [plugin marketplace](https://developers.openai.com/plugins/build/plugins), run these from the checkout. Install `writing` alongside the plugins you want.
+
+```bash
+codex plugin marketplace add "$PWD"
+codex plugin add writing@blue-skills
+codex plugin add blue@blue-skills
+# Optional groups
+codex plugin add marketing@blue-skills
+codex plugin add compliance@blue-skills
+```
+
+Use `/skills` or `$` in Codex and `@` in ChatGPT to select the [installed skill](https://learn.chatgpt.com/docs/build-skills). For example, `$blue:blue-start BLU-123` corresponds to Claude's `/blue:start BLU-123` and Antigravity's `/blue-start BLU-123`. Hook support depends on the client and its trust settings. Always enforce the BLUE approval gates even when hooks are unavailable.
+
+**Skills only** for Codex, ChatGPT desktop and Gemini CLI. The links use `~/.agents/skills/`, include `writing`, preserve existing entries and follow checkout changes. This option also works through the installer's `--codex` flag. It installs no plugin hooks or MCP servers.
 
 ```bash
 scripts/link-skills.sh                     # every plugin
-scripts/link-skills.sh --plugins blue,writing
+scripts/link-skills.sh --plugins blue      # engineering and writing
 ```
 
 Gemini CLI may need skills turned on in its settings while its version still marks them experimental.
@@ -234,31 +246,34 @@ gives every plugin `/writing:unslop` and `/writing:bro`.
 .claude-plugin/marketplace.json            lists the plugins and their versions (Claude Code)
 plugins/<plugin>/.claude-plugin/plugin.json
 plugins/<plugin>/.antigravity-plugin/plugin.json
+.agents/plugins/marketplace.json           local Codex plugin catalog
 plugins/<plugin>/skills/<skill>/SKILL.md
-plugins/blue/antigravity-skills/*/SKILL.md Antigravity slash-command skills (/blue-status, /blue-yolo)
 plugins/blue/commands/*.md                 the /blue:* lifecycle commands (Claude Code)
-plugins/blue/hooks/                        BLUE's hooks (Claude Code and Antigravity dual-protocol)
+plugins/blue/hooks/                        BLUE hooks for Claude Code, Codex and Antigravity
 plugins/blue/hooks.json                    Antigravity plugin root hooks manifest
 plugins/marketing/mcp_config.json          Antigravity MCP server config (bluefyn-film)
+plugins/marketing/.codex-plugin/plugin.json Codex uses a plugin-relative working directory for the film server
 plugins/marketing/src, dist                the film tools (a local MCP server and the bluefyn-film CLI)
 scripts/install.sh                         the checkbox installer (Claude Code, + --antigravity / --codex)
 scripts/install-antigravity.sh             installs plugins into Antigravity (~/.gemini/config/plugins)
-scripts/link-skills.sh                     links skills for Codex, Gemini CLI and Grok Build
-scripts/check.test.mjs                     the marketplace and Antigravity plugin rules
+scripts/link-skills.sh                     links standalone skills for local clients
+scripts/check.test.mjs                     marketplace, discovery and packaging checks
+scripts/skill-prompts.json                 example requests and unrelated cases for routing checks
 docs/readme/                               the pictures on this page
 ```
 
 ## Changing a skill
 
 1. Edit it under `plugins/<plugin>/skills/<name>/`, or add a folder there. A new plugin needs a folder, an entry in
-   `marketplace.json`, a place in the `all` bundle's `dependencies` and in `NAMES` in `scripts/install.sh`.
-2. Refer to files inside a skill by relative path (`references/x.md`), to a sibling skill as `../<name>/`, and to
-   anything else in the plugin as `${CLAUDE_PLUGIN_ROOT}/...`. Never use `~/.claude/skills/...` or a path into another
-   plugin: plugins install in separate folders. To use another plugin's skill, name it and add that plugin to
-   `dependencies`.
-3. Keep coding and non-coding apart (above). A skill that could fire on the same words as another one says which
-   requests are not for it.
-4. Bump `version` in the plugin's `.claude-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, and `marketplace.json`. Claude Code and Antigravity update a plugin when its version changes.
+   both marketplace catalogs, a place in the `all` bundle's `dependencies` and in `NAMES` in `scripts/install.sh`.
+2. Resolve local resources from the real skill directory. Use `references/x.md` and `../<name>/SKILL.md` for
+   siblings. Keep `${CLAUDE_PLUGIN_ROOT}` in Claude wrappers. Refer to cross-plugin dependencies by name.
+3. Use a short, quoted single-line description that distinguishes nearby requests. Match Claude's
+   `disable-model-invocation: true` with `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for
+   explicit commands. Record a request in `scripts/skill-prompts.json`. To check routing, give a fresh reviewer
+   only the names, descriptions and shuffled requests. Compare its picks with the file, allowing no match on
+   unrelated requests. This checks meaning separately from a host's invocation controls.
+4. Bump `version` in each plugin manifest and the Claude marketplace entry. Codex reuses the Claude manifest except for marketing, which needs its own MCP launch settings.
 5. Run `npm test` and `claude plugin validate .` before you push. To try changes before they're pushed:
    `scripts/install.sh --local`.
 

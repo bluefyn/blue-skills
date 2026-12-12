@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "compliance",
   "displayName": "Bluefyn Compliance",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Draft and review Bluefyn's compliance answers: auditor follow-ups, Oneleet controls and evidence, and client security questionnaires.",
   "author": {
     "name": "Bluefyn"

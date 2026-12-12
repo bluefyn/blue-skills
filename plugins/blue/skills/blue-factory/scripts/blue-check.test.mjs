@@ -156,13 +156,47 @@ describe('CLI', () => {
     }
   });
 
-  it('runs nothing when imported from node -e, where argv[1] is unset', () => {
-    const output = execFileSync(
-      process.execPath,
-      ['--input-type=module', '-e', `await import(${JSON.stringify(SCRIPT)}); process.stdout.write('imported');`],
-      { encoding: 'utf8' },
-    );
-
-    assert.equal(output, 'imported');
+  it('can be imported by node -e with or without a non-path argument', () => {
+    for (const args of [[], ['sample-argument']]) {
+      const code = `await import(${JSON.stringify(SCRIPT)}); process.stdout.write('imported');`;
+      const output = execFileSync(process.execPath, ['--input-type=module', '-e', code, ...args], { encoding: 'utf8' });
+      assert.equal(output, 'imported');
+    }
   });
+});
+
+it('rejects empty commands and malformed task lists without planning any waves', () => {
+  for (const bad of [null, task('T1', { verify: [' '] }), task('T1', { dependsOn: 'T2' }),
+    task('T1', { files: [null] }), task('T1', { criteria: 'AC1' })]) {
+    const { errors, waves } = checkTasks({ tasks: [bad] }, 'AC1');
+    assert.ok(errors.length > 0);
+    assert.deepEqual(waves, []);
+  }
+});
+
+it('invalidates verification when files or the base change, without staging anything', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'blue-check-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  const run = (binary, ...args) => execFileSync(binary, args, { cwd, env, encoding: 'utf8', stdio: 'pipe' }).trim();
+  const git = (...args) => run('git', '-c', 'user.name=Test', '-c', 'user.email=test@example.test',
+    '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args);
+  const snapshot = () => JSON.parse(run(process.execPath, SCRIPT, 'snapshot', 'main'));
+  git('init', '-q', '-b', 'main');
+  git('commit', '--allow-empty', '-m', 'base');
+  git('switch', '-c', 'task');
+  const start = snapshot();
+  writeFileSync(join(cwd, 'untracked.txt'), 'new');
+  const changed = snapshot();
+  assert.notEqual(changed.tree, start.tree);
+  assert.equal(git('diff', '--cached', '--name-only'), '');
+  git('add', 'untracked.txt');
+  git('commit', '-m', 'task');
+  assert.deepEqual(snapshot(), changed);
+  git('branch', '-f', 'main', 'HEAD');
+  const moved = snapshot();
+  assert.equal(moved.tree, changed.tree);
+  assert.notEqual(moved.baseSha, changed.baseSha);
+  assert.notEqual(moved.mergeBase, changed.mergeBase);
+  assert.throws(() => run(process.execPath, SCRIPT, 'snapshot', 'missing'), { status: 2 });
 });

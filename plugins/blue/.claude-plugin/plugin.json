@@ -1,6 +1,6 @@
 {
   "name": "blue",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Bluefyn's coding skills and the BLUE lifecycle (formerly FLOW): /blue:start, /blue:plan, /blue:code, /blue:ship, /blue:babysit-pr and /blue:status take a task from Linear to a merged PR, plus the repo's engineering skills (spec, TDD, debugging, verify-all, review agent, UI, performance, releases). Built for the bluefyn/backend repo.",
   "author": {
     "name": "Bluefyn"

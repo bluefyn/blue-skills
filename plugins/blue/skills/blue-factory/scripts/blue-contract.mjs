@@ -10,8 +10,9 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
+import { isMain } from './is-main.mjs';
 import { TIERS } from './triage.mjs';
 import { CEILING, LEVELS, rank, reviewLevel } from './review-levels.mjs';
 
@@ -76,7 +77,7 @@ const RULES = [
       'config.waits.ciWatchMinutes',
       'config.waits.prWatchMinutes',
       'time-limit.mjs',
-      'pr-feedback.mjs watch',
+      'pr-feedback.mjs" watch',
       'config.retries.babysit',
       '.blue/babysit-pr-',
     ],
@@ -105,6 +106,7 @@ const REVIEW_FILES = [
   'skills/blue-ship/SKILL.md',
   'skills/blue-factory/SKILL.md',
   'skills/blue-babysit-pr/SKILL.md',
+  'skills/blue-yolo/SKILL.md',
   'commands/yolo.md',
 ];
 
@@ -483,7 +485,7 @@ function main(args) {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (error) {

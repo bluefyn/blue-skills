@@ -1,9 +1,5 @@
 # Research and verification
 
-How to gather facts for a reference page and make sure they are true. The reference page took
-four research agents and three verification agents; that ratio is about right for a whole
-subsystem.
-
 ## Where the truth lives in this repo
 
 | Need | Start with |
@@ -26,9 +22,7 @@ tokens. Do not have agents auto-read them: scan code first, and ask the user bef
 
 ## Research brief template
 
-Launch 3–4 of these in one message with `subagent_type: "Explore"` and `model: "opus"`, splitting the topic into
-slices that don't overlap (for example: core libraries and config; runtime and platform; product
-features; tooling, integrations and docs).
+Research one area at a time or divide independent areas among authorised reviewers.
 
 ```
 Repo: <repo root> (NestJS + React fintech monorepo, Nx). I'm writing an onboarding
@@ -51,7 +45,7 @@ Ask for "where docs disagree with the code" every time: it is where most known g
 ## Verification brief template
 
 Use this for any claim you didn't read in code yourself, and always for content from another
-artifact. Split claims into 2–3 agents by area; number them so results map back.
+artifact. Number claims by area so results map back.
 
 ```
 Repo: <repo root>. A page made the claims below about our code. For EACH claim,

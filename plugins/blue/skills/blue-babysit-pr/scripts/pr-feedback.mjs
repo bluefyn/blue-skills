@@ -24,9 +24,9 @@
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { isMain } from '../../blue-factory/scripts/is-main.mjs';
 import { CHECKS, MERGE_READY, PR_FIELDS, plural, readPr, redCheckIds } from '../../blue-factory/scripts/blue-status.mjs';
 
 const AUTHOR = 'id author{login __typename} body url';
@@ -485,7 +485,7 @@ async function main([command, first, ...rest]) {
   return 2;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   try {
     process.exitCode = await main(process.argv.slice(2));
   } catch (error) {

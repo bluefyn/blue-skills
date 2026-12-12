@@ -1,6 +1,6 @@
 ---
 name: atomic-design
-description: Where React components live and when to create one, using Atomic Design levels mapped to libs/ui, apps/web and apps/web-admin, plus the React practices components follow. Use when building, changing, splitting or moving UI components, pages or design-system pieces there.
+description: "Places, splits or shares React components across Bluefyn's libs/ui, apps/web and apps/web-admin using Atomic Design."
 ---
 
 # Atomic Design
@@ -48,4 +48,4 @@ Data flows down. Only pages and feature organisms call the feature's query hooks
 
 ## Before finishing
 
-List the components you added or changed, each with its level and home. Inline any new one that has a single caller and no behavior of its own, and delete any duplicate you made.
+List the components you added or changed, each with its level and home. Check new extractions against the criteria above and remove duplicates.

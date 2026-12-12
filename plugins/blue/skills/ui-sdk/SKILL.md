@@ -1,6 +1,6 @@
 ---
 name: ui-sdk
-description: Builds interfaces with ui-sdk in React, Vue, Svelte, Solid or web components. Covers choosing and composing its components, building a component or behavior it doesn't ship from @ui-sdk/core (like a stepper, splitter, transfer list or emoji picker), making the interface usable by agents through createAgent, agent tools and WebMCP, and testing keyboard, focus, ARIA, server rendering and right to left, including writing tests for an existing component. Use whenever a project has @ui-sdk/* installed or the user mentions ui-sdk.
+description: "Builds or tests interfaces using @ui-sdk components, core behaviors, web components or createAgent integration."
 ---
 
 # Build with ui-sdk
@@ -20,7 +20,7 @@ The same docs are online at https://ui-sdk.dev/docs. Prefer the installed copy: 
 
 A page with no build step, like an Artifact, installs nothing: it loads `https://ui-sdk.dev/web.js` and `web.css` with two tags. Read https://ui-sdk.dev/web.md instead of `llms.txt`. It's the web components docs in one file, for that page, and [references/web-components.md](references/web-components.md#without-a-bundler) has the rest.
 
-Otherwise, if no `@ui-sdk` package is installed yet, install `@ui-sdk/core` and the framework's package with the project's package manager. In a Nuxt 4 or newer app using `@ui-sdk/vue`, also add `"@ui-sdk/vue"` to `modules` in `nuxt.config.ts`.
+When adding ui-sdk is part of the requested work and dependencies are authorized, install `@ui-sdk/core` and the framework's package with the project's package manager. In a Nuxt 4 or newer app using `@ui-sdk/vue`, also add `"@ui-sdk/vue"` to `modules` in `nuxt.config.ts`.
 
 ## Pick your path
 
@@ -29,10 +29,7 @@ Otherwise, if no `@ui-sdk` package is installed yet, install `@ui-sdk/core` and 
 
 Most interfaces only need path 1. When one part of it needs a component we don't have, follow path 2 for that part.
 
-Every path ends the same way:
-
-3. **Make it agent-ready**: [references/agent-ready.md](references/agent-ready.md).
-4. **Test it**: [references/testing.md](references/testing.md).
+For agent integration or WebMCP, use [references/agent-ready.md](references/agent-ready.md). For behavior tests use [references/testing.md](references/testing.md).
 
 ## Rules for every path
 
@@ -45,12 +42,10 @@ Every path ends the same way:
 - **Check color.** Text needs 4.5:1 against what's behind it, and control edges, focus rings and state fills 3:1. jsdom can't see color, so check it in a real browser.
 - **Key lists by value or id**, never by index.
 - **Right to left needs no provider.** Components read the direction from the page.
-- **Comments are rare.** Write one only when a reader would get the code wrong without it, like a browser quirk or a trade-off, in one or two lines. Never comment what the code does, what a value is, or which section starts here, and no JSDoc blocks on app code.
 - **Don't hand-roll what we ship.** Before you write any `role=` attribute, look for the component in the table in [references/build-interface.md](references/build-interface.md). A `div` with `role="listbox"`, `"menu"`, `"dialog"`, `"tablist"`, `"separator"`, `"switch"`, `"slider"`, `"radiogroup"`, `"toolbar"` or `"tree"` next to an installed ui-sdk package is almost always a bug.
 
 ## When you're done
 
 1. **Typecheck.** If the root `tsconfig.json` has `"files": []` and `references`, `npx tsc --noEmit` checks nothing: run `npx tsc -b` or `npx tsc --noEmit -p <app config>`. For Svelte, run `svelte-check`; for Vue, `vue-tsc`.
-2. **Write and run tests** (see testing.md). Every task gets tests, and every interface gets at least the agent test from agent-ready.md. If a test finds a bug in code you were asked only to test, mark it `test.fails` (or `it.fails`) with a one-line reason, report the bug, and leave the suite green.
-3. **Read every comment in your diff.** Delete it unless it names a browser quirk, an APG rule or a trade-off, and cut what's left to two lines. Turn JSDoc on app code into a plain comment or delete it. Never tell the reader to replace something.
-4. **Report** each command you ran with its exit code, anything you couldn't check, and anything the docs or types got wrong or left out.
+2. Run focused interaction tests, including any requested agent integration. In test-only work, report reproduced bugs and leave failures visible. Never convert a regression into an expected failure just to make the suite green.
+3. Report commands, actual results and anything you couldn't verify.

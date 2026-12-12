@@ -14,8 +14,8 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { isatty } from 'node:tty';
-import { pathToFileURL } from 'node:url';
 
+import { isMain } from './is-main.mjs';
 import { isProseFile } from './triage.mjs';
 import { planHashOf, planWaves } from './blue-check.mjs';
 
@@ -1112,17 +1112,7 @@ function realIo() {
   };
 }
 
-// Run as a script, not imported. Node resolves symlinks in the module's own URL but not in argv[1], so a
-// path through a symlink (a status line command can be one) is compared by its real path.
-function isMain() {
-  try {
-    return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
-  } catch {
-    return false; // imported from node -e, where argv[1] is unset
-  }
-}
-
-if (isMain()) {
+if (isMain(import.meta.url)) {
   try {
     const { text, code } = status(process.argv.slice(2), realIo());
 
