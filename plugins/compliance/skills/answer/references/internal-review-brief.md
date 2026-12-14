@@ -9,7 +9,7 @@ Read only. Don't edit files. Don't run queries against production, cloud account
 Report only problems **in the draft**:
 
 1. **Unanswered.** A question, or part of one, with no answer, or an answer to a different question.
-2. **Unsupported.** A claim with no record in `claims.md`, or a record that says less than the claim (a quantifier stronger than the evidence: "all", "each", "never", "came from").
+2. **Unsupported.** A claim with no record in `claims.md`, or a record that says less than the claim (a quantifier stronger than the evidence: "all", "each", "never", "came from"). For a policy draft, check each newly named tool, alert, setting, algorithm or role against the code on origin/main, and each cited document for its status and date.
 3. **Inconsistent.** A number, date, name or count that differs between two places in the draft, or between the draft and its record.
 4. **Contradicts policy or decisions.** A statement that contradicts the policy version in force during the period, `decisions.md`, or `company-facts.md`.
 5. **Deviation hidden or softened.** The draft or its records show the policy wasn't followed, and the text leaves it out or plays it down.

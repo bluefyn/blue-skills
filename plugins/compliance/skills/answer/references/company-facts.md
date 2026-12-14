@@ -6,7 +6,8 @@ Each line has the date it was last confirmed and its source. Before you rely on 
 
 - **Cezar Manea.** "Founding FDE & ISO" (Information Security Officer); spelled out, "Founding FDE & Information Security Officer". Own address cezar@bluefyn.ai. (user, 2026-11-18)
 - **security@bluefyn.ai** is a shared mailbox monitored by Cezar, Dean, Max, Djordje and Zack. Never put it next to Cezar's name. (user, 2026-11-16)
-- **Zack** is a co-founder. He reviews and approves every Oneleet policy, and signs and issues new policy documents. Cezar reports to Zack. (user, 2026-11-19; SOC 1 v0.6)
+- **Zack** is a co-founder. He signs and issues new policy documents. Cezar reports to Zack. (user, 2026-11-19; SOC 1 v0.6)
+- **Policy reviewer.** Djordje reviews and approves the policies published 2026-12-10 (ISMS, Human Resource Security, Information Security, Cryptography and Key Management, Logging and Monitoring, Network Security). Check each policy's reviewer in Oneleet. (Oneleet, 2026-12-14)
 - **Djordje** is a co-founder and CPO. Either co-founder can approve onboarding. Djordje requests new integrations. (user, 2026-12-01 / 2026-12-08)
 - **Dean Grgic** is "Founding Engineer", never "Head of Engineering"; Zack rejected a policy version over this. He is the backup security contact and approves production access in Bluefyn Access. He is not a policy approver. (user, 2026-12-01)
 - **Max Kharena** is Head of AI and the deputy on security roles. (user, 2026-12-02)
@@ -44,6 +45,9 @@ Each line has the date it was last confirmed and its source. Before you rely on 
 - **Changes** are communicated in daily updates (Zack and Djordje attend) and weekly 1-1s. There is a #security channel. (user, 2026-12-02)
 - **Records.** Incidents and postmortems are in Notion (incident log). Policies, controls, evidence, vendors and risks are in Oneleet. Tickets are in Linear. Policy-change lists are in Google Sheets. The SOC 1 description is in Google Docs, which gets comments, not edits. Talking points and Slack drafts are in Obsidian. Slack drafts are saved, not sent.
 - **Policy versions** are minor by default, and the signing audience is kept small. (user, 2026-12-01)
+- **MFA and alerts.** AWS IAM Identity Center enforces MFA on every sign-in. GuardDuty findings reach the Security Officer through Oneleet. (user, 2026-12-14)
+- **VPN.** WireGuard, with no MFA on each connection, by decision. Configs are issued through an AWS SSO session (`vpn.sh` over SSM), and people sign in to Postgres with per-person IAM tokens from their SSO session. (user, 2026-12-14; backend docs/db-human-access.md)
+- **Roles and Responsibilities** (Oneleet evidence 1483c6e6) is a draft that needs Zack's approval. Until it's approved, cite it as a draft. (2026-12-14)
 
 ## Management decisions already made (SOC 2 follow-up, 2026-12-08)
 
