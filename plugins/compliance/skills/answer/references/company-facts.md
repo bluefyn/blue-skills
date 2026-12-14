@@ -45,7 +45,7 @@ Each line has the date it was last confirmed and its source. Before you rely on 
 - **Changes** are communicated in daily updates (Zack and Djordje attend) and weekly 1-1s. There is a #security channel. (user, 2026-12-02)
 - **Records.** Incidents and postmortems are in Notion (incident log). Policies, controls, evidence, vendors and risks are in Oneleet. Tickets are in Linear. Policy-change lists are in Google Sheets. The SOC 1 description is in Google Docs, which gets comments, not edits. Talking points and Slack drafts are in Obsidian. Slack drafts are saved, not sent.
 - **Policy versions** are minor by default, and the signing audience is kept small. (user, 2026-12-01)
-- **MFA and alerts.** AWS IAM Identity Center enforces MFA on every sign-in. GuardDuty findings reach the Security Officer through Oneleet. (user, 2026-12-14)
+- **MFA and alerts.** AWS IAM Identity Center enforces MFA on every sign-in. GuardDuty runs only in us-east-2, the production region (checked across every region, 2026-12-14). Its High and Critical findings (severity 7 or more) post to #alerts-prod (bluefyn/backend#2429, merged 2026-12-14), and all findings reach the Security Officer through Oneleet. Every #alerts-prod alert is triaged the same working day; there is no out-of-hours on-call. (user, 2026-12-14)
 - **VPN.** WireGuard, with no MFA on each connection, by decision. Configs are issued through an AWS SSO session (`vpn.sh` over SSM), and people sign in to Postgres with per-person IAM tokens from their SSO session. (user, 2026-12-14; backend docs/db-human-access.md)
 - **Roles and Responsibilities** (Oneleet evidence 1483c6e6) is a draft that needs Zack's approval. Until it's approved, cite it as a draft. (2026-12-14)
 
