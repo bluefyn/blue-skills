@@ -37,6 +37,8 @@ Don't give it the work folder (`claims.md`, `decisions.md`, company facts) or th
    - **The fix needs a fact you don't have:** ask the user, or write what wasn't checked. Don't run a new query unless the user says yes to that specific pull.
    - **The finding asks for a new control, an investigation or more evidence the question didn't ask for:** add it to `parked.md`, mark it settled as "parked", and leave the text alone.
    - **The finding is wrong** (the record does show it, or it misreads the question): mark it "rejected", with the reason, in `settled.md`.
+   - **The finding is about time after the period, or asks for a disclosure the request doesn't need:** park it without asking the user. Answering auditors is the job; looking for new gaps isn't. ("we are again going into gap hunting instead of answering to the auditors")
+   - Before you report a blocking finding, open the record it cites and confirm it. Ask the user only for a fact the sent records contradict, ask once, and use their answer.
 7. If a fix changed a number, date or claim, regenerate the PDF and update `claims.md`.
 8. From round 2 onward, fix only blockers and factual errors. Leave style suggestions in the report.
 

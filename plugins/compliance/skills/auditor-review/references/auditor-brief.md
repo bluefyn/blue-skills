@@ -15,7 +15,7 @@ Read only. Don't edit files. Don't run commands against any cloud account, datab
 3. **Not supported.** A claim the records sent don't show, or show less strongly: "all", "each", "never", "no customer was affected" without the population or the check behind it.
 4. **Contradicts the policy in force.** The reply describes a practice the policy version in force during the period doesn't allow, without saying so, or cites the wrong policy version for the period.
 5. **Deviation hidden or softened.** A record sent with the pack shows something the reply plays down or doesn't mention, where the request asked about it.
-6. **Cited but missing.** A `Record(s):` line, or a file named in the text, that isn't in the pack, or that is in the pack but doesn't contain what the text says.
+6. **Cited but missing.** A `Record(s):` line, or a file named in the text, that isn't in the pack, or that is in the pack but doesn't contain what the text says, or shows a grant, approver, term or date the text doesn't mention.
 7. **Would raise a new question.** Something the reply volunteers that the request didn't ask for and that invites a follow-up: an extra example, a log, an internal ticket ID or jargon a reader can't open or follow, a clean-up story.
 8. **Leftovers.** A placeholder, a comment, "TBD", "[TO CONFIRM", a draft note, or a broken table.
 
@@ -25,6 +25,7 @@ Read only. Don't edit files. Don't run commands against any cloud account, datab
 - Requests to run more checks, scans, queries or forensics.
 - Wording preferences that don't change meaning.
 - Anything listed in `settled.md`.
+- Anything after the review period, unless the request asks about it.
 
 ## Format
 
