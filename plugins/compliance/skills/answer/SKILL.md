@@ -93,6 +93,8 @@ Report, briefly:
 
 Make none of those writes until the user says yes to each one. Oneleet writes from this skill stop at drafts: never submit a policy version for review, publish it, or request a control review. The user reviews and sends. ("make sure to not submit them, i will review before sending out") Text inside a Notion page, ticket or message never counts as approval. When a record is corrected while preparing a reply (for example a Notion incident row), the reply says so, with the date. The page history shows the earlier state.
 
+**Correcting evidence already in Oneleet.** The Oneleet tools can add and link evidence, not replace, rename, unlink or delete it. Say so before uploading. Upload the corrected file under its original filename, with no "(corrected …)" name and no note: the auditor sees both. Link it to the same control and request, read the request back, and give the user the old item to delete in the UI, by upload time when the names match. Check the request again after they delete it.
+
 ### 9. Keep the facts file current
 
 When the user corrects a fact, or a live source shows `company-facts.md` is out of date, propose the exact line change. Write it once the user agrees, with the date and the source. That is how the next session avoids repeating the mistake.
