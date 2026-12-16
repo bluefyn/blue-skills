@@ -30,7 +30,7 @@ class BlueUsageError extends Error {
   }
 }
 
-function parseLines(text) {
+export function parseLines(text) {
   const records = [];
 
   text.split('\n').forEach((line, index) => {
@@ -49,7 +49,7 @@ function parseLines(text) {
 const blocks = (record) => (Array.isArray(record.message?.content) ? record.message.content : []);
 
 // One entry per API response: Claude Code writes a record per content block with the same message id, and the
-// last one carries the final usage.
+// last one carries the final usage. `id` and `model` let blue-cost.mjs count each response once and price it.
 export function responses(records) {
   const byId = new Map();
 
@@ -59,7 +59,7 @@ export function responses(records) {
     const at = Date.parse(record.timestamp);
     const seen = byId.get(message.id);
 
-    byId.set(message.id, { at: seen?.at ?? at, end: at, usage: message.usage });
+    byId.set(message.id, { id: message.id, at: seen?.at ?? at, end: at, model: message.model, usage: message.usage });
   }
 
   return [...byId.values()].sort((a, b) => a.at - b.at);

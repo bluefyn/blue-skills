@@ -54,6 +54,7 @@ Save the title alone in `.blue/<key>/pr-title.txt` and the description in `.blue
 - **Testing:** one line per criterion, `AC1 … ACn`, each with its evidence.
 - **Migrations**, when there are any: the files, whether each `down` works, and the AGENTS.md rule 11 reporting impact.
 - **Rollout** and **How to revert**, from `plan.md` (for an adopted task, from `spec.md`, step 0a).
+- **Cost**, unless `config.cost.enabled` is false: after the `unslop` pass, run `node "<factory>/scripts/blue-cost.mjs" record .blue/<key>` and then `node "<factory>/scripts/blue-cost.mjs" report .blue/<key> --write .blue/<key>/pr-body.md`. It adds the `## Cost` block (or replaces the one from an earlier ship), so a re-ship refreshes the estimate. Leave the block as the script wrote it, and add its total line to `checks[]`.
 
 ## 3. Findings loop
 

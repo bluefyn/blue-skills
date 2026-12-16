@@ -17,5 +17,6 @@
     "transitions": { "start": "In Progress", "prOpened": "Code review", "merged": "QA / Staging" }
   },
   "pr": { "base": "main", "draft": false, "titleSuffix": " ({key})" },
+  "cost": { "enabled": true },
   "memory": { "enabled": true, "repo": "bluefyn/agent-memory", "budget": { "task": 3000, "session": 1500 } }
 }

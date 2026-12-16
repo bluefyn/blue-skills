@@ -11,6 +11,8 @@ First follow `../blue-factory/SKILL.md` for this request, unless already loaded.
 
 ## 1. Find the task
 
+Note the time first (`date -u +%Y-%m-%dT%H:%M:%SZ`): step 6 records this session from then on.
+
 | Argument | Source | How |
 |---|---|---|
 | `BLU-123` (any `TEAM-n`) | Linear | `get_issue`, `list_comments`, and the parent issue if there is one |
@@ -72,6 +74,8 @@ Before writing task state, verify `git check-ignore -q .blue/<key>/state.json`. 
 - `source.md`: the ticket as imported (title, description, labels, priority, comments, parent, URL), plus "Earlier work" from step 3, so later phases don't fetch either again
 - `state.json`: `phase: "start"`, `status: "in_progress"`, the source, the workspace fields, the gates all `pending`
 - `decisions.md`: a heading with the key, title and URL, then the step 3 choice
+
+Then, unless `config.cost.enabled` is false, run `node "<factory>/scripts/blue-cost.mjs" record .blue/<key> --from <the time from step 1>`, then read `state.json` again so later writes keep `sessions`. A `/blue:factory` run does every phase in this one session, and blue-ship's cost estimate counts only the sessions recorded in `state.sessions`.
 
 **Shared memory.** Save what teammates' sessions already learned to `.blue/<key>/memory.md`, as `../blue-factory/references/memory.md` (Read) says.
 
