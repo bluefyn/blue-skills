@@ -78,6 +78,7 @@ BLUE was called FLOW, and kept its state in `.flow/`. A checkout that still has 
   "skipped": [{ "what": "shipping-and-launch", "why": "internal change, no rollout" }],
   "escalations": [],
   "commits": [],
+  "sessions": [{ "id": "1dc03fa0-…", "from": "2026-12-16T10:02:11Z" }],
   "pr": null,
   "memory": { "read": ["jest-30-plural-test-path-flag"], "written": [{ "op": "add", "id": "invoice-footer-logo-cache" }], "processed": 4 },
   "updatedAt": "…"
@@ -97,6 +98,7 @@ BLUE was called FLOW, and kept its state in `.flow/`. A checkout that still has 
 - `pr`: `{ "number", "url", "openedAt" }` once the PR exists.
 - `memory`: the shared-memory ids blue-start loaded (`read`), what ship wrote (`written`, each `{ "op": "add" | "update" | "verify" | "dispute" | "retire", "id" }`), and how many lines of `memory-candidates.md` a write step has handled (`processed`), so a re-ship starts after them. See `references/memory.md`.
 - `worktree`: absolute path of the task's worktree, or `null` when it runs in the main checkout. blue-ship checks the session runs there before the reviews.
+- `sessions`: the Claude Code sessions that worked on the task, each with the time it joined (`blue-cost.mjs record`). The PR's cost estimate counts each session's API responses from `from` on, its subagents included, to the end of its transcript: a session that moves on to other work after the task counts that work too.
 - `adopted`: `true` when `/blue:ship` adopted a branch built outside BLUE (blue-ship step 0a). Its `gates.start`, `gates.plan` and `gates.code` are `{ "status": "adopted" }`, and `files` lists the files the task owns, which ship stages by path. Absent otherwise.
 - `run`: `{ "autonomous": true, "words": "<the user's words>", "at" }` for an autonomous run (blue-factory, Autonomy), plus `"mode": "yolo"` for a `/blue:yolo` run. It applies to this task only.
 
@@ -140,6 +142,17 @@ BLUE was called FLOW, and kept its state in `.flow/`. A checkout that still has 
 | `snapshot <base>` | Returns JSON with `tree`, the full target `baseSha` and `mergeBase`. Match all three, the tier and the exact check before reusing verification. A legacy record without them needs fresh checks. |
 
 Its tests: `npm test` in the blue-skills repo.
+
+## blue-cost
+
+`node "<factory>/scripts/blue-cost.mjs" <command> .blue/<key>` estimates what the agent work on a task cost, offline, from Claude Code's transcripts (`~/.claude/projects/*/<session>.jsonl` and `<session>/subagents/`). It makes no model calls.
+
+| Command | What it does |
+|---|---|
+| `record [--from <ISO time>]` | Adds the running session (`$CLAUDE_CODE_SESSION_ID`) to `state.sessions`, once, with the time it joined (now, or `--from`: blue-start passes the time it began). Without that variable (Codex, Antigravity) it does nothing and exits 0. |
+| `report [--write <file>] [--json] [--projects <dir>]` | Reads every copy of each session's transcript (a session that moves into a worktree is copied into that folder and leaves a stale copy behind), counts each API response once (by message id), prices input, 5-minute and 1-hour cache writes, cache reads and output per model from `prices.json`, and prints the `## Cost` block between `<!-- blue-cost:start -->` and `<!-- blue-cost:end -->`. `--write` puts it into the file, replacing an earlier block; a body with only one of the markers, or with them out of order, exits 2 instead of losing text. |
+
+`prices.json` holds Anthropic's list prices per million tokens and the date they were checked, which the block prints. Fast mode is priced at the model's `fast` multiple, Haiku 5.5 at its long-prompt rate above 100K prompt tokens. A model missing from the file is named in the block with its tokens and left out of the table and the total; add it there. The estimate runs to the moment blue-ship writes it: the findings loop, the push and anything later aren't in it until a re-ship. Context compaction calls aren't counted, because Claude Code doesn't log them as API responses. The estimate is what the work would cost on the API: a Claude subscription bills differently, and sessions on another machine or host aren't counted. Exit 2 means the tool failed (no state file, bad arguments).
 
 ## blue-status
 
@@ -203,4 +216,5 @@ A `statusLine` in a project's settings replaces this one.
 | `linear.transitions` | start In Progress, prOpened Code review, merged QA / Staging | The only Linear status changes BLUE makes on its own. Set one to `null` to skip it. |
 | `linear.assign` | `true` | Whether BLUE makes the engineer the owner of a ticket it picks up that has none (`references/linear.md`). A ticket BLUE creates gets its owner either way. |
 | `pr` | base `main`, draft false, titleSuffix ` ({key})` | PR base branch, whether `gh pr create` adds `--draft`, and the title suffix, added only when the key is a ticket (`""` turns it off). |
+| `cost` | enabled | Whether BLUE records the sessions that work on a task and puts the cost estimate in the PR description (blue-cost, above). `"cost": {"enabled": false}` in `.blue/config.json` turns both off for one engineer. |
 | `memory` | enabled, repo `bluefyn/agent-memory`, budget task 3000, session 1500 | Whether BLUE reads and writes the shared memory, and the token budgets for the blue-start pack and the SessionStart hook. `repo` only names the repo `amem` should be a checkout of; amem finds its checkout itself. `"memory": {"enabled": false}` in `.blue/config.json` turns BLUE's steps and the hook off for one engineer. |
