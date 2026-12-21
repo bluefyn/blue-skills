@@ -30,7 +30,7 @@ Keep working files apart from what gets sent. For a pack at `~/Downloads/<Pack>/
 
 ### 2. Read before asking
 
-Use `references/company-facts.md` for context. Check relevant existing Oneleet, Notion, Linear, GitHub, Slack, document and prior pack records before asking. State which records were unavailable.
+Use the company facts file for context. It is kept on your machine, not in this repo: `$BLUEFYN_COMPANY_FACTS` if set, otherwise `~/Work/security/company-facts.md`. If it is missing, say so and rely on live sources. Check relevant existing Oneleet, Notion, Linear, GitHub, Slack, document and prior pack records before asking. State which records were unavailable.
 
 If a live source contradicts the facts file, trust the source. Tell the user, and update the file once they confirm (step 9).
 
@@ -97,7 +97,7 @@ Make none of those writes until the user says yes to each one. Oneleet writes fr
 
 ### 9. Keep the facts file current
 
-When the user corrects a fact, or a live source shows `company-facts.md` is out of date, propose the exact line change. Write it once the user agrees, with the date and the source. That is how the next session avoids repeating the mistake.
+When the user corrects a fact, or a live source shows the company facts file is out of date, propose the exact line change. Write it once the user agrees, with the date and the source. That is how the next session avoids repeating the mistake.
 
 ## Final check before showing
 
