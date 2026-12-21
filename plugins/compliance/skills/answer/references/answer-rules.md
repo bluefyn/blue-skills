@@ -24,7 +24,7 @@ Each rule comes from a correction the user made more than once. The quote shows 
 8a. **Move the reply's own dates with its evidence.** When a revision cites a check run on a later day, update the "Prepared" date, the "answers run to" date and every "no incidents from X to Y" range to that day.
 9. **Use the policy version in force during the period.** Name a later version only as "replaced on <date>, after the period".
 9a. **Call something a deviation only when the version in force requires it.** Read the clause before using the word. A policy that sets no postmortem deadline isn't breached by a late postmortem: state the dates as facts. A "resolved before release" clause holds back the change in which review or testing found the issue; findings already in production follow the vulnerability deadlines, so a release shipped while they are being fixed isn't a deviation. ("These were things that already existed in production, so there was no need to block the release.")
-10. **Check the company facts.** Titles, approvers, who holds access, what counts as a vendor, environments and dates come from `company-facts.md` or a live source, never from an old document.
+10. **Check the company facts.** Titles, approvers, who holds access, what counts as a vendor, environments and dates come from the company facts file (SKILL.md step 2) or a live source, never from an old document.
 
 ## Deviations
 
