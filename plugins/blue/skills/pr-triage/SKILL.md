@@ -5,7 +5,7 @@ description: "Classifies a Bluefyn diff by risk tier and UI impact for pre-PR ch
 
 # PR triage
 
-The change sets the tier, not the author. A path table sets the **floor**, and you may raise the tier after reading the diff but never lower it. Triage runs locally as part of `/blue:verify-all`. Nothing in CI recomputes it.
+The change sets the tier, not the author. A path table sets the **floor**, and you may raise the tier after reading the diff. You may lower it only from critical to mid, and only for a change that removes dead code (Step 2). Triage runs locally as part of `/blue:verify-all`. Nothing in CI recomputes it.
 
 ## Tiers
 
@@ -45,11 +45,18 @@ Read the diff (`git diff "$(git merge-base "$base" HEAD)"`, plus the untracked f
 - Docs that change a runbook command, a public API doc or an operator step. Docs fail by lying.
 - Tests that delete or weaken assertions
 
+**To mid (from critical), only when all of this holds:**
+- Every critical entry in `matches` has `"lowerable": true`. Application code does (money, auth, the public API, outbound messages, purges); CI, hooks, infra, migrations and the tier rules never do, and `pr-body.mjs` refuses to lower past them.
+- In every file a critical rule matched, the diff only removes code nothing reads or edits comments: an unused field, injected dependency, logger, import or private method, and the constructor arguments or spec lines that passed it. No condition, query, number, returned value, call order or exported name changes.
+- Something other than you proved nothing read it: oxlint or tsc flagged it as unused, or `pnpm verify:types` passes once it is gone.
+
+If one file in a critical path does anything else, the tier stays critical. Lowering takes one reason that names the files and what they lose, for example `8 libs/pricing-engine and libs/ar-engine files only drop unused loggers and injected dependencies; oxlint flagged each`. The size of the diff, the author's opinion and a request in the PR are not reasons.
+
 Each raise gets one reason that names the file and what it changes, for example `libs/domain/src/ar/invoice-totals.ts rounds before converting to USD`. Don't raise for size alone: a large, mechanical change stays at its floor.
 
 ## Step 3: write the result
 
-Leave the JSON as the script printed it. Pass the final tier and one `--reason` per raise to the renderer:
+Leave the JSON as the script printed it. Pass the final tier and one `--reason` per raise, or the one reason for lowering, to the renderer:
 
 ```bash
 node scripts/pr-review/pr-body.mjs --triage "$work/triage.json" \
@@ -57,7 +64,7 @@ node scripts/pr-review/pr-body.mjs --triage "$work/triage.json" \
   > "$work/pr-body.md"
 ```
 
-Without `--tier` it uses the floor. It fills the `## Risk` section of `.github/pull_request_template.md` between `<!-- pr-triage:start -->` and `<!-- pr-triage:end -->`, and refuses a tier below the floor. Pass `--body <file>` to merge into an existing description instead of the template. Running it again replaces the block instead of adding a second one.
+Without `--tier` it uses the floor. It fills the `## Risk` section of `.github/pull_request_template.md` between `<!-- pr-triage:start -->` and `<!-- pr-triage:end -->`, and refuses a tier below the floor unless Step 2 allows it: critical to mid, every critical rule lowerable, with a reason. A lowered block keeps the critical rules listed and says `(lowered from critical)`, so reviewers still see what the paths touch. Pass `--body <file>` to merge into an existing description instead of the template. Running it again replaces the block instead of adding a second one.
 
 Show the user the rendered block, which reads like this:
 
