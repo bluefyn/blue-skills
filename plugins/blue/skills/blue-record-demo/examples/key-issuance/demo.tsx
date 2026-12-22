@@ -7,7 +7,7 @@ import { IconPlus } from '@tabler/icons-react';
 import { Button } from '@/components/ui';
 import { setStorageItem } from '@/lib/store/storage';
 import { STORAGE_KEYS } from '@/lib/store/keys';
-import { PublicApiKeyManagement } from '@/features/integrations/public-api-keys';
+import { PublicApiTab } from '@/features/integrations/public-api-keys';
 import { AgentsMcpTab } from '@/features/integrations/agent-keys';
 import { KeySecurityTab } from '@/features/integrations/key-security';
 import { CreateSdkKeyDialog } from '@/features/ai-spend/product/settings/create-sdk-key-dialog';
@@ -306,7 +306,7 @@ function OpenAiScene() {
 mountDemo({
   head: 'Product update, November 2026',
   scenes: {
-    public: { path: 'Settings / Integrations / Public API', render: () => <PublicApiKeyManagement /> },
+    public: { path: 'Settings / Integrations / Public API', render: () => <PublicApiTab /> },
     agents: { path: 'Settings / Integrations / Agents', render: () => <AgentsMcpTab /> },
     sdk: { path: 'AI Spend / Settings / SDK keys', render: () => <SdkScene /> },
     openai: { path: 'AI Spend / Teams / Platform', render: () => <OpenAiScene /> },

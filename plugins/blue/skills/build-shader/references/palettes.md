@@ -25,7 +25,7 @@ A shader never invents colour. Every stop comes from the brand primitives in `li
 
 ## Which family a surface gets
 
-- **Dawn ramp (Light Blue → air → Paper)**: AI and agent surfaces only (AI cost, agents, decks). In the brand guide blue marks the CHECKING state and is the only accent, so the sky is blue to paper with no warm stops. Don't put it on a billing table header.
+- **Dawn ramp (Light Blue → air → Paper)**: AI and agent surfaces (AI cost, agents, decks) and the Integrations tab heroes only. In the brand guide blue marks the CHECKING state and is the only accent, so the sky is blue to paper with no warm stops. Don't put it on a billing table header.
 - **System silks (`SILK_PALETTES`)**: our own non-agent surfaces that need a hue: `fyn`, `signal`, `lilac` (the sky's lilac deepened), `verify`, `graphite`.
 - **Partner palettes**: a provider or integration wears its own brand hue, stored next to its logo (`PROVIDER_SILK` in `apps/web/src/features/billing-integrations/provider-logo.tsx`, `AutomationAgent.silk` in `integrations/ai-agents/automation-content.ts`). To read a hue from a bundled logo, run canvas `getImageData` on the image inside the browser tab and bucket the pixels. A light logo tile takes the mark's colour, not the background.
 
