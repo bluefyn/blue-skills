@@ -48,9 +48,11 @@ Read the diff (`git diff "$(git merge-base "$base" HEAD)"`, plus the untracked f
 **To mid (from critical), only when all of this holds:**
 - Every critical entry in `matches` has `"lowerable": true`. Application code does (money, auth, the public API, outbound messages, purges); CI, hooks, infra, migrations and the tier rules never do, and `pr-body.mjs` refuses to lower past them.
 - In every file a critical rule matched, the diff only removes code nothing reads or edits comments: an unused field, injected dependency, logger, import or private method, and the constructor arguments or spec lines that passed it. No condition, query, number, returned value, call order or exported name changes.
-- Something other than you proved nothing read it: oxlint or tsc flagged it as unused, or `pnpm verify:types` passes once it is gone.
+- oxlint or tsc flagged the code as unused, or `pnpm verify:types` passes once it is gone.
+- You also searched for reads the compiler can't see, and found none: a whole object that gets serialized, spread or logged (`JSON.stringify(this)`, a returned class instance), reflection or decorators, and access by string (`obj['name']`, a Nest token). A private field is still a property at runtime, so a passing type check alone isn't proof.
+- No file in the diff, in a critical path or not, meets a "To critical" condition above.
 
-If one file in a critical path does anything else, the tier stays critical. Lowering takes one reason that names the files and what they lose, for example `8 libs/pricing-engine and libs/ar-engine files only drop unused loggers and injected dependencies; oxlint flagged each`. The size of the diff, the author's opinion and a request in the PR are not reasons.
+If any of these fails, the tier stays critical. Lowering takes one reason that names the files and what they lose, for example `8 libs/pricing-engine and libs/ar-engine files only drop unused loggers and injected dependencies; oxlint flagged each`. The size of the diff, the author's opinion and a request in the PR are not reasons.
 
 Each raise gets one reason that names the file and what it changes, for example `libs/domain/src/ar/invoice-totals.ts rounds before converting to USD`. Don't raise for size alone: a large, mechanical change stays at its floor.
 
